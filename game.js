@@ -47,7 +47,7 @@ function motor(dt,bot){const s=S,b=BK(),n=ST.rat.length,q=b.lim/b.rpm,vg=i=>ST.v
  // calage : en boîte manuelle et niveau Réel, sans embrayage ni gaz à l'arrêt
  if(!bot&&save.gear!='auto'&&save.level==3&&!In.c&&s.v<1.1&&s.thr<.12&&s.d>4){if((s.stt=(s.stt||0)+dt)>.45){s.stall=1;s.stt=0;say('Calé ! Donne un coup de kick',2);noise(300,.25,.5)}}else s.stt=0;
  // adhérence : au-delà, la roue patine et pousse moins
- const mu=SOL().mu*(save.rain?.72:1),grip=mu*ST.m*9.81*(s.burn?.3:1);if(cl){s.slip=max(0,s.slip-22*dt);return 0}
+ const mu=SOL().mu*ST.mu*(save.rain?.72:1),grip=mu*ST.m*9.81*(s.burn?.3:1);if(cl){s.slip=max(0,s.slip-22*dt);return 0}
  const e=max(x,sl),E=s.lim>.02?0:s.thr*ST.P*curve(b,min(e,q))/(vg(s.gear)*e);
  if(s.burn||E>grip||s.slip>.15){s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,vg(s.gear)*q*1.01-s.v))}else s.slip=0;
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
@@ -65,7 +65,7 @@ function step(dt){
  const sl=slope(s.s),cb=clamp(s.th/.6,0,1); // cabrée, la moto garde mieux son élan
  s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*(s.burn?0:1),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
   eb=In.c?0:off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
- s.v=max(0,s.v+(ax*(1+.45*cb)-(.42*s.v*s.v/ST.m+.2*min(1,s.v))*(1-.75*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
+ s.v=max(0,s.v+(ax*(1+.45*cb)-(ST.cx*s.v*s.v/ST.m+.2*min(1,s.v))*(1-.75*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
  for(const k in wt)wt[k]+=clamp((trick==k?1:0)-wt[k],-3.6*dt,3*dt);const tw=max(wt.stand,wt.hand,wt.leg,wt.drag);
  // couple autour de la roue arrière
  const G=L.g*ST.g,arm=sin(clamp(s.th+sl+PI/2-BAL,.3,PI-.3)),en=ax/9.81*arm*(1+[.75,.45,.15,0][save.level]*clamp(1.2-s.th*1.5,0,1))*(save.level?1:clamp(1.1-(s.th-BAL)*3.5,.25,1))+s.kick*.75*clamp(1.3-s.th*1.4,0,1)*min(1,ST.P/ST.m/70);
@@ -138,14 +138,14 @@ function draw(dt){tt+=dt;uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='
  // caméra
  const tall=cam.aspect<.9;if(!orb.on){orb.t-=dt;if(orb.t<0&&!home){orb.y*=1-min(1,3*dt);orb.p*=1-min(1,3*dt)}}
  headG.visible=!fpv;rider.visible=!home||sheet=='pilote'||sheet=='lieux';$('visor').hidden=!(fpv&&save.mask);LENS=fpv?.62:0;shake=max(0,shake-dt*1.1);let fv;
- const tx=home?(tall?0:sheet?.21:-.2):tall&&save.cam==0&&!cr?-.05:0,ty=home&&tall?(sheet?.25:.015):0;vo[0]+=(tx-vo[0])*min(1,7*dt);vo[1]+=(ty-vo[1])*min(1,7*dt);if(snap){vo[0]=tx;vo[1]=ty}
+ const tx=home?(tall?0:sheet?.21:-.2):0,ty=home&&tall?(sheet?.25:.015):0;vo[0]+=(tx-vo[0])*min(1,7*dt);vo[1]+=(ty-vo[1])*min(1,7*dt);if(snap){vo[0]=tx;vo[1]=ty}
  const W=VW,H=VH;abs(vo[0])+abs(vo[1])>.002?cam.setViewOffset(W,H,vo[0]*W,vo[1]*H,W,H):cam.view&&cam.clearViewOffset();
  if(fpv){scene.updateMatrixWorld(true);headG.getWorldPosition(cp);const bb=LOOSE()?.014:.005;S.bb+=S.v*dt;const lv_=clamp(S.th/.7,0,1);cp.y+=lerp(.125,.085,lv_)+bb*sin(S.bb*2.1)*min(1,S.v/8);cp.addScaledVector(f,lerp(.07,tall?-.22:-.17,lv_));fv=(tall?104:min(94,2*atan(1.95/cam.aspect)/D))+S.v*.12;pitch.localToWorld(gv.copy(RIG.grip).setZ(0));const eg=atan2(gv.y-cp.y,Math.hypot(gv.x-cp.x,gv.z-cp.z))+fv*D*.5*lerp(.88,.66,lv_)-orb.p,e=min(eg,S.th*.42+sl-orb.p-lerp(tall?.44:.34,tall?.1:.12,lv_)+S.dip*.1),y=orb.y+S.yaw*.9;want.copy(f).multiplyScalar(cos(y-0)).addScaledVector(r,sin(y));ct.copy(cp).addScaledVector(want,5*cos(e));ct.y+=5*sin(e);cam.up.set(0,1,0).addScaledVector(r,sin(roll.rotation.x)*.55);snap=true}
  else{cam.up.set(0,1,0);let back,side,up,ahead,ly;
   if(home&&inStudio()){const a=(sheet=='pilote'?-2.2:-.95)+sin(tt*.22)*.3+orb.y,m=(tall?5.6:4.6)*(sheet=='pilote'?.95:1);back=-cos(a)*m-RIG.WB*.45;side=sin(a)*m*-1;up=.95+orb.p*3;ahead=RIG.WB*.45;ly=sheet=='pilote'?.98:.55}
   else if(home){back=tall?2.2:1.7;side=tall?-4.7:-3.7;up=1.05;ahead=.45;ly=tall?1:.85}
   else if(save.cam==1){back=.4;side=tall?-5.8:-4.6;up=1.5;ahead=tall?.7:1.2;ly=tall?.75:1}
-  else{back=(tall?4.5:3.7)+S.v*.028;side=tall?.5:.85;up=(tall?1.75:1.45)+.25*sin(min(S.th,1.2));ahead=3.4;ly=tall?.95:1.0;cam.up.addScaledVector(r,sin(lean)*.3)}
+  else{back=(tall?3.7:2.65)+min(S.v,45)*.016;side=0;up=(tall?1.75:1.5)+.22*sin(min(S.th,1.2));ahead=3.4;ly=tall?.95:1.04;cam.up.addScaledVector(r,sin(lean)*.3)}
   const lim=inStudio()?-99:MAP.id=='mont'?-MAP.half-.1:MAP.id=='foret'?-MAP.half-.9:MAP.id=='neige'?-MAP.half-2:-11;if(S.lat+side<lim)side=lim-S.lat;if(!inStudio()&&MAP.id=='mont'&&S.lat+side>MAP.half+.6)side=MAP.half+.6-S.lat;
   if(home&&!inStudio()&&(MAP.id=='mont'||MAP.id=='auto')){side=max(side,-MAP.half+.4-S.lat);if(MAP.id=='mont')back=4.2}
   if(cr){back+=3.4;up+=1.2;side*=.6}
@@ -166,8 +166,18 @@ const mv=e=>{const q=40;const[cx,cy]=XY(e);let x=(cx-sx0)/q,y=(cy-sy0)/q;const l
 const sup=e=>{if(e.pointerId!==sid)return;sid=null;In.x=In.y=0;$('knob').style.transform='';stick.classList.remove('on');stick.style.left=stick.style.top=''};
 lz.addEventListener('pointerdown',e=>{if(sid!==null)return;sid=e.pointerId;try{lz.setPointerCapture(sid)}catch{}[sx0,sy0]=XY(e);stick.style.left=sx0+'px';stick.style.top=sy0+'px';stick.classList.add('on');mv(e)});lz.addEventListener('pointermove',e=>e.pointerId===sid&&mv(e));for(const t of['pointerup','pointercancel','lostpointercapture'])lz.addEventListener(t,sup);
 /* poignée : on pose le pouce, on tire vers le bas pour ouvrir les gaz, vers le haut pour couper ; plus haut encore, on prend le levier de frein */
-const mouse={g:0,b:0,c:0},ped=new Map(),pedals=()=>{for(const[k,id]of[['g','gas'],['b','brk'],['c','clu']]){let v=keys[k]||mouse[k]?1:0;for(const p of ped.values())if(p.id==id)v=max(v,p.v);In[k]=v;$(id).classList.toggle('on',v>0);$(id).style.setProperty('--v',v.toFixed(2))}ccUI()};
-const POSE=.55,amt=(y,p)=>{if(p.id=='clu')return 1;if(p.id=='brk'){const r=BOX($('brk'));return clamp(.45+(r.t+r.h*.75-y)/(r.h*.9),.35,1)}const d=y-p.y;return clamp(d>0?POSE+d/38*(1-POSE):POSE+d/34*POSE,0,1)};
+/* la poignée est dessinée comme un vrai cylindre : les rainures tournent avec les gaz */
+let gzv=-1;function gazC(v){if(TOUCH&&abs(v-gzv)<.012)return;gzv=v;const c=$('gzc'),x=c.getContext('2d'),W=c.width,H=c.height,cy=H/2,R=H*.36,L=W*.21,Rr=W*.90,A=getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#1f5cff';x.clearRect(0,0,W,H);
+ const cyl=(a,b,r,c1,c2,c3)=>{const g=x.createLinearGradient(0,cy-r,0,cy+r);g.addColorStop(0,c3);g.addColorStop(.22,c1);g.addColorStop(.5,c2);g.addColorStop(1,'#050607');x.fillStyle=g;x.beginPath();x.roundRect(a,cy-r,b-a,2*r,r*.16);x.fill()};
+ // cocotte, tube et collerette
+ cyl(0,W*.10,R*.78,'#4a5157','#23282c','#16191b');cyl(W*.085,W*.135,R*.5,'#8f979d','#4d545a','#2a2f33');cyl(W*.125,W*.17,R*1.26,'#5b6369','#22272b','#14171a');
+ cyl(L-W*.045,Rr,R,'#33383d','#191c1f','#0b0d0f');x.save();x.beginPath();x.roundRect(L-W*.045,cy-R,Rr-L+W*.045,2*R,R*.16);x.clip();
+ const n=22,off=v*1.25;for(let i=0;i<n;i++){let a=(i/n*2*PI+off)%(2*PI);if(a>PI)continue;const y=cy-R*cos(a),h=max(.6,R*.155*sin(a));for(let k=0;k<15;k++){const w=(Rr-L)/15,X=L+k*w+(i%2?w*.5:0)-w*.25,l=.16+.62*sin(a)*(a<1.5?1:.55);x.fillStyle=`rgba(${150+40*(a<1.2?1:0)},158,166,${.34*l})`;x.fillRect(X,y-h/2,w*.74,h*.45);x.fillStyle=`rgba(0,0,0,${.75*sin(a)})`;x.fillRect(X,y,w*.74,h*.55)}}
+ // repère de couleur : il descend quand on ouvre
+ {const a=.42+off*.92,y=cy-R*cos(a),h=max(2,R*.2*sin(a));x.fillStyle=A;x.globalAlpha=.95;x.fillRect(L,y-h/2,Rr-L,h);x.globalAlpha=1}
+ const g=x.createLinearGradient(0,cy-R,0,cy+R);g.addColorStop(0,'#000a');g.addColorStop(.17,'#ffffff30');g.addColorStop(.34,'#ffffff08');g.addColorStop(.62,'#0004');g.addColorStop(1,'#000d');x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();cyl(Rr-W*.004,W*.965,R*1.12,'#59616a','#20252a','#101315');cyl(W*.955,W*.995,R*.72,A,A,'#0008')}
+const mouse={g:0,b:0,c:0},ped=new Map(),pedals=()=>{for(const[k,id]of[['g','gas'],['b','brk'],['c','clu']]){let v=keys[k]||mouse[k]?1:0;for(const p of ped.values())if(p.id==id)v=max(v,p.v);In[k]=v;$(id).classList.toggle('on',v>0);if(k=='c')continue;k=='g'?gazC(v):$(id).style.setProperty('--v',v.toFixed(2))}ccUI()};
+const POSE=.55,amt=(y,p)=>{if(p.id=='clu')return 1;if(p.id=='brk'){const r=BOX($('brk'));return clamp(.45+(r.t+r.h*.75-y)/(r.h*.9),.35,1)}const d=y-p.y;return clamp(d>0?POSE+d/32*(1-POSE):POSE+d/30*POSE,0,1)};
 for(const id of['gas','brk','clu']){const el=$(id);el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch{}const y=XY(e)[1],p={id,y};p.v=amt(y,p);ped.set(e.pointerId,p);if(id=='gas')buzz(8);pedals()});
  el.addEventListener('pointermove',e=>{const p=ped.get(e.pointerId);if(!p)return;const y=XY(e)[1];if(id!='clu'){const B=BOX($('brk')),was=p.id;p.id=y<B.t+B.h?'brk':y>B.t+B.h+6?'gas':was;if(p.id!=was)p.y=p.id=='gas'?y+12:y;if(p.id=='gas'){if(y-p.y>46)p.y=y-46;if(p.y-y>42)p.y=y+42}}p.v=amt(y,p);pedals()});
  for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,e=>{ped.delete(e.pointerId);pedals()})}
