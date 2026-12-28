@@ -173,27 +173,35 @@ function ik(a,b,l1,l2,bend,o=ve){vd.subVectors(b,a);let d=vd.length()||.001;cons
 let RIG,wt={stand:0,knee:0,hand:0,duo:0,leg:0,drag:0},footD=0,hipS=V(0,0,0);const mR=new T.Matrix4(),eu=new T.Euler(),be=V(0,0,0);
 /* back : -1 (avant) à 1 (arrière) ; th : angle de la moto ; sr : angle du guidon ; ln : regard et déhanché dans les virages */
 const tw_=new T.Matrix4();
-function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,c=back*.5+.5;
- const hx=lerp(k.hip.x-.19*max(0,back)*k.k+.07*max(0,-back),k.seat.x-.02,s),hy=lerp(k.hip.y+.045-.03*back,k.seat.y+.42,s)-.12*wt.drag;
- rider.position.set(hx,hy,-.16*wt.drag+.05*wt.leg+ln*.05);
- let a=-lerp(.80,.14,c)-th*.26-(1-k.k)*.5;a=lerp(a,-1.12,s);a=lerp(a,-.1,wt.hand*.35);const br=sin(t*2.1)*.008;
+function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt.duo,c=back*.5+.5,sy=k.seat.y,pk=k.k;
+ let hx=lerp(k.hip.x-.19*max(0,back)*pk+.07*max(0,-back),k.seat.x-.04-.10*c+.76*sin(th*.55),s),hy=lerp(k.hip.y+.045-.03*back,sy+.12+lerp(.78,.72,c)*cos(th*.55),s)-.12*wt.drag,hz=-.16*wt.drag+.05*wt.leg+ln*.05;
+ if(kn){hx=lerp(hx,k.seat.x+.02-.05*back,kn);hy=lerp(hy,min(sy+.36,k.peg.y+.79),kn);hz+=.085*kn}
+ rider.position.set(hx,hy,hz);
+ let a=-lerp(.80,.14,c)-th*.26-(1-pk)*.5;a=lerp(a,-.62-th*.2,s);a=lerp(a,-.45-th*.35,kn);a=lerp(a,-.1,wt.hand*.35*(1-s)*(1-kn));const br=sin(t*2.1)*.008,a0=a,X0=rider.position.x,Y0=rider.position.y;
  // le buste s'incline, puis le bassin avance, jusqu'à ce que les mains tiennent le guidon : l'épaule ne quitte jamais le corps
- const gx=k.grip.x-.075+k.grip.z*sin(abs(sr)),gy=k.grip.y+.02,zz=(k.grip.z-.185)**2;for(let i=0;i<40;i++){const sx=rider.position.x+.03*cos(a)-.455*sin(a),sy=rider.position.y+.03*sin(a)+.455*cos(a);if((gx-sx)**2+(gy-sy)**2+zz<.545*.545)break;if(a>-1.05)a-=.03;else rider.position.x+=.012}
- torso.rotation.set(-.55*wt.drag+ln*.16,0,a+br);torso.updateMatrix();headG.rotation.set(-ln*.12,-ln*.45,clamp(-a-th*.80-.04,-.75,.80));
+ const gx=k.grip.x-.075+k.grip.z*sin(abs(sr)),gy=k.grip.y+.02,zz=(k.grip.z-.185)**2,al=-1.05-.42*s;for(let i=0;i<60;i++){const sx=rider.position.x+.03*cos(a)-.455*sin(a),sy=rider.position.y+.03*sin(a)+.455*cos(a);if((gx-sx)**2+(gy-sy)**2+zz<.545*.545)break;if(a>al)a-=.03;else{rider.position.x+=.012;if(s)rider.position.y-=.004*s}}
+ // sans les mains : le buste se redresse à la verticale et cherche l'équilibre
+ if(du){const w=clamp(-th*.93-.05+(ST.bal-S.th)*-.5+sin(t*1.7)*.05,-1.35,.1);a=lerp(a,w,du);rider.position.x=lerp(rider.position.x,X0,du);rider.position.y=lerp(rider.position.y,Y0,du)}
+ torso.rotation.set(-.55*wt.drag+ln*.16-.10*kn+(du?sin(t*1.3)*.05*du:0),0,a+br);torso.updateMatrix();headG.rotation.set(-ln*.12,-ln*.45,clamp(-a-th*.80-.04,-.75,.80));
  {const N=MODELS.pilote.nuque,K=MODELS.pilote.crane;headG.position.set(K[0],K[1],0).applyEuler(headG.rotation);headG.position.x+=N[0];headG.position.y+=N[1]}
- BONES.torse.matrix.copy(torso.matrix);BONES.bassin.matrix.makeRotationFromEuler(eu.set(-.25*wt.drag+ln*.06,0,a*.42));
+ BONES.torse.matrix.copy(torso.matrix);BONES.bassin.matrix.makeRotationFromEuler(eu.set(-.25*wt.drag+ln*.06-.12*kn,0,a*.42));
  for(const q of[-1,1]){const n=q<0?'G':'D';va.set(.03,.455,q*.185).applyMatrix4(torso.matrix);
-  vb.copy(k.grip);vb.z*=q;const pv=k.piv||1.055;vb.x+=vb.z*sin(sr);vb.z=vb.z*cos(sr);vb.sub(rider.position);let off=0,rz=0;
+  vb.copy(k.grip);vb.z*=q;const pv=k.piv||1.055;vb.x+=vb.z*sin(sr);vb.z=vb.z*cos(sr);vb.sub(rider.position);let off=0,rz=0,rx=0;
   if(q<0){off=max(wt.hand,wt.drag);goal.set(-.12+sin(t*5)*.06,.98,-.42);vb.lerp(goal,wt.hand);const wx=-.62,wy=-k.R+.05,ct=cos(-th),st=sin(-th);goal.set(wx*ct-wy*st,wx*st+wy*ct,-.52).sub(rider.position);vb.lerp(goal,wt.drag);rz=lerp(0,-1.1,off)}
-  mR.makeRotationFromEuler(eu.set(0,sr,rz+(1-off)*(-a-.52)*.25));if(q>0){tw_.makeRotationFromEuler(eu.set(0,0,-.12+.95*S.thr*(1-wt.duo)));mR.multiply(tw_)}goal.set(-.078,.022,q*.004).applyMatrix4(mR).add(vb);
+  if(du){ // bras écartés, à l'horizontale du monde, qui corrigent l'équilibre
+   const w=sin(t*2.3+q)*.07+S.w*.25,x_=.05-w*.4,y_=.02+q*S.ph*.3+w;goal.set(x_*cos(th)+y_*sin(th),-x_*sin(th)+y_*cos(th),q*.50).add(va);vb.lerp(goal,du);off=max(off,du);rz=lerp(rz,-th*.9,du);rx=-q*.25*du}
+  mR.makeRotationFromEuler(eu.set(rx,sr*(1-du),rz+(1-off)*(-a-.52)*.25));if(q>0){tw_.makeRotationFromEuler(eu.set(0,0,(-.12+.95*S.thr)*(1-du)));mR.multiply(tw_)}goal.set(-.078,.022,q*.004).applyMatrix4(mR).add(vb);
   const L=va.distanceTo(goal);if(L>.572){ // bras trop court : la main reste sur la poignée, l'épaule avance
-   be.subVectors(goal,va).multiplyScalar((L-.572)/L);va.add(be)}
+   be.subVectors(goal,va).multiplyScalar((L-.572)/L);if(off>.5){goal.sub(be);vb.sub(be)}else va.add(be)}
   const e=ik(va,goal,.30,.275,be.set(-.22,-.62-.25*th,q*.85)).clone();boneM(BONES['bras'+n].matrix,va,e,pol);boneM(BONES['avant'+n].matrix,e,goal,pol);BONES['main'+n].matrix.copy(mR).setPosition(vb)}
- for(const q of[-1,1]){const n=q<0?'G':'D';va.set(0,-.02,q*.09);vb.copy(k.peg);vb.z*=q;goal.set(k.seat.x+.06,k.seat.y+.12,q*.1);vb.lerp(goal,s);vb.sub(rider.position);let fr=0;
+ for(const q of[-1,1]){const n=q<0?'G':'D';va.set(0,-.02,q*.09);vb.copy(k.peg);vb.z*=q;goal.set(k.seat.x+(q<0?.13:-.03),sy+.115,q*.085);vb.lerp(goal,s);let fr=0;be.set(1,.45,q*.30);
+  // genou gauche posé sur la selle, tibia vers l'arrière ; le pied droit reste sur le frein
+  if(q<0&&kn){goal.set(rider.position.x-.17,sy+.13,-.10);vb.lerp(goal,kn);fr=-1.75*kn;be.lerp(goal.set(1,-.55,-.10),kn)}if(q>0&&kn){vb.x+=.02*kn;fr+=-.10*kn}
+  vb.sub(rider.position);
   if(q>0){goal.set(.18,.02,.82);vb.lerp(goal,wt.leg)}
   if(q<0&&footD>.01){goal.set(.36,-k.R+.105,-.40).sub(rider.position);vb.lerp(goal,footD);fr=-.12*footD}
   const L=va.distanceTo(vb);if(L>.846)vb.sub(va).multiplyScalar(.846/L).add(va);
-  const e=ik(va,vb,.43,.42,be.set(1,.45,q*.30)).clone();boneM(BONES['cuisse'+n].matrix,va,e,pol);boneM(BONES['tibia'+n].matrix,e,vb,pol);BONES['pied'+n].matrix.makeRotationFromEuler(eu.set(0,0,fr-(q>0?wt.leg*.5:0))).setPosition(vb)}
+  const pole=be.clone(),e=ik(va,vb,.43,.42,pole).clone();boneM(BONES['cuisse'+n].matrix,va,e,pol);boneM(BONES['tibia'+n].matrix,e,vb,pol);BONES['pied'+n].matrix.makeRotationFromEuler(eu.set(0,0,fr-(q>0?wt.leg*.5:0))).setPosition(vb)}
  for(const n in BONES)BONES[n].matrixWorldNeedsUpdate=true}
 /* visière : tourne autour de l'axe des platines, qui suivent */
 function visorStep(dt){const g=save.vis?1:0;visA+=(g-visA)*min(1,7*dt);if(abs(g-visA)<.002)visA=g;const e=visA*visA*(3-2*visA);visG.rotation.z=e*1.08;}

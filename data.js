@@ -44,7 +44,7 @@ const WEAR={gnt:{name:'Gants',opts:['equipe','uni'],lab:{equipe:'De marque',uni:
  kit:{name:'Motif du maillot',opts:['bandes','eclair','uni','damier'],lab:{bandes:'Bandes',eclair:'Éclair',uni:'Uni',damier:'Damier'}},deco:{name:'Motif du casque',opts:['course','flamme','uni','etoile'],lab:{course:'Course',flamme:'Flammes',uni:'Uni',etoile:'Étoile'}}},WEARCOST=300;
 
 /* bonus : ce que la figure ajoute au multiplicateur */
-const TRICKS=[{id:'stand',name:'Debout',txt:'accroupi sur la selle',price:0,bonus:.6},{id:'hand',name:'Une main',txt:'le bras en l’air',price:800,bonus:.8},{id:'leg',name:'Jambe',txt:'une jambe tendue sur le côté',price:2500,bonus:1},{id:'drag',name:'Main au sol',txt:'à faire très cabré, aiguille au-delà du jaune',price:6000,bonus:2}];
+const TRICKS=[{id:'knee',s:1,name:'Genou',txt:'un genou sur la selle, l’autre pied sur le frein',price:0,bonus:.7},{id:'stand',s:1,name:'Debout',txt:'les deux pieds sur la selle',price:0,bonus:1.2},{id:'hand',s:2,name:'Une main',txt:'la main gauche en l’air',price:800,bonus:.8},{id:'leg',s:1,name:'Jambe',txt:'une jambe tendue sur le côté',price:2500,bonus:1},{id:'duo',s:2,name:'Sans les mains',txt:'gaz coupés, tout à l’équilibre avec le joystick',price:4000,bonus:2.2},{id:'drag',s:2,name:'Main au sol',txt:'à faire très cabré, aiguille au-delà du jaune',price:6000,bonus:2}];
 
 const MAPS=[
  {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
@@ -70,12 +70,13 @@ const MISSIONS=[
  {t:'Tiens un wheeling de 60 secondes',k:'wheel',n:60,r:4000},{t:'Parcours 2 km d’un seul wheeling',k:'wdist',n:2000,r:6000}];
 
 /* ---------- sauvegarde ---------- */
-const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,vis:0,bav:true,souris:true,km:{},boue:{},num:'7',pseudo:'LEO',v:3};
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,vis:0,bav:true,souris:true,km:{},boue:{},num:'7',pseudo:'LEO',v:3};
 const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
 /* anciennes motos de la version 2 : équivalentes ou remboursées */
 if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}
 if(!save.v5){save.v5=1;if(save.wear)Object.assign(save.wear,{style:'rail',deco:'uni'})}
 save.wear={tenue:'doudoune',eq:'auto',helm:'blanc',suit:'bleu',gog:'noir',glv:'noir',pant:'noir',style:'rail',ecr:'fume',com:'oui',stk:'noir',fin:'brillant',kit:'bandes',deco:'uni',...save.wear};while(save.best.length<4)save.best.push(0);
+for(const t of TRICKS)if(!t.price&&!save.tricks.includes(t.id))save.tricks.unshift(t.id);
 const persist=()=>store.set('save',save);
 const by=(a,id)=>a.find(x=>x.id==id)||a[0];
 for(const m of MAPS)if(!m.price&&!save.maps.includes(m.id))save.maps.push(m.id);
