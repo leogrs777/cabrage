@@ -11,21 +11,28 @@ function audio(){if(ac){ac.resume?.();return}const A=window.AudioContext||window
  const dl=ac.createDelay(.5),df=ac.createBiquadFilter(),fb_=ac.createGain(),eg=ac.createGain();dl.delayTime.value=.11;df.type='lowpass';df.frequency.value=1700;fb_.gain.value=.38;eg.gain.value=0;g.connect(eg).connect(dl).connect(df).connect(out);df.connect(fb_).connect(dl);
  const sq=ac.createBufferSource(),sf=ac.createBiquadFilter(),sg_=ac.createGain();sq.buffer=nb;sq.loop=true;sf.type='bandpass';sf.Q.value=5;sf.frequency.value=950;sg_.gain.value=0;sq.connect(sf).connect(sg_).connect(out);sq.start();
  eng={mf,sf,sg:sg_,af,ag,eg,nx:0,out,mus,g,lp,key:'',ly:[],wg,wf,nb,rpm:0,n:0,nt:ac.currentTime+.1};ac.resume?.()}catch{ac=null}}
-/* Son du moteur : chaque explosion est une impulsion d'échappement qui fait résonner le pot.
-   Deux-temps : une explosion par tour. Quatre-temps : une tous les deux tours. Boucles calculées à plusieurs régimes, puis fondues entre elles. */
-const REF=[2200,4500,7500,10500];
-function loop(b,rpm){const sr=ac.sampleRate,fr=rpm/60/(b.t4?2:1),n=max(16,Math.round(fr*1.1)),N=Math.round(n/fr*sr),y=new Float32Array(N*2),hi=rpm/b.rpm,small=(125/b.cc)**.33;
- const modes=b.t4?[[92,.16,1],[185,.12,.8],[410,.05,.5],[880,.022,.32],[1900,.01,.2]]:[[230*small,.03,.7],[520*small,.02,1],[1150*small,.012,.85],[2300*small,.007,.6],[4100*small,.004,.38]];
- const L=floor(sr*(b.t4?.09:.028)),im=new Float32Array(L);for(const[f,d,a]of modes)for(let i=0;i<L;i++){const t=i/sr;im[i]+=a*Math.exp(-t/d)*sin(2*PI*f*t*(1+.25*Math.exp(-t*400)))}
- for(let i=0;i<L;i++){const t=i/sr;im[i]+=(rnd()*2-1)*(b.t4?.45*Math.exp(-t/.006):.6*Math.exp(-t/.0022))}
- for(let k=0;k<n;k++){const rough=clamp(.8-hi,0,.6),w=(b.t4?1:rnd()<rough*.55?.35:1)*(1+(rnd()-.5)*(.12+rough*.7)),o=floor((k+(rnd()-.5)*(.012+rough*.05)+1)*N/n)%N;for(let i=0;i<L;i++)y[(o+i)%N]+=im[i]*w;
+/* Son du moteur : chaque explosion est une impulsion qui fait résonner le pot.
+   ENV2 : niveau par tiers d'octave (dB), relevé à l'analyseur sur une YZ125 en charge ; le corps est entre 125 et 1250 Hz, l'aigu chute vite.
+   Deux-temps : une explosion par tour. Quatre-temps : une tous les deux tours. */
+const REF=[1900,3400,5400,7600,9800,11800],ENV2=[[125,-6],[160,-5],[200,-7],[250,-2],[315,0],[400,-5],[500,-5],[630,-6],[800,-6],[1000,-7],[1250,-7],[1600,-12],[2000,-13],[2500,-15],[3150,-16],[4000,-19],[5000,-25],[6300,-27],[8000,-30],[10000,-34]],
+ /* le même relevé au-dessus de 10 000 tr/min : fondamentale forte, creux au milieu, pointe métallique vers 2 500 Hz */
+ ENVH=[-10,0,3,3,1,-6,-11,-13,-13,-14,-10,-8,-6,-5,-6,-13,-17,-20,-25,-29];
+function loop(b,rpm,coast){const sr=ac.sampleRate,fr=rpm/60/(b.t4?2:1),n=max(24,Math.round(fr*1.6)),N=Math.round(n/fr*sr),y=new Float32Array(N),hi=rpm/b.rpm,small=(125/b.cc)**.3,on=clamp((hi-.55)/.3,0,1); // on : dans la plage du pot de détente
+ const L=floor(sr*(b.t4?.09:.03)),im=new Float32Array(L);
+ if(b.t4)for(const[f,d,a]of[[92,.16,1],[185,.12,.8],[410,.05,.5],[880,.022,.32],[1900,.01,.2]])for(let i=0;i<L;i++){const t=i/sr;im[i]+=a*(coast&&f>500?.5:1)*Math.exp(-t/d)*sin(2*PI*f*t*(1+.25*Math.exp(-t*400)))}
+ else ENV2.forEach(([f,d0],j)=>{const hr=clamp((hi-.72)/.22,0,1),db=d0+(ENVH[j]-d0)*hr,F=f*small,d=1.5/F+.0004,a=10**((db+(f>1000?(on-1)*7-(coast?9:0):f<300?(1-on)*3:0))/20)/sqrt(d)*(j%2?-1:1);for(let i=0;i<L;i++){const t=i/sr;im[i]+=a*Math.exp(-t/d)*sin(2*PI*F*t)}});
+ let pk=0;for(const v of im)pk=max(pk,abs(v));for(let i=0;i<L;i++){const t=i/sr;im[i]=im[i]/pk+(rnd()*2-1)*(b.t4?.4*Math.exp(-t/.006):(coast?.05:.10)*Math.exp(-t/.0015))}
+ // sous la plage de puissance ou gaz coupés, le deux-temps brûle mal : explosions inégales, certaines sautées
+ const rough=b.t4?clamp(.6-hi,0,.4)*(coast?1.4:.8):clamp((1-on)*.55+(coast?.35:0),0,.85);
+ for(let k=0;k<n;k++){const w=(!b.t4&&rnd()<rough*.55?.25+rnd()*.2:1)*(1+(rnd()-.5)*(.16+rough*.7)),o=floor((k+(rnd()-.5)*(.012+rough*.05)+1)*N/n)%N;for(let i=0;i<L;i++)y[(o+i)%N]+=im[i]*w;
   if(b.t4){const v=floor(o+N/n*.52)%N;for(let i=0;i<240;i++)y[(v+i)%N]+=(rnd()*2-1)*.05*Math.exp(-i/50)}}
- let m=0,pr=0;for(let i=0;i<N;i++){y[i]=Math.tanh(y[i]*(b.t4?1.5:1.25));m+=y[i]}m/=N;let e=0;for(let i=0;i<N;i++){y[i]-=m;e+=y[i]*y[i]}e=sqrt(e/N)||1;const B=ac.createBuffer(1,N,sr),d=B.getChannelData(0);for(let i=0;i<N;i++)d[i]=y[i]/e*.22;return B}
+ let m=0;for(let i=0;i<N;i++){y[i]=Math.tanh(y[i]*(b.t4?1.5:.9));m+=y[i]}m/=N;let e=0;for(let i=0;i<N;i++){y[i]-=m;e+=y[i]*y[i]}e=sqrt(e/N)||1;const B=ac.createBuffer(1,N,sr),d=B.getChannelData(0);for(let i=0;i<N;i++)d[i]=y[i]/e*.22;return B}
 function engine(dt){if(!eng)return;const on=mode=='play',b=BK(),n=ac.currentTime;
- if(on&&eng.key!=b.id){eng.key=b.id;for(const l of eng.ly){l.s.stop();l.g.disconnect()}eng.ly=REF.map(r=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=loop(b,r);s.loop=true;g.gain.value=0;s.connect(g).connect(eng.lp);s.start();return{s,g,r}})}
+ if(on&&eng.key!=b.id){eng.key=b.id;for(const l of eng.ly){l.s.stop();l.g.disconnect()}eng.ly=[0,1].flatMap(co=>REF.map((r,k)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=loop(b,r,co);s.loop=true;g.gain.value=0;s.connect(g).connect(eng.lp);s.start(0,rnd());return{s,g,r,k,co}}));eng.ld=0}
  const dead=S.stall>0,rpm=max(dead?500:b.t4?1700:1900,S.rpm*b.rpm),inH=on&&save.cam==2,cl=inH&&visA<.5;eng.mf.frequency.setTargetAtTime(cl?2100:inH?7000:20000,n,.05);{const k=on?clamp((S.slip-1)/9,0,1):0,l=LOOSE();eng.sf.frequency.setTargetAtTime(l?420:820+S.slip*22+rnd()*90,n,.04);eng.sf.Q.setTargetAtTime(l?.6:6,n,.1);eng.sg.gain.setTargetAtTime(k*(l?.35:.85)*(save.rain?.4:1),n,.05)}eng.rpm+=(rpm-eng.rpm)*min(1,18*dt);let i=0;while(i<REF.length-2&&eng.rpm>REF[i+1])i++;const t=clamp((eng.rpm-REF[i])/(REF[i+1]-REF[i]),0,1);
- eng.ly.forEach((l,k)=>{l.s.playbackRate.setTargetAtTime(eng.rpm/l.r,n,.015);l.g.gain.setTargetAtTime(k==i?cos(t*PI/2):k==i+1?sin(t*PI/2):0,n,.02)});
- const x=S.rpm,load=.25+.75*S.thr,vol=(b.t4?1.25:.85)*(.75+.25*(b.cc/250));eng.lp.frequency.setTargetAtTime((b.t4?500:900)+(b.t4?3600:7600)*load*(.35+.65*x),n,.03);eng.g.gain.setTargetAtTime(on&&!dead?(.3+.5*S.thr)*vol*(S.lim>.03?.12:1):0,n,S.lim>-.1?.006:.05);
+ eng.ld+=(S.thr-eng.ld)*min(1,14*dt);const lo=clamp(eng.ld*2.2,0,1)*PI/2,wob=1+(rnd()-.5)*.012*(1.2-S.rpm);
+ eng.ly.forEach(l=>{l.s.playbackRate.setTargetAtTime(eng.rpm/l.r*wob,n,.015);l.g.gain.setTargetAtTime((l.k==i?cos(t*PI/2):l.k==i+1?sin(t*PI/2):0)*(l.co?cos(lo)*.8:sin(lo)),n,.02)});
+ const x=S.rpm,load=.25+.75*S.thr,vol=(b.t4?1.25:.85)*(.75+.25*(b.cc/250));eng.lp.frequency.setTargetAtTime(b.t4?500+3600*load*(.35+.65*x):2600+11000*load*(.3+.7*x),n,.03);eng.g.gain.setTargetAtTime(on&&!dead?(.26+.5*S.thr)*(b.t4?1:.7+.45*clamp((x-.5)/.35,0,1))*vol*(S.lim>.03?.12:1):0,n,S.lim>-.1?.006:.05);
  if(on&&S.thr<.1&&x>.5&&rnd()<dt*(b.t4?9:4))noise(b.t4?500:1400,.05,b.t4?.5:.18);amb(on,n);
  eng.wf.frequency.setTargetAtTime(S.scr?2600:save.rain?1300:600,n,.03);eng.wg.gain.setTargetAtTime((on&&S.scr?.3:on?(S.v/VREF)**2*.35:0)+(save.rain&&mode!='pause'?.07:0),n,.05);music()}
 const tone=(f0,f1,d,v)=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+d*.3);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(eng.out);o.start(n);o.stop(n+d+.02)};
