@@ -80,7 +80,7 @@ function step(dt){
  s.lat+=s.lv*dt;const ps=s.s;s.s+=s.v*dt;s.d+=s.v*dt;const ed=MAP.edge;
  if(abs(s.lat)>ed){s.lat=clamp(s.lat,-ed,ed);s.yaw*=-.25;s.v=max(0,s.v-5*dt);if(!bot&&s.v>4)shake=max(shake,.08)}
  if(bot)return;
- const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE())save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/1400);else if(save.rain)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);if(s.scr&&save.bav!==false&&!MAP.surf)save.usure[id_]=min(1,(save.usure[id_]||0)+dd/2500);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
+ const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE())save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/2600);else if(save.rain)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);if(s.scr&&save.bav!==false&&!MAP.surf)save.usure[id_]=min(1,(save.usure[id_]||0)+dd/2500);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
  // la cagnotte n'est acquise qu'une fois la roue reposée
  if(s.th>12*D&&s.v>1.5){s.wt+=dt;s.wd+=dd;s.mult=min(10,1+floor(s.wt/3));
   const T_=TRICKS.reduce((q,t)=>q+wt[t.id]*t.bonus*(t.id=='drag'&&s.th<RIG.scrape-.14?0:1),0);s.bonus=(1+T_)*(s.scr?2:1);s.pot+=s.v*(.4+s.th/BAL)*s.mult*L.pts*s.bonus*dt;
@@ -129,7 +129,7 @@ function draw(dt){tt+=dt;uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='
  if(!home&&!cr&&dt>.002){const back=tmp.set(P.x,P.y+.06,P.z).clone().addScaledVector(f,-.12),ve=f.clone().multiplyScalar(S.v*.25),dirt=LOOSE(),kd=MAP.surf=='neige'?'snow':MAP.surf=='sable'?'sand':'dust',pull=max(S.thr*(S.v>.5?.55:0),clamp(S.slip/6,0,1));
   if(dirt&&rnd()<dt*(8+44*pull)*min(1,S.v/5)){puff(back,ve.clone().addScaledVector(f,-2.5*pull),1,kd,.6+.5*pull);if(rnd()<pull*.9)puff(back,f.clone().multiplyScalar(S.v*.4-3-5*pull).setY(2+rnd()*2.5*pull),1+(pull>.6?1:0),kd=='snow'?'flake':kd=='sand'?'grain':'clod')}
   if(!dirt&&S.slip>1.5&&rnd()<dt*(20+60*min(1,S.slip/14)))puff(back,ve.clone().addScaledVector(f,-1.5-S.slip*.06).setY(.5),1,'smoke',2.2+min(3,S.slip*.16));
-  if(save.rain&&S.v>4&&rnd()<dt*S.v*2.4)puff(back,ve.clone().setY(1.2),1,'water');
+  if(save.rain&&!FLOC()&&S.v>4&&rnd()<dt*S.v*2.4)puff(back,ve.clone().setY(1.2),1,'water');
   if(!BK().t4&&rnd()<dt*(4+20*pull*(1.3-S.rpm)))S.stall>0||puff(RIG.ex?pitch.localToWorld(tmp.copy(RIG.ex)).clone():V(P.x,P.y,P.z).addScaledVector(f,-.45*cos(S.th)).addScaledVector(r,.12).setY(P.y+.75-.4*sin(S.th)),ve.clone().addScaledVector(f,-1.2),1,'smoke',.7+pull*.6);
   if(S.brk>.75&&S.v>5&&S.th<.05&&!dirt&&rnd()<dt*30)puff(back,ve,1,'smoke',1.4);if(S.puf){puff(V(P.x,P.y+.05,P.z).addScaledVector(f,RIG.WB),ve,dirt?9:3,dirt?kd:'smoke',S.puf);S.puf=0}
   track(dirt||S.slip>1.5||S.brk>.75&&S.v>4&&S.th<.05,P,r.x,r.z)}
@@ -145,7 +145,7 @@ function draw(dt){tt+=dt;uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='
   else if(home){back=tall?2.2:1.7;side=tall?-4.7:-3.7;up=1.05;ahead=.45;ly=tall?1:.85}
   else if(save.cam==1){back=.4;side=tall?-5.8:-4.6;up=1.5;ahead=tall?.7:1.2;ly=tall?.75:1}
   else{back=(tall?4.5:3.7)+S.v*.028;side=tall?.5:.85;up=(tall?1.75:1.45)+.25*sin(min(S.th,1.2));ahead=3.4;ly=tall?.95:1.0;cam.up.addScaledVector(r,sin(lean)*.3)}
-  const lim=inStudio()?-99:MAP.id=='mont'?-MAP.half-.1:-11;if(S.lat+side<lim)side=lim-S.lat;if(!inStudio()&&MAP.id=='mont'&&S.lat+side>MAP.half+.6)side=MAP.half+.6-S.lat;
+  const lim=inStudio()?-99:MAP.id=='mont'?-MAP.half-.1:MAP.id=='foret'?-MAP.half-.9:MAP.id=='neige'?-MAP.half-2:-11;if(S.lat+side<lim)side=lim-S.lat;if(!inStudio()&&MAP.id=='mont'&&S.lat+side>MAP.half+.6)side=MAP.half+.6-S.lat;
   if(home&&!inStudio()&&(MAP.id=='mont'||MAP.id=='auto')){side=max(side,-MAP.half+.4-S.lat);if(MAP.id=='mont')back=4.2}
   if(cr){back+=3.4;up+=1.2;side*=.6}
   if((orb.y||orb.p)&&!inStudio()){const q=atan2(side,-back)+orb.y,m=Math.hypot(side,back);side=sin(q)*m;back=-cos(q)*m;up=clamp(up+orb.p*4,.35,6)}
@@ -155,8 +155,8 @@ function draw(dt){tt+=dt;uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='
   tm2.set(P.x-(P.px??P.x),P.y-(P.py??P.y),P.z-(P.pz??P.z));if(tm2.length()<20){cp.add(tm2);ct.add(tm2)}const k=1-Math.exp(-(orb.on?16:6)*dt);cp.lerp(want,k);ct.lerp(look,k);fv=(home&&inStudio()?(tall?46:36):tall?66:54)+(home?0:S.v*.42)}
  P.px=P.x;P.py=P.y;P.pz=P.z;cam.position.copy(cp);if(shake&&!calm.matches){cam.position.x+=(rnd()-.5)*shake*.4;cam.position.y+=(rnd()-.5)*shake*.4}
  cam.lookAt(ct);fv+=home?0:save.fov;if(abs(fv-cam.fov)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
- far.position.set(P.x,0,P.z);plane.position.y=MAP.id=='mer'?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);
- studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...PAL[TM].dp).normalize(),70);present(clamp((S.v-12)/28,0,1)*(home||cr?0:1))}
+ far.position.set(P.x,0,P.z);plane.position.y=MAP.id=='mer'||MAP.id=='miami'?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);
+ studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...pal().dp).normalize(),70);present(clamp((S.v-12)/28,0,1)*(home||cr?0:1))}
 
 /* ---------- commandes ---------- */
 const stick=$('stick'),lz=$('lz'),keys={};let sid=null,oid=null,ox=0,oy=0,sx0=0,sy0=0;
@@ -191,7 +191,7 @@ addEventListener('pointermove',e=>{if(!cvm(e))return;if(e.buttons!==undefined){m
 addEventListener('wheel',e=>{if(mode=='play'&&save.gear!='auto'&&abs(e.deltaY)>20&&S.cut<-.15)shift(e.deltaY<0?1:-1)},{passive:true});
 /* gouttes sur la visière en vue pilote */
 const dcv=$('drops'),dcx=dcv.getContext('2d'),DR=[];let dT=0;
-function drops(dt){const on=save.cam==2&&mode=='play'&&(save.rain||MP().surf=='neige')&&visA<.5;if(dcv.hidden==on)dcv.hidden=!on;if(!on){DR.length=0;return}const W=dcv.width,H=dcv.height,sn=MP().surf=='neige'&&!save.rain;
+function drops(dt){const on=save.cam==2&&mode=='play'&&(save.rain||MP().surf=='neige')&&visA<.5;if(dcv.hidden==on)dcv.hidden=!on;if(!on){DR.length=0;return}const W=dcv.width,H=dcv.height,sn=MP().surf=='neige';
  if((dT-=dt)<0&&DR.length<70){dT=(sn?.06:.035)+rnd()*.03;DR.push({x:rnd()*W,y:rnd()*H,r:(2+rnd()*rnd()*11)*H/420,t:0,k:rnd()})}
  dcx.clearRect(0,0,W,H);const w=S.v/30;for(let i=DR.length;i--;){const d=DR[i];d.t+=dt;const dx=(d.x-W/2)/W,sp=w*w*H*.55*(d.r/6)*dt;d.x+=dx*sp*2;d.y+=(-sp*(.4+d.k)+(1-min(1,w*1.6))*d.r*d.r*.12*dt*H/420);d.r-=dt*(.4+w*1.6)*H/420;if(d.r<1||d.y<-20||d.y>H+20){DR.splice(i,1);continue}
   if(sn){dcx.fillStyle=`rgba(240,246,255,${.55*min(1,d.t*6)})`;dcx.beginPath();dcx.arc(d.x,d.y,d.r*.8,0,7);dcx.fill();continue}

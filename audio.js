@@ -29,7 +29,7 @@ function engine(dt){if(!eng)return;const on=mode=='play',b=BK(),n=ac.currentTime
  if(on&&S.thr<.1&&x>.5&&rnd()<dt*(b.t4?9:4))noise(b.t4?500:1400,.05,b.t4?.5:.18);amb(on,n);
  eng.wf.frequency.setTargetAtTime(S.scr?2600:save.rain?1300:600,n,.03);eng.wg.gain.setTargetAtTime((on&&S.scr?.3:on?(S.v/VREF)**2*.35:0)+(save.rain&&mode!='pause'?.07:0),n,.05);music()}
 const tone=(f0,f1,d,v)=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+d*.3);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(eng.out);o.start(n);o.stop(n+d+.02)};
-function amb(on,n){const m=save.map,sea=m=='mer',city=m=='ville'||m=='auto',wild=LOOSE()||m=='mont',nt=save.time=='nuit';
+function amb(on,n){const m=save.map,sea=m=='mer'||m=='miami',city=m=='ville'||m=='auto',wild=LOOSE()||m=='mont',nt=save.time=='nuit';
  eng.af.frequency.setTargetAtTime(sea?750+350*sin(n*.7):city?210:420,n,.2);eng.ag.gain.setTargetAtTime(!on?0:sea?.05+.045*sin(n*.7):city?.16:.035,n,.3);eng.eg.gain.setTargetAtTime(m=='ville'?.34:m=='mont'?.22:.06,n,.3);
  if(on&&n>eng.nx){eng.nx=n+(wild?.5+rnd()*2.5:2+rnd()*5);if(wild&&!save.rain){if(nt)for(let i=0;i<3;i++)setTimeout(()=>ac&&tone(4300,4350,.04,.012),i*70);else{const f=2300+rnd()*1900;for(let i=0;i<2+rnd()*3;i++)setTimeout(()=>ac&&tone(f*(1+rnd()*.25),f*(.8+rnd()*.3),.09,.02),i*120)}}else if(sea&&!nt)tone(1500,900,.35,.018)}}
 /* boucle à 104 bpm : grosse caisse, charleston, basse et accords pincés */

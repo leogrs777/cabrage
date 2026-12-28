@@ -48,8 +48,12 @@ const TRICKS=[{id:'stand',name:'Debout',txt:'accroupi sur la selle',price:0,bonu
 
 const MAPS=[
  {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
- {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,surf:'terre',half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9},
+ {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,surf:'terre',half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9,bmp:.32},
  {id:'mer',name:'Bord de mer',txt:'Quatre voies entre plage et façades.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[40,170,18,71],hill:0,gain:1},
+ {id:'miami',name:'Miami',txt:'Ocean Drive : hôtels art déco, néons, palmiers et plage.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[24,260,8,95],hill:0,gain:1.1,mist:'#5f7480',land:'#8f9a8c'},
+ {id:'neige',name:'Station enneigée',txt:'Route blanche entre chalets et sapins. Ça glisse !',price:0,surf:'neige',half:4.8,lanes:[[-2,-1],[2,1]],edge:4.3,cur:[40,150,16,60],hill:6,gain:1.5,bmp:.07,mist:'#8ea6c2',land:'#dfe7f0',fog:'#cfdbe8'},
+ {id:'desert',name:'Désert',txt:'Piste de sable, dunes, cactus et falaises rouges.',price:0,surf:'sable',half:5,lanes:[],edge:4.6,cur:[46,190,18,70],hill:4.5,gain:1.2,bmp:.22,mist:'#a3603c',land:'#c98f5c',fog:'#e6c39c'},
+ {id:'foret',name:'Forêt',txt:'Sentier étroit et sinueux sous les grands arbres.',price:0,surf:'terre',half:3.3,lanes:[],edge:3,cur:[26,100,13,44],hill:4.5,gain:1.3,bmp:.26,mist:'#34503a',land:'#3f5430',fog:'#a9bfa6'},
  {id:'ville',name:'Centre-ville',txt:'Rues étroites, tours et voitures garées.',price:3000,half:6.6,lanes:[[-1.9,-1],[1.9,1]],edge:4,cur:[26,210,9,90],hill:0,gain:1.25},
  {id:'auto',name:'Autoroute',txt:'Trois voies dans ton sens, des camions.',price:7000,half:7.6,lanes:[[-3.7,1],[0,1],[3.7,1]],edge:6.4,cur:[70,330,20,160],hill:2.5,gain:1.4},
  {id:'mont',name:'Col de montagne',txt:'Virages serrés, montées et ravin.',price:12000,half:4.4,lanes:[[-1.9,-1],[1.9,1]],edge:3.9,cur:[44,120,22,52],hill:9,gain:1.7}];
@@ -74,6 +78,7 @@ if(!save.v5){save.v5=1;if(save.wear)Object.assign(save.wear,{style:'rail',deco:'
 save.wear={helm:'blanc',suit:'bleu',gog:'noir',glv:'noir',pant:'noir',style:'rail',ecr:'fume',com:'oui',fin:'brillant',kit:'bandes',deco:'uni',...save.wear};while(save.best.length<4)save.best.push(0);
 const persist=()=>store.set('save',save);
 const by=(a,id)=>a.find(x=>x.id==id)||a[0];
+for(const m of MAPS)if(!m.price&&!save.maps.includes(m.id))save.maps.push(m.id);
 const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>save.up[b.id]||[0,0,0,0],owns=(l,id)=>save.free||save[l].includes(id);
 const LV=()=>LEVELS[save.level]||LEVELS[0];
 /* caractéristiques réelles : moto + améliorations + météo. P en watts, m avec un pilote de 72 kg */

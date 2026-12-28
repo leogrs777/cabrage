@@ -28,6 +28,8 @@ defM('road',3.6,1.7,(u,v)=>{const g=vn(u*150,v*150,150,1),g2=vn(u*256,v*256,256,
 defM('dirt',4.5,4,(u,v)=>{const b=fb(u,v,5,6,3),g=vn(u*90,v*90,90,2),w=fb(u,v,9,3,8)*.07,p=clamp((vn((u+w)*70,(v+w)*70,70,6)-.82)*5,0,1)*.6,t=vn(u*220,v*220,220,1);return[b*.9+p*.55+t*.12,104+b*62+p*46+t*18,76+b*46+p*46+t*14,50+b*32+p*44+t*10,.93-.15*p]},{},.5,1);
 defM('grass',3.4,2.6,(u,v)=>{const b=fb(u,v,6,5,1),t=vn(u*170,v*60,60*0+170,2),t2=vn(u*70,v*200,200,5),d=clamp((fb(u,v,4,4,8)-.56)*5,0,1);const k=.55+.5*b+.3*(t*t2);return[t*.5+t2*.5+b*.4,lerp(74*k,118*k,d),lerp(98*k,104*k,d),lerp(38*k,62*k,d),.96]},{},.6);
 defM('sand',5,5,(u,v)=>{const b=fb(u,v,7,5,2),t=vn(u*200,v*200,200,3);return[b+.25*t,206+b*30+t*12,178+b*28+t*12,134+b*26+t*10,.95]},{},.25);
+defM('snow',5,3.2,(u,v)=>{const b=fb(u,v,5,6,3),t=vn(u*230,v*230,230,2),g=vn(u*110,v*110,110,5);return[b*1.1+t*.12+g*.1,214+b*34+t*8,222+b*28+t*8,236+b*18+t*4,.62+.3*t]},{},.12);
+defM('dune',4,3.2,(u,v)=>{const w=fb(u,v,4,4,4),r=sin((v*26+w*5)*2*PI)*.5+.5,t=vn(u*220,v*220,220,3);return[r*.55+w*.6+t*.14,205+r*18+t*14,150+r*16+t*12,98+r*12+t*9,.96]},{},.22);
 defM('walk',2.4,3.5,(u,v)=>{const a=(u*4)%1,c=(v*4)%1,j=min(a,1-a,c,1-c)<.022?1:0,id=lat[(floor(u*4)*5+floor(v*4)*17)&65535],b=fb(u,v,8,4,1),t=vn(u*200,v*200,200,2);const s=(150+b*36+id*22+t*12)*(j?.62:1);return[(j?0:.7)+b*.1+t*.08,s,s*.97,s*.92,.85]},{},.3,1);
 defM('wall',3.5,3.5,(u,v)=>{const b=fb(u,v,5,5,3),t=vn(u*130,v*130,130,2),s=212+b*30+t*10;return[t*.5+b*.8,s,s*.99,s*.97,.92]},{},.28);
 defM('rock',7,16,(u,v)=>{const b=fb(u,v,4,6,2),r=1-abs(fb(u,v*1,6,5,7)-.5)*2,k=.5+.6*b+.25*r;return[b*.8+r*.7,112*k,101*k,86*k,.95]},{},.5);
@@ -79,6 +81,7 @@ const SWAY=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexSha
 #endif`)};
 const folM=new T.MeshStandardMaterial({map:FOL,alphaTest:.42,side:T.DoubleSide,roughness:.8,envMapIntensity:.9});
 folM.onBeforeCompile=s=>{SWAY(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')};
+const folS=folM.clone();folS.onBeforeCompile=s=>{SWAY(s);s.vertexShader='varying vec3 vSn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSn=vec3(normal.y,position.y,position.x*3.+position.z*5.);');s.fragmentShader='varying vec3 vSn;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat sw=smoothstep(.25,.75,vSn.x+.18*sin(vSn.z*3.1)+.12*sin(vSn.y*7.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.98),sw*.92);').replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')};folS.customProgramCacheKey=()=>'neige';
 const folD=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:FOL,alphaTest:.42,side:T.DoubleSide});folD.onBeforeCompile=SWAY;
 class Fol{constructor(){this.p=[];this.n=[];this.t=[]}
  quad(a,b,c,d,r,n){const[u0,v0,u1,v1]=r,P=[a,b,c,a,c,d],U=[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]],N=typeof n=='function'?n:()=>n;P.forEach((q,i)=>{this.p.push(...q);this.n.push(...N(q));this.t.push(...U[i])})}
