@@ -1,0 +1,82 @@
+'use strict';
+/* Données du jeu : motos, lieux, figures, défis, sauvegarde. */
+const $=i=>document.getElementById(i),{sin,cos,abs,min,max,PI,atan,floor,sqrt,asin,atan2,random:rnd}=Math;
+const clamp=(x,a,b)=>min(b,max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,D=PI/180,pick=a=>a[floor(rnd()*a.length)];
+const nf=n=>Math.round(n).toLocaleString('fr-FR');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('cabrage.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cabrage.'+k,JSON.stringify(v))}catch{}}};
+
+/* g : vivacité, damp : amortissement, help : aide à l'équilibre */
+const LEVELS=[{name:'Facile',g:3.4,damp:2.2,help:2.4,traffic:.6,pts:1},{name:'Normal',g:4.4,damp:1.5,help:1.1,traffic:1,pts:1.5},{name:'Pro',g:5.6,damp:.8,help:0,traffic:1.35,pts:2.2},{name:'Réel',g:7,damp:.45,help:0,traffic:1.35,pts:3}];
+
+/* Vraies motos. ch et tr/min : essais au banc quand ils existent, sinon ordre de grandeur (est).
+   kg : poids tous pleins faits environ. wb : empattement en m. v : vitesse maxi en km/h avec la démultiplication cross. */
+const M=(id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est)=>({id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,t4:cc>400,price:id=='yz125'?0:{60:1500,65:2000,85:3500,125:6000,250:14000,450:28000}[cc],gain:{60:1.1,65:1.2,85:1.4,125:1.6,250:2.3,450:3}[cc]});
+const BIKES=[
+ M('yz125','YZ125','yamaha',125,35,11600,12300,94,1.443,105,6,2006,'alu'),
+ M('yz65','YZ65','yamaha',65,14.5,11800,12800,61,1.14,75,6,2019,'alu',1),
+ M('yz85','YZ85','yamaha',85,23.5,11700,12600,73,1.258,90,6,2019,'acier'),
+ M('yz250','YZ250','yamaha',250,46,8800,9500,103,1.481,115,5,2006,'alu'),
+ M('yz450f','YZ450F','yamaha',450,55,9500,11200,111,1.477,130,5,2014,'alu',1),
+ M('kx60','KX60','kawasaki',60,10.5,11000,12000,54,1.08,68,6,2003,'acier',1),
+ M('kx85','KX85','kawasaki',85,22.7,11800,12700,75,1.265,90,6,2014,'acier'),
+ M('kx125','KX125','kawasaki',125,35,11200,12000,95,1.46,105,6,2004,'acier'),
+ M('kx250','KX250','kawasaki',250,47,8500,9300,104,1.485,115,5,2004,'acier',1),
+ M('kx450f','KX450F','kawasaki',450,53,9000,11000,113,1.48,130,5,2010,'alu',1),
+ M('cr85','CR85R','honda',85,23,11500,12400,72,1.248,90,6,2005,'acier',1),
+ M('cr125','CR125R','honda',125,34,11500,12200,94,1.463,105,6,2005,'alu',1),
+ M('cr250','CR250R','honda',250,47,8200,8900,104,1.481,115,5,2005,'alu',1),
+ M('crf450','CRF450R','honda',450,54,9200,11300,112,1.482,130,5,2010,'alu',1),
+ M('rm60','RM60','suzuki',60,10.5,11000,12000,54,1.08,68,6,2003,'acier',1),
+ M('rm85','RM85','suzuki',85,23,11500,12400,72,1.24,90,6,2005,'acier',1),
+ M('rm125','RM125','suzuki',125,35,11600,12300,94,1.45,105,6,2005,'acier',1),
+ M('rm250','RM250','suzuki',250,47,8400,9200,103,1.47,115,5,2005,'acier',1),
+ M('rmz450','RM-Z450','suzuki',450,52,8800,10800,114,1.495,130,5,2010,'alu',1)];
+/* couleurs d'origine : plastiques, second ton, texte, cadre acier, ressort */
+const BRANDS={yamaha:{name:'Yamaha',a:'#1440b8',b:'#ffffff',c:'#0c1a4a',f:'#2a3038',s:'#f2c400',rim:'#20252a'},kawasaki:{name:'Kawasaki',a:'#4fb800',b:'#16191b',c:'#ffffff',f:'#4fae0a',s:'#d8d8d8',rim:'#b8bec2'},honda:{name:'Honda',a:'#d8101c',b:'#ffffff',c:'#16191b',f:'#c81420',s:'#c8141e',rim:'#b8bec2'},suzuki:{name:'Suzuki',a:'#ffd400',b:'#1a3f9c',c:'#16191b',f:'#33507e',s:'#ffd400',rim:'#d8b400'}};
+const PAINTS=[[0,0,'Origine'],['#15181b','#ffffff','Noir'],['#f4f4f1','#15181b','Blanc'],['#e0202c','#15181b','Rouge'],['#1657d0','#ffffff','Bleu'],['#ff6a13','#15181b','Orange'],['#e8509c','#ffffff','Rose'],['#12a89a','#15181b','Turquoise']];
+const colorsOf=b=>{const p=PAINTS[paintOf(b)],o=BRANDS[b.brand];return p[0]?{...o,a:p[0],b:p[1],c:p[1]=='#ffffff'?'#15181b':'#ffffff'}:o};
+const UPS=[{id:'e',name:'Moteur',txt:'pot, clapets et carburation : +5 % de puissance'},{id:'b',name:'Freins',txt:'roue rabattue plus vite'},{id:'s',name:'Suspension',txt:'équilibre plus stable'},{id:'p',name:'Pneus',txt:'direction plus vive'}];
+const upCost=(b,l)=>Math.round((250+b.price*.05+b.cc)*(l+1)/50)*50,UPMAX=5;
+
+const COL={blanc:'#fffaf2',noir:'#20282d',rouge:'#f0284a',jaune:'#ffd447',bleu:'#1b6fc2',turq:'#1b8a94',rose:'#e85fa8',orange:'#ff7a2f'};
+const WEAR={helm:{name:'Casque',opts:['blanc','noir','rouge','jaune','bleu','rose']},suit:{name:'Tenue',opts:['bleu','noir','rouge','turq','orange','rose']},gog:{name:'Masque',opts:['noir','jaune','rouge','bleu']},glv:{name:'Gants',opts:['noir','blanc','rouge','jaune']},
+ kit:{name:'Motif de la tenue',opts:['bandes','eclair','uni','damier'],lab:{bandes:'Bandes',eclair:'Éclair',uni:'Uni',damier:'Damier'}},deco:{name:'Motif du casque',opts:['course','flamme','uni','etoile'],lab:{course:'Course',flamme:'Flammes',uni:'Uni',etoile:'Étoile'}},
+ style:{name:'Forme du casque',opts:['cross','route'],lab:{cross:'Cross',route:'Route'}}},WEARCOST=300;
+
+/* bonus : ce que la figure ajoute au multiplicateur */
+const TRICKS=[{id:'stand',name:'Debout',txt:'accroupi sur la selle',price:0,bonus:.6},{id:'hand',name:'Une main',txt:'le bras en l’air',price:800,bonus:.8},{id:'leg',name:'Jambe',txt:'une jambe tendue sur le côté',price:2500,bonus:1},{id:'drag',name:'Main au sol',txt:'à faire très cabré, aiguille au-delà du jaune',price:6000,bonus:2}];
+
+const MAPS=[
+ {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
+ {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9},
+ {id:'mer',name:'Bord de mer',txt:'Quatre voies entre plage et façades.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[40,170,18,71],hill:0,gain:1},
+ {id:'ville',name:'Centre-ville',txt:'Rues étroites, tours et voitures garées.',price:3000,half:6.6,lanes:[[-1.9,-1],[1.9,1]],edge:4,cur:[26,210,9,90],hill:0,gain:1.25},
+ {id:'auto',name:'Autoroute',txt:'Trois voies dans ton sens, des camions.',price:7000,half:7.6,lanes:[[-3.7,1],[0,1],[3.7,1]],edge:6.4,cur:[70,330,20,160],hill:2.5,gain:1.4},
+ {id:'mont',name:'Col de montagne',txt:'Virages serrés, montées et ravin.',price:12000,half:4.4,lanes:[[-1.9,-1],[1.9,1]],edge:3.9,cur:[44,120,22,52],hill:9,gain:1.7}];
+const TIMES=[{id:'jour',name:'Jour'},{id:'soir',name:'Soir'},{id:'nuit',name:'Nuit'}];
+
+/* k : mesure suivie ; run : sur une seule partie, sinon cumulée */
+const MISSIONS=[
+ {t:'Tiens un wheeling de 8 secondes',k:'wheel',n:8,r:250},{t:'Frôle 3 véhicules en une partie',k:'near',n:3,r:300},{t:'Parcours 200 m d’un seul wheeling',k:'wdist',n:200,r:400},
+ {t:'Réussis 3 figures en une partie',k:'tricks',n:3,r:400},{t:'Gagne 1 500 points en une partie',k:'score',n:1500,r:500},{t:'Roule 3 km au total',k:'dist',n:3000,r:500,sum:1},
+ {t:'Atteins 80 km/h sur la roue arrière',k:'wspeed',n:80,r:600},{t:'Passe 5 portes de cônes en wheeling',k:'gates',n:5,r:600},{t:'Frotte la bavette 3 secondes de suite',k:'scrape',n:3,r:800},
+ {t:'Tiens un wheeling de 25 secondes',k:'wheel',n:25,r:900},{t:'Parcours 500 m d’un seul wheeling',k:'wdist',n:500,r:1200},{t:'Frôle 8 véhicules en une partie',k:'near',n:8,r:1200},
+ {t:'Garde une figure 6 secondes de suite',k:'thold',n:6,r:1200},{t:'Roule 1 km de nuit',k:'night',n:1000,r:1200,sum:1},{t:'Roule 1 km sous la pluie',k:'rain',n:1000,r:1500,sum:1},
+ {t:'Gagne 10 000 points en une partie',k:'score',n:10000,r:2500},{t:'Réussis 12 figures en une partie',k:'tricks',n:12,r:2500},{t:'Atteins 130 km/h sur la roue arrière',k:'wspeed',n:130,r:3000},
+ {t:'Tiens un wheeling de 60 secondes',k:'wheel',n:60,r:4000},{t:'Parcours 2 km d’un seul wheeling',k:'wdist',n:2000,r:6000}];
+
+/* ---------- sauvegarde ---------- */
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,num:'7',pseudo:'LEO',v:3};
+const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
+/* anciennes motos de la version 2 : équivalentes ou remboursées */
+if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}
+save.wear={helm:'blanc',suit:'bleu',gog:'noir',glv:'noir',style:'cross',kit:'bandes',deco:'course',...save.wear};while(save.best.length<4)save.best.push(0);
+const persist=()=>store.set('save',save);
+const by=(a,id)=>a.find(x=>x.id==id)||a[0];
+const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>save.up[b.id]||[0,0,0,0],owns=(l,id)=>save.free||save[l].includes(id);
+const LV=()=>LEVELS[save.level]||LEVELS[0];
+/* caractéristiques réelles : moto + améliorations + météo. P en watts, m avec un pilote de 72 kg */
+function stats(b=BK()){const u=ups(b),r=save.rain,sm=1.45/b.wb;return{bal:47*D,vmax:b.v/3.6,P:b.ch*735.5*(1+.05*u[0]),m:b.kg+72,brake:1.5*(1+.07*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.09*u[2],help:.22*u[2],steer:(.85+.35*(sm-.95))*(1+.07*u[3])*(r?.8:1),gain:b.gain,
+ rat:b.gears==6?[.36,.47,.59,.72,.86,1]:[.42,.55,.7,.85,1]}}
+/* part de la puissance maxi disponible selon le régime (x = régime / régime de puissance maxi) */
+function curve(b,x){if(x>b.lim/b.rpm)return 0;if(b.t4)return x<1?clamp(x*(1.72-.72*x),0,1):1-(x-1)*1.1;const p=b.cc>=250?.45:.6;return x<p?.42*x/p:x<.84?.42+.5*(x-p)/(.84-p):x<1?.92+.08*(x-.84)/.16:1-(x-1)*3}
