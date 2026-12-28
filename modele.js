@@ -17,7 +17,33 @@ const muddy=(m,off=0)=>{m.onBeforeCompile=s=>{s.uniforms.uMud=uMud;s.uniforms.uM
 const mk=(d,o={})=>{const m=new T.MeshStandardMaterial({vertexColors:true,color:C(d.col),roughness:d.rough,metalness:d.metal,envMapIntensity:d.metal>.5?1.15:.7,...o});return d.verre?m:muddy(m)};
 
 /* ---------- YZ125 2026 ---------- */
-const REAL={yz125:'yz125_2026'};
+const REAL={yz125:'yz125_2026',cr125:'cr125',kx125:'kx125',rm125:'rm125',cr250:'cr125',kx250:'kx125',rm250:'rm125'};
+/* une marque = la mécanique commune de la YZ + ses pièces à elle + ses matières */
+const ARG={jante:{col:'#c9cdd0',metal:.85,rough:.3},garde:{col:'#f3f4f4'},plaque:{col:'#f3f4f4'},cote:{col:'#f3f4f4'}},LOOK={
+ cr125:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},selle:{col:'#2b2d31'},selle_c:{col:'#c4121b'},chaine:{col:'#8d8f90'}},
+ kx125:{...ARG,bleu:{col:'#43c800'},kit:{col:'#43c800'},selle:{col:'#202226'},selle_c:{col:'#1b1d20'},cadre:{col:'#a9adb0'},fonte:{col:'#77705f'}},
+ rm125:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},selle:{col:'#24262b'},selle_c:{col:'#1a3a86'},cadre:{col:'#3a4a63',metal:.35,rough:.42},fonte:{col:'#7d8082'}}};
+const MIX={},modelOf=id=>{const n=REAL[id],y=MODELS.yz125_2026;if(MODELS[n]==y)return y;if(MIX[id])return MIX[id];const m=MIX[id]={...MODELS[n],WB:by(BIKES,id).wb};m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};m.parts=[...y.parts.filter(p=>!p.s),...m.parts];return m};
+/* kits d'origine : x de .38 à 1.18 m, z de .57 à 1.04 m */
+function kitDe(id,base){const K=1280,cc=id.slice(2);id=REAL[id];return tex(2048,602,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
+ for(const sd of[0,1]){const X=v=>sd?W-(v-.38)*K:(v-.38)*K,Y=z=>(1.04-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
+  t=(s,a,b,h,c,o={})=>{x.save();x.translate(X(a),Y(b));x.rotate((o.r||0)*(sd?1:-1));x.transform(1,0,o.k??-.3,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`${o.w||900} ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(o.s||1,1);if(o.b){x.lineWidth=h*K*.22;x.lineJoin='round';x.strokeStyle=o.b;x.strokeText(s,0,0)}x.fillStyle=c;x.fillText(s,0,0);x.restore()};
+  if(id=='cr125'){
+   poly('#8d9298',[.735,.905],[.80,.9235],[.90,.908],[1.0,.868],[1.075,.868],[1.155,.823],[1.115,.797],[1.05,.829],[.985,.826],[.945,.862],[.89,.872],[.82,.884]);
+   poly('#0c0d0f',[.735,.915],[.80,.9385],[.905,.9205],[1.0,.8805],[1.085,.879],[1.166,.830],[1.127,.806],[1.055,.842],[.99,.839],[.95,.874],[.895,.885],[.82,.896]);
+   t('CR',.985,.795,.036,'#fff',{b:'#0c0d0f',s:1.25});t(cc+'R',1.0,.7615,.0165,'#fff',{b:'#0c0d0f'})}
+  if(id=='kx125'){
+   poly('#0c0f0c',[.62,.80],[.74,.8155],[.83,.832],[.905,.876],[.93,.852],[1.0,.902],[1.015,.872],[1.12,.8775],[1.05,.845],[1.075,.822],[.985,.820],[.965,.782],[.90,.8055],[.86,.782],[.80,.7955]);
+   poly('#f4f6f4',[.56,.802],[.70,.808],[.80,.8015],[.862,.787],[.905,.812],[.968,.789],[.978,.806],[.97,.768],[.905,.792],[.866,.769],[.80,.787],[.70,.797]);
+   t('Kawasaki',.80,.8985,.031,'#0c0f0c',{r:.30,k:-.12,s:.95});t('KX',.962,.845,.047,'#fff',{b:'#0c0f0c',s:1.2});t(cc,.985,.735,.021,'#0c0f0c')}
+  if(id=='rm125'){
+   poly('#15357f',[.70,.795],[.765,.873],[.80,.846],[.872,.927],[.908,.895],[.955,.985],[1.02,.957],[1.075,.925],[1.05,.86],[1.02,.79],[.985,.715],[.96,.66],[.935,.705],[.945,.79],[.905,.762],[.885,.826],[.835,.783],[.80,.823]);
+   poly('#fff',[.70,.795],[.765,.862],[.80,.834],[.872,.914],[.908,.882],[.955,.972],[.957,.955],[.913,.858],[.876,.893],[.803,.813],[.768,.843]);
+   // S de Suzuki
+   const c=[.995,.862],u=.034,S=[[1,.42],[.25,1],[-1,.18],[.18,-.30],[-.30,-.55],[-1,-.12],[-1,-.42],[-.25,-1],[1,-.18],[-.18,.30],[.30,.55],[1,.12]];poly('#e0141c',...S.map(([a,b])=>[c[0]+(sd?-a:a)*u,c[1]+b*u]));
+   t('RM'+cc,.985,.782,.0185,'#ffd800',{r:0});t('SUZUKI',.735,.892,.024,'#15357f',{r:.38,k:-.1,s:.95})}}})}
+/* textes de la selle et des protections de fourche */
+const bandeau=(txt,base,ink,w,h,sz,rot)=>tex(w,h,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);if(rot)x.rotate(rot);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.font=`900 ${sz}px "Arial Black",Arial,sans-serif`;x.fillText(txt,0,0);x.restore()});
 /* kit déco d'origine, tracé en mètres d'après la photo officielle ; moitié gauche du dessin = côté droit de la moto */
 function kitYZ(base){const K=1706;return tex(2048,700,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
  for(const sd of[0,1]){const X=v=>sd?W-(v-.55)*K:(v-.55)*K,Y=z=>(1-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()};
@@ -36,19 +62,21 @@ function kitYZ(base){const K=1706;return tex(2048,700,(x,W,H)=>{x.fillStyle=base
   poly(CY,[.979,.7495],[1.004,.7600],[.984,.7360],[.974,.7110],[.975,.7330]);
   x.textAlign='center';x.textBaseline='middle';const t=(s,a,b,h,c,sk=-.35)=>{x.save();x.translate(X(a),Y(b));x.transform(1,0,sk,1,0,0);x.fillStyle=c;x.font=`800 ${h*K}px "Arial Black",Arial,sans-serif`;x.fillText(s,0,0);x.restore()};
   t('125',1.012,.8045,.0165,CY,-.5);t('GYTR',.938,.7315,.0098,NV);t('YAMALUBE',.937,.7135,.0072,NV)}})}
-function buildReal(b){const D_=MODELS[REAL[b.id]],pi=paintOf(b),c=colorsOf(b),own=[],M_={},lin=h=>h;
- const g=new T.Group(),tilt=new T.Group(),fork=new T.Group(),F=new T.Group(),rearW=new T.Group(),frontW=new T.Group(),an=.4594,px=1.0237,py=.709;tilt.position.set(px,py,0);tilt.rotation.z=an;g.add(tilt);tilt.add(fork);{const m=new T.Matrix4().makeRotationZ(an).setPosition(px,py,0).invert();m.decompose(F.position,F.quaternion,F.scale)}fork.add(F);g.add(rearW);F.add(frontW);frontW.position.set(D_.WB,D_.RF-.332,0);
+function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colorsOf(b),own=[],M_={},lin=h=>h;
+ const g=new T.Group(),tilt=new T.Group(),fork=new T.Group(),F=new T.Group(),rearW=new T.Group(),frontW=new T.Group(),an=.4594,px=1.0237,py=.709;tilt.position.set(px,py,0);tilt.rotation.z=an;g.add(tilt);tilt.add(fork);{const m=new T.Matrix4().makeRotationZ(an).setPosition(px,py,0).invert();m.multiply(new T.Matrix4().makeTranslation(D_.WB-1.443,0,0));m.decompose(F.position,F.quaternion,F.scale)}fork.add(F);g.add(rearW);F.add(frontW);frontW.position.set(1.443,D_.RF-.332,0);
  const A=pi?c.a:null,mat=n=>{if(M_[n])return M_[n];const d=D_.mats[n],o={};let m;
-  if(n=='kit'){m=mk(d,{color:0xffffff,map:kitYZ(A||d.col)});own.push(m)}
+  if(n=='kit'){m=mk(d,{color:0xffffff,map:b.id=='yz125'?kitYZ(A||d.col):kitDe(b.id,A||d.col)});own.push(m)}
   else if(n=='plaque'){m=mk(d,{color:0xffffff,map:tex(256,256,(x,W,H)=>{x.fillStyle=A||d.col;x.fillRect(0,0,W,H);x.save();x.translate(W*.5,H*.5);x.rotate(-PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=lum(A||d.col)>.35?'#101316':'#fff';x.font=`italic 800 118px ${FN}`;x.scale(1,.95);x.fillText(save.num||'',0,4);x.restore()})});own.push(m)}
+  else if(n=='selle_c'&&REAL[b.id]=='cr125'){m=mk(d,{color:0xffffff,map:bandeau('HONDA',A?shade(A):d.col,'#101113',1024,128,60)});own.push(m)}
+  else if(n=='garde'&&REAL[b.id]=='rm125'){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
   else m=mk(A&&d.role?{...d,col:d.role=='a2'?shade(A):A}:A&&n=='jante'?{...d,col:c.rim&&c.rim!='#c9ced2'?A:A}:d);
-  if(n=='selle'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[n]=m};
- for(const p of D_.parts){const o=new T.Mesh(geoOf(p),mat(p.m));o.castShadow=true;(p.g=='arriere'?rearW:p.g=='avant'?frontW:p.g=='fourche'?F:g).add(o)}
+  if(n=='selle'||n=='selle_c'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[n]=m};
+ for(const p of D_.parts){const o=new T.Mesh(geoOf(p),mat(p.m));o.castShadow=true;if(p.g=='chassis')o.scale.x=(1.443+(D_.WB-1.443))/1.443;(p.g=='arriere'?rearW:p.g=='avant'?frontW:p.g=='fourche'?F:g).add(o)}
  // bavette souple à frotter, vissée sous le garde-boue
  const flap=new T.Group(),fm=new T.MeshStandardMaterial({color:C('#0c0d0f'),roughness:.8,side:T.DoubleSide});flap.position.set(-.315,.600,0);g.add(flap);const fg=new T.PlaneGeometry(1,1,16,8),fp=fg.attributes.position,f0=[];for(let i=0;i<fp.count;i++){const u=fp.getX(i)+.5,v=fp.getY(i);f0.push([u,v]);}flap.add(new T.Mesh(fg,fm));flap.visible=save.bav!==false;
  const bend=q=>{f0.forEach(([u,v],i)=>{const n=8,L=.150*u;let x=0,y=0;for(let k=0;k<n;k++){const t=(k+.5)/n*u,a=-.28-.62*min(1,t*2.2)+q*1.15*t;x-=cos(a)*L/n;y+=sin(a)*L/n}fp.setXYZ(i,x,y-.004,v*(.105+.03*u))});fp.needsUpdate=true;fg.computeVertexNormals()};bend(0);
  const uw=(save.usure[b.id]||0)*.5,tl=save.bav!==false?[lerp(-.418,-.315,uw),lerp(.488,.6,uw)]:[-.33,.606],R=.332,tr=Math.hypot(...tl),ta=atan2(tl[1],tl[0]);
- let w0=-1;const wear=w=>{if(abs(w-w0)>.01){w0=w;flap.scale.set(1-.5*w,1-.5*w,1)}};return{g,fork,rearW,frontW,wear,R,WB:D_.WB,grip:V(.893,.8793,.352),peg:V(.5,.150,.168),hip:V(.345,.700,0),seat:V(.24,.60,0),tr,ta,scrape:min(1.50,PI+asin(R/tr)-ta),k:1,own,piv:1.055,flap:bend,real:1,ex:V(-.02,.47,.135),seatY:.60}}
+ let w0=-1;const wear=w=>{if(abs(w-w0)>.01){w0=w;flap.scale.set(1-.5*w,1-.5*w,1)}};return{g,fork,rearW,frontW,wear,R,WB:D_.WB,grip:V(.893+D_.WB-1.443,.8793,.352),peg:V(.5,.150,.168),hip:V(.345,.700,0),seat:V(.24,.60,0),tr,ta,scrape:min(1.50,PI+asin(R/tr)-ta),k:1,own,piv:1.055,flap:bend,real:1,ex:V(-.02,.47,.135),seatY:.60}}
 const lum=h=>{const c=C(h);return .21*c.r+.72*c.g+.07*c.b},shade=h=>'#'+new T.Color(h).multiplyScalar(.82).getHexString();
 
 /* ---------- pilote : une peau continue pilotée par quatorze os. Origine à la hanche ---------- */
