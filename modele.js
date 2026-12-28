@@ -171,13 +171,28 @@ function tenueEquipe(id){const q=EQUIPE[id],F=`"Arial Black",Arial,sans-serif`,i
    P('#0b0d12',[.66,.47],[.84,.47],[.87,.62],[.82,.78],[.68,.78],[.63,.62]);P('#0b0d12',[-.10,.86],[.10,.86],[.10,.44],[-.10,.44]);P('#0b0d12',[.90,.86],[1.10,.86],[1.10,.44],[.90,.44]);
    P(q.l,[.395,.02],[.42,.02],[.42,.98],[.395,.98]);P(q.l,[.58,.02],[.605,.02],[.605,.98],[.58,.98]);
    x.save();x.translate(X(.5),Y(.36));x.rotate(PI/2*(L?-1:1));if(L)x.scale(1,-1);T_(x,q.t,0,0,72,q.c,330);x.restore();x.restore()}})}
+/* gants : coupe et marquages du gant officiel Honda d'Alpinestars, déclinés aux couleurs de chaque marque */
+const GANTS={yamaha:{a:'#0f45c8',n:'#0c0e13',k:'#0b0d12',c:'#ffffff',t:'YAMAHA',s:'RACING',l:'#ffffff'},honda:{a:'#15171b',n:'#0a0b0d',k:'#e8372c',c:'#e8372c',t:'HONDA',s:'ASTARS',l:'#ffffff'},kawasaki:{a:'#15171b',n:'#0a0b0d',k:'#43c800',c:'#43c800',t:'KAWASAKI',s:'RACING',l:'#ffffff'},suzuki:{a:'#133c9e',n:'#0c0e13',k:'#ffd800',c:'#ffd800',t:'SUZUKI',s:'RACING',l:'#ffffff'}};let gk='';
+const gantTex=q=>tex(1024,1024,x=>{const Y=t=>1024*(1-(.08+(t+.045)/.215*.92)),X=(L,y)=>L+(.5-y/.125)*512;x.fillStyle=q.a;x.fillRect(0,0,1024,1024);
+ for(const L of[0,512]){x.save();x.beginPath();x.rect(L,0,512,1024);x.clip();const sd=L?-1:1;
+  // tissu côtelé
+  for(let y=0;y<950;y+=5){x.fillStyle=y%10?'rgba(0,0,0,.16)':'rgba(255,255,255,.045)';x.fillRect(L,y,512,2)}
+  // entre-doigts et pouce en noir
+  x.fillStyle=q.n;for(let i=0;i<5;i++){const y=(-.034+(i-.5)*.0225)*sd,a=X(L,y+.0023),w=X(L,y-.0023)-a;x.beginPath();x.moveTo(a,0);x.lineTo(a+w,0);x.lineTo(a+w,Y(.082));x.lineTo(a+w/2,Y(.070));x.lineTo(a,Y(.082));x.fill()}
+  const xa=X(L,-.043*sd),e=L?L+512:L;x.fillRect(min(xa,X(L,-.0625*sd)),Y(.115),abs(xa-X(L,-.0625*sd)),Y(-.01)-Y(.115));
+  // poignet et surpiqûres
+  x.fillStyle=q.n;x.fillRect(L,Y(-.012),512,1024);x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=2;x.setLineDash([7,5]);for(const t of[-.010,.074]){x.beginPath();x.moveTo(X(L,.045),Y(t));x.quadraticCurveTo(X(L,0),Y(t+.006),X(L,-.045),Y(t));x.stroke()}x.setLineDash([]);
+  const T_=(s,t,h,c,wm,it)=>{x.textAlign='center';x.textBaseline='middle';x.font=`${it?'italic ':''}900 ${h}px "Arial Black",Arial,sans-serif`;const m=x.measureText(s).width,k=min(1.25,wm/m);x.save();x.translate(X(L,.003*sd),Y(t));x.scale(k,1);x.fillStyle=c;x.fillText(s,0,0);x.restore()};
+  if(q.t){x.fillStyle=q.n;x.beginPath();x.moveTo(X(L,.040),Y(.068));x.lineTo(X(L,-.036),Y(.071));x.lineTo(X(L,-.036),Y(.053));x.lineTo(X(L,.040),Y(.050));x.fill();T_(q.s,.0605,58,q.l,230,1);T_(q.t,.0385,84,q.c,300);x.fillStyle=q.c;x.fillRect(X(L,.036),Y(.022),X(L,-.036)-X(L,.036),8)}
+  x.restore()}
+ x.fillStyle='#101215';x.fillRect(0,962,1024,62)});
 /* ---------- textures de la tenue et du casque ---------- */
 const DARK=c=>['blanc','jaune','orange'].includes(c)?'#14171b':'#ffffff',VTINT={fume:['#14181c',.74,.35],clair:['#dfe9ee',.16,.05],irid:['#1d56ff',.80,.95],or:['#e0861c',.80,.95],rougei:['#e01f3a',.80,.95],miroir:['#cfd6dc',.90,1]};let dk='';
 function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]||COL.noir,h1=COL[w.helm],h2=colorsOf(BK()).a,rail=w.style=='rail',key=[w.suit,w.kit,w.pant,w.helm,w.deco,w.fin,h2,save.num,save.pseudo,w.tenue,EQ()].join(),set=(n,c)=>{for(const m of[RM[n],RM[n]?.skinned,RM[n+'_s']])m&&m.color.copy(C(c))};
  for(const k in HP)for(const o of HP[k])o.visible=k=='visage'||(k=='casque'?!rail:k=='arai_com'?rail&&w.com!='non':rail);
  const dou=w.tenue!='cross';for(const o of SKM.doudoune||[])o.visible=dou;for(const o of SKM.maillot||[])o.visible=!dou;
  const t=VTINT[w.ecr]||VTINT.fume,e=RM.ecran_arai;e.color.copy(C(t[0]));e.opacity=t[1];e.metalness=t[2];e.roughness=t[2]>.5?.08:.03;e.color.multiplyScalar(1);
- RM.lent=RM.ecran;RM.ecran.color.copy(C(VTINT[w.ecr]?t[0]:'#0a0d12'));RM.ecran.metalness=t[2];set('accent',h2);set('sangle',COL[w.gog]);set('gant',COL[w.glv]);set('gant2',lum(COL[w.glv])>.4?'#15181b':h2);
+ RM.lent=RM.ecran;RM.ecran.color.copy(C(VTINT[w.ecr]?t[0]:'#0a0d12'));RM.ecran.metalness=t[2];set('accent',h2);set('sangle',COL[w.gog]);{const m=w.gnt!='uni';set('gant','#ffffff');set('gant2',m?GANTS[EQ()].k:lum(COL[w.glv])>.4?'#15181b':h2);const k=m?EQ():w.glv;if(k!=gk){gk=k;RM.gant.map?.dispose();RM.gant.map=gantTex(m?GANTS[k]:{a:COL[k],n:'#121417',k:h2,c:lum(COL[k])>.4?'#15181b':'#ffffff',t:'',s:''});RM.gant.needsUpdate=true}}
  const mt=w.fin=='mat';for(const n of['coque','casque']){RM[n].roughness=mt?.52:.16;RM[n].envMapIntensity=mt?.5:.85}
  if(key==dk)return;dk=key;for(const n of['maillot','doudoune','pantalon','coque'])RM[n].map?.dispose();
  const W1=640,cl=x=>{x.setTransform(1,0,0,1,0,0)};

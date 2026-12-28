@@ -118,15 +118,17 @@ const QS=new T.Scene(),QC=new T.OrthographicCamera(-1,1,1,-1,0,1),QM=new T.Mesh(
 const VSH='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',pass=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:VSH,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false});
 const pBright=pass({t:{value:null},px:{value:new T.Vector2()}},'uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);c+=min(texture2D(t,v+o*px).rgb,vec3(12.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.);}');
 const pBlur=pass({t:{value:null},d:{value:new T.Vector2()}},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
-const pOut=pass({t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},sp:{value:0},vg:{value:.32},sat:{value:1.06},tm:{value:0}},`uniform sampler2D t,b1,b2;uniform float ex,sp,vg,sat,tm;
+const pOut=pass({t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},sp:{value:0},vg:{value:.32},sat:{value:1.06},tm:{value:0},fe:{value:0}},`uniform sampler2D t,b1,b2;uniform float ex,sp,vg,sat,tm,fe;
  vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec2 c=v-.5;float r=dot(c,c);vec3 a=texture2D(t,v).rgb;if(sp>.02){float w=1.;for(int i=1;i<6;i++){float k=float(i)/6.*sp*smoothstep(.05,.42,r)*.075;a+=min(texture2D(t,v-c*k).rgb,vec3(8.));w+=1.;}a/=w;}
+ void main(){vec2 c=v-.5;float r=dot(c,c);vec2 v0=v,q=c*(1.+fe*r)/(1.+fe*.5);c=q;
+#define v (q+.5)
+ vec3 a=texture2D(t,v).rgb;if(sp>.02){float w=1.;for(int i=1;i<6;i++){float k=float(i)/6.*sp*smoothstep(.05,.42,r)*.075;a+=min(texture2D(t,v-c*k).rgb,vec3(8.));w+=1.;}a/=w;}
   a+=texture2D(b1,v).rgb*.20+texture2D(b2,v).rgb*.26;a*=ex;a=aces(a*.72);a=mix(vec3(dot(a,vec3(.2126,.7152,.0722))),a,sat);a*=1.-vg*smoothstep(.12,.62,r);a=pow(max(a,0.),vec3(1./2.2));a=mix(a,a*a*(3.-2.*a),.05);a+=(fract(sin(dot(v+tm,vec2(12.9,78.2)))*43758.5)-.5)*.012;gl_FragColor=vec4(a,1.);}`);
-let RT=null,GQ=save.gfx;const EXPO={value:1};
+let LENS=0;let RT=null,GQ=save.gfx;const EXPO={value:1};
 function targets(){if(RT)for(const k in RT)RT[k].dispose();RT=null;if(!GQ||!half)return;const s=gl.getDrawingBufferSize(new T.Vector2()),w=s.x,h=s.y,o={type:HF,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,stencilBuffer:false},m=new T.WebGLMultisampleRenderTarget(w,h,{...o,stencilBuffer:true});m.samples=TOUCH?2:4;
  const R_=(d)=>new T.WebGLRenderTarget(max(8,w>>d),max(8,h>>d),{...o,depthBuffer:false});RT={m,a:R_(2),b:R_(2),c:R_(4),d:R_(4)}}
 const blit=(m,to)=>{QM.material=m;gl.setRenderTarget(to);gl.render(QS,QC)};
 function present(speed=0){if(!RT){gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=EXPO.value*1.05;gl.setRenderTarget(null);gl.render(scene,cam);return}
  gl.toneMapping=T.NoToneMapping;gl.setRenderTarget(RT.m);gl.render(scene,cam);const inf=[gl.info.render.calls,gl.info.render.triangles];gl.shadowMap.autoUpdate=false;const{m,a,b,c,d}=RT;
  pBright.uniforms.t.value=m.texture;pBright.uniforms.px.value.set(1/m.width,1/m.height);blit(pBright,a);const bl=(s,t,x,y)=>{pBlur.uniforms.t.value=s.texture;pBlur.uniforms.d.value.set(x/s.width,y/s.height);blit(pBlur,t)};
- bl(a,b,1,0);bl(b,a,0,1);bl(a,c,1,0);bl(c,d,0,1);bl(d,c,1.6,0);bl(c,d,0,1.6);const u=pOut.uniforms;u.t.value=m.texture;u.b1.value=a.texture;u.b2.value=d.texture;u.ex.value=EXPO.value;u.sp.value=speed;u.tm.value=uT.value%1;blit(pOut,null);gl.shadowMap.autoUpdate=true;present.info=inf}
+ bl(a,b,1,0);bl(b,a,0,1);bl(a,c,1,0);bl(c,d,0,1);bl(d,c,1.6,0);bl(c,d,0,1.6);const u=pOut.uniforms;u.t.value=m.texture;u.b1.value=a.texture;u.b2.value=d.texture;u.ex.value=EXPO.value;u.sp.value=speed;u.tm.value=uT.value%1;u.fe.value=LENS;blit(pOut,null);gl.shadowMap.autoUpdate=true;present.info=inf}
