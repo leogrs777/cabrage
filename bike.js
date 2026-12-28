@@ -66,7 +66,7 @@ const SHAPE={
  honda:{a:[[.44,.58,.095],[.66,.65,.12],[.9,.67,.17],[1.08,.655,.205],[1.2,.6,.21]],b:[[.47,.52,.11],[.64,.46,.145],[.82,.38,.18],[.98,.27,.195],[1.1,.33,.205]],u:.026,c:[[-.34,.595,.09],[-.1,.59,.125],[.14,.585,.13],[.38,.575,.105]],d:[[-.3,.53,.115],[-.12,.4,.16],[.1,.3,.17],[.33,.3,.135]],t:[[.3,.56,.08,.07],[.05,.585,.108,.09],[-.2,.598,.115,.085],[-.42,.612,.1,.06],[-.58,.625,.075,.03],[-.66,.63,.04,.01]],f:[[.98,.45,.045,.03],[1.1,.478,.08,.05],[1.28,.49,.09,.052],[1.5,.475,.082,.042],[1.7,.42,.06,.028],[1.83,.36,.03,.01]]},
  kawasaki:{a:[[.46,.59,.095],[.64,.66,.118],[.9,.675,.17],[1.09,.65,.2],[1.13,.6,.2]],b:[[.48,.5,.115],[.58,.4,.145],[.72,.29,.165],[.86,.2,.17],[1.02,.32,.19]],u:.014,c:[[-.38,.605,.085],[-.1,.595,.12],[.14,.585,.13],[.41,.58,.105]],d:[[-.26,.47,.13],[-.06,.34,.165],[.14,.27,.165],[.29,.25,.13]],t:[[.3,.56,.08,.07],[.05,.59,.1,.085],[-.2,.612,.108,.085],[-.42,.645,.098,.065],[-.56,.672,.08,.035],[-.62,.68,.055,.012]],f:[[.98,.44,.05,.03],[1.1,.47,.078,.045],[1.26,.488,.09,.05],[1.48,.482,.084,.045],[1.68,.44,.07,.03],[1.78,.4,.045,.014]]},
  suzuki:{a:[[.45,.58,.1],[.64,.655,.125],[.88,.685,.175],[1.09,.66,.21],[1.19,.58,.21]],b:[[.5,.49,.12],[.64,.4,.15],[.78,.31,.175],[.93,.25,.185],[1.09,.29,.195]],u:.034,c:[[-.35,.6,.09],[-.1,.592,.125],[.14,.585,.13],[.4,.58,.105]],d:[[-.31,.49,.12],[-.14,.35,.165],[.08,.27,.172],[.32,.26,.135]],t:[[.3,.56,.08,.07],[.05,.585,.108,.09],[-.2,.605,.114,.088],[-.42,.64,.1,.066],[-.55,.668,.078,.038],[-.61,.685,.05,.014]],f:[[.98,.44,.045,.03],[1.1,.47,.078,.048],[1.26,.488,.092,.055],[1.48,.48,.086,.05],[1.66,.435,.07,.034],[1.77,.39,.04,.014]]}};
-function buildBike(b){
+function buildBike(b){if(REAL[b.id])return buildReal(b);
  const g=new T.Group(),c=colorsOf(b),t4=b.t4,al=b.frame=='alu',k=b.wb/1.46,R=.335,WB=1.46,by=b.brand,small=b.cc<100,SP=SHAPE[by];
  const LV_=std({map:livery(b),roughness:.33});LV_.userData.atlas=1;const PA=PLA(c.a),PB=PLA(c.b=='#1a3f9c'||c.b=='#16191b'?'#16191b':c.b),K=BLA,M=ALU(),fr=al?ALU('#c3c9cd'):SM('f',c.f,.38,.25);
  const S0=new T.Group();g.add(S0);
@@ -140,56 +140,4 @@ function buildBike(b){
  g.scale.setScalar(k);const s=v=>V(v[0]*k,v[1]*k,v[2]*k),tl=[-.62,.615],tr=Math.hypot(...tl)*k,ta=atan2(tl[1],tl[0]);
  return{g,fork,rearW,frontW,R:R*k,WB:WB*k,grip:s([G[0]-.008,G[1]-.004,.352]),peg:s([.385,-.03,.17]),hip:V(.2*k,.73*k+.02,0),seat:s([.05,.64,0]),tr,ta,scrape:PI+asin(R*k/tr)-ta,k,own:[LV_,PT],piv:1.055*k}}
 
-/* ---------- pilote : origine à la hanche ---------- */
-const rider=new T.Group(),torso=new T.Group(),headG=new T.Group();rider.add(torso);
-const CLN=surf(256,3.2,(u,v)=>{const w=fb(u,v,3,3,4),k=1-abs(fb(u+w*.25,v,4,4,8)-.5)*2;return[k*k*.8+vn(u*128,v*128,128,1)*.05,255,255,255,1]}).normalMap;CLN.repeat.set(1.6,1.6);
-const cloth=(h,r=.85)=>std({color:h,roughness:r,normalMap:CLN,normalScale:new T.Vector2(.75,.75)}),SUIT=cloth('#ffffff'),SLV=cloth('#1657d0'),HELM=std({roughness:.18,metalness:.05}),GOG=std({color:'#20282d',roughness:.12,metalness:.6}),GLV=cloth('#20282d',.7),PANT=cloth('#1c2126'),ACC=std({color:'#f0284a',roughness:.4}),BOOT=std({color:'#e9e9e6',roughness:.45}),SOLE=std({color:'#15181b',roughness:.9});
-let peak=new T.Group(),chin=new T.Group();
-{// torse : sections montées le long de y
- const f=spl([[0,-.06,.1,.12],[.005,.02,.115,.15],[.01,.14,.115,.15],[.015,.28,.128,.178],[.015,.4,.128,.2],[.02,.47,.105,.185],[.035,.525,.07,.11],[.045,.56,.055,.06]]);add(torso,seam(grid(30,24,(u,v)=>{const[x,y,d,w]=f(u),a=v*2*PI;return[x-cos(a)*d*(cos(a)>0?.95:1),y,-sin(a)*w]}),30,24),SUIT);
- add(torso,new T.CylinderGeometry(.052,.06,.1,14),PANT,.05,.575,0);for(const z of[-1,1]){const s=add(torso,new T.SphereGeometry(.075,16,12),SLV,.015,.44,z*.185);s.scale.set(1,1,.9)}
- headG.position.set(.07,.69,0);torso.add(headG);const h=headG;
- // casque : coque ouverte devant
- const sh=add(h,grid(34,26,(u,v)=>{const a=(u-.5)*2*PI,p=v*PI*.86,r=.149*(1+.05*cos(a)*sin(p));let x=-cos(a)*sin(p)*r*1.1,y=cos(p)*r*1.04,z=sin(a)*sin(p)*r*.94;const fr=clamp((x-.055)/.05,0,1)*clamp((.075-y)/.03,0,1)*clamp((y+.1)/.02,0,1);return[x-fr*.05,y,z]}),HELM);
- const vis=add(h,grid(14,8,(u,v)=>{const a=(u-.5)*2.1,y=lerp(-.05,.058,v),r=.146-.35*(y-.004)**2;return[cos(a)*r*1.03,y,sin(a)*r*.9]}),GOG);for(const s of[-1,1])tube(h,ACC,[-1,-.6,0,.6,1].map(q=>[cos(q*1.05)*.151,s*.055+.004-abs(q)**3*s*.012,sin(q*1.05)*.135,.009]),8,5);
- const st=add(h,grid(24,2,(u,v)=>{const a=1.0+u*(2*PI-2.0);return[cos(a)*.166,lerp(-.018,.024,v),sin(a)*.1435]}),ACC);
- panel(chin,HELM,[[.07,-.055,.125],[.14,-.06,.1],[.195,-.075,.05],[.205,-.078,0]],[[.05,-.135,.105],[.13,-.145,.085],[.18,-.135,.045],[.19,-.133,0]],.008);bx(chin,SOLE,.012,.028,.06,.2,-.105,0);h.add(chin);
- const pk=spl([[-.03,.138,.1,.05],[.06,.15,.108,.04],[.17,.168,.1,.024],[.29,.178,.07,.012],[.305,.178,.055,.01]]);add(peak,grid(16,10,(u,v)=>{const[x,y,w,d]=pk(u),q=v*2-1;return[x,y-d*q*q,w*q]}),HELM).geometry.attributes.uv.array.fill(.02);h.add(peak);
- const hp=add(rider,new T.SphereGeometry(.15,18,14),PANT);hp.scale.set(1,.85,1.12)}
-const hand=z=>{const h=new T.Group();loft(h,GLV,[[-.052,.012,0,0],[-.05,.012,.03,.014,3],[-.025,.017,.042,.02,3],[.0,.024,.045,.016,3],[.012,.022,.04,.008,3],[.014,.022,0,0]],14);for(let i=0;i<4;i++){const q=(i-1.5)*.021;tube(h,GLV,[[.004,.026,q,.0105],[.03,.016,q,.0112],[.034,-.008,q,.0108],[.016,-.024,q,.01],[-.004,-.022,q,.009]],8,3);bx(h,ACC,.018,.005,.013,.012,.036,q)}tube(h,GLV,[[-.03,.008,-z*.035,.013],[-.014,-.012,-z*.052,.012],[.008,-.02,-z*.045,.011]],8,3);tube(h,GLV,[[-.045,.012,0,.028],[-.075,.012,0,.03]],12,2);bake(h);rider.add(h);return h};
-const boot=()=>{const b=new T.Group();loft(b,BOOT,[[-.1,-.03,0,0],[-.098,-.03,.034,.04,3],[-.05,-.02,.042,.055,3],[.03,-.035,.046,.045,3],[.12,-.05,.045,.03,3],[.165,-.055,.03,.022,3],[.172,-.055,0,0]],14);loft(b,SOLE,[[-.105,-.078,0,0],[-.1,-.078,.036,.012,4],[.03,-.082,.048,.012,4],[.13,-.08,.046,.012,4],[.175,-.076,0,0]],12);bake(b);rider.add(b);return b};
-const arms=[-1,1].map(z=>({z,u:limb(rider,.058,SLV,.05),f:limb(rider,.05,SLV,.034),h:hand(z)}));
-/* membres modelés : profil tourné au lieu d'un simple cylindre */
-const shape=(o,...p)=>{o.geometry=new T.LatheGeometry([[0,-.5],...p,[0,.5]].map(([r,y])=>new T.Vector2(r,y)),18)};for(const a of arms){shape(a.u,[.05,-.5],[.074,-.42],[.071,-.2],[.063,.1],[.056,.36],[.05,.5]);shape(a.f,[.046,-.5],[.056,-.36],[.053,-.1],[.042,.28],[.036,.46],[.03,.5])}
-const legs=[-1,1].map(z=>({z,u:limb(rider,.09,PANT,.068),f:limb(rider,.066,PANT,.055),b:limb(rider,.052,BOOT,.066),h:boot(),kn:add(rider,new T.SphereGeometry(.069,14,10),PANT)}));
-for(const l of legs){shape(l.u,[.08,-.5],[.104,-.38],[.1,-.12],[.083,.24],[.072,.46],[.06,.5]);shape(l.f,[.066,-.5],[.074,-.32],[.066,0],[.056,.4],[.05,.5]);shape(l.b,[.05,-.5],[.07,-.46],[.073,-.2],[.061,.2],[.062,.46],[.05,.5])}
-const va=V(0,0,0),vb=V(0,0,0),ve=V(0,0,0),vd=V(0,0,0),goal=V(0,0,0);
-function ik(u,f,a,b,l1,l2,bend){vd.subVectors(b,a);const d=vd.length()||.001,x=clamp((d*d+l1*l1-l2*l2)/(2*d),0,d);vd.multiplyScalar(1/d);const h=sqrt(max(.0005,l1*l1-x*x));bend.addScaledVector(vd,-bend.dot(vd)).normalize();ve.copy(a).addScaledVector(vd,x).addScaledVector(bend,h);u.set(a,ve);f.set(ve,b);return ve}
-let RIG,wt={stand:0,hand:0,leg:0,drag:0};
-/* back : -1 (avant) à 1 (arrière) ; th : angle de la moto ; sr : angle du guidon */
-function pose(back,th,t,sr=0){const k=RIG,s=wt.stand,c=back*.5+.5;
- const hx=lerp(k.hip.x-.2*max(0,back)*k.k+.05*max(0,-back),k.seat.x-.02,s),hy=lerp(k.hip.y+.05-.03*back,k.seat.y+.42,s)-.12*wt.drag;
- rider.position.set(hx,hy,-.16*wt.drag+.05*wt.leg);
- let a=-lerp(.72,.04,c)-th*.32-(1-k.k)*.5;a=lerp(a,-1.12,s);a=lerp(a,-.1,wt.hand*.35);torso.rotation.set(-.55*wt.drag,0,a);headG.rotation.z=clamp(-a-th*.62,-.9,.9);
- for(const r of arms){va.set(.04*cos(a)-.45*sin(a),.04*sin(a)+.45*cos(a),r.z*.2);va.y-=.12*wt.drag;va.z-=.2*wt.drag;
-  vb.copy(k.grip);vb.z*=r.z;vb.x+=vb.z*sin(sr);vb.sub(rider.position);let off=0;
-  if(r.z<0){off=max(wt.hand,wt.drag);goal.set(-.12+sin(t*5)*.06,.98,-.42);vb.lerp(goal,wt.hand);
-   const wx=-.62,wy=-k.R+.05,ct=cos(-th),st=sin(-th);goal.set(wx*ct-wy*st,wx*st+wy*ct,-.52).sub(rider.position);vb.lerp(goal,wt.drag)}
-  r.h.position.copy(vb);const el=vd.set(-.15,-.35,r.z*1).clone();goal.copy(vb);goal.x-=.075*(1-off);goal.y+=.014*(1-off);ik(r.u,r.f,va,goal,.32,.31,el);r.h.rotation.set(0,sr,lerp(-.15,-1.2,off))}
- for(const r of legs){va.set(0,-.02,r.z*.09);vb.copy(k.peg);vb.z*=r.z;vb.y+=.085;goal.set(k.seat.x+.06,k.seat.y+.12,r.z*.1);vb.lerp(goal,s);vb.sub(rider.position);
-  if(r.z>0){goal.set(.18,.02,.82);vb.lerp(goal,wt.leg)}
-  const kn=ik(r.u,r.f,va,vb,.43,.42,vd.set(1,.45,r.z*.35).clone());r.kn.position.copy(kn);r.kn.position.x+=.012;tm2.copy(kn).lerp(vb,.35);r.b.set(tm2,vb);r.h.position.copy(vb)}}
-/* maillot et casque dessinés selon les choix */
-const DARK=c=>['blanc','jaune'].includes(c)?'#15181b':'#ffffff';let dk='';
-function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),h1=COL[w.helm],h2=colorsOf(BK()).a,key=[w.suit,w.kit,w.helm,w.deco,h2,save.num,save.pseudo].join();SLV.color.copy(C(c1));GOG.color.copy(C(COL[w.gog]));GLV.color.copy(C(COL[w.glv]));ACC.color.copy(C(h2));peak.visible=chin.visible=w.style=='cross';if(w.style!='cross')chin.visible=true;
- if(key==dk)return;dk=key;SUIT.map?.dispose();HELM.map?.dispose();
- // u : bas vers haut du torse, v : tour (0 = dos)
- SUIT.map=tex(512,512,(x,W,H)=>{x.fillStyle=c1;x.fillRect(0,0,W,H);x.fillStyle=c2;x.globalAlpha=.9;
-  if(w.kit=='bandes')for(const q of[90,130,400])x.fillRect(q,0,q==400?16:24,H);if(w.kit=='eclair'){x.beginPath();for(let i=0;i<=16;i++)x.lineTo(i%2?150:80,i*32);for(let i=16;i>=0;i--)x.lineTo(i%2?190:120,i*32);x.fill()}if(w.kit=='damier')for(let i=0;i<5;i++)for(let j=0;j<16;j++)if((i+j)%2)x.fillRect(40+i*32,j*32,32,32);
-  x.globalAlpha=1;for(const v of[0,H]){x.save();x.translate(270,v);x.rotate(PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=c2;x.font=`800 120px ${FN}`;x.fillText(save.num||'7',0,30);x.font=`800 44px ${FN}`;x.fillText((save.pseudo||'').toUpperCase(),0,-62);x.restore()}});
- HELM.map=tex(512,512,(x,W,H)=>{x.fillStyle=h1;x.fillRect(0,0,W,H);x.fillStyle=h2;
-  if(w.deco=='course'){x.fillRect(0,300,W,34);x.fillRect(0,346,W,10);for(const q of[0,W])x.fillRect(q-26,0,52,H);x.fillRect(W/2-26,0,52,H)}
-  if(w.deco=='flamme')for(let i=0;i<12;i++){x.beginPath();x.moveTo(i*44,H);x.quadraticCurveTo(i*44-10,300,i*44+30,170+(i%3)*50);x.quadraticCurveTo(i*44+26,330,i*44+54,H);x.fill()}
-  if(w.deco=='etoile')for(let n=0;n<14;n++){const X=20+n*38,Y=n%2?170:290;x.beginPath();for(let i=0;i<10;i++){const a=i*PI/5,r=i%2?11:26;x.lineTo(X+sin(a)*r,Y-cos(a)*r)}x.fill()}});
- SUIT.needsUpdate=HELM.needsUpdate=true}
 const paintOf=b=>save.paint[b.id]??0;

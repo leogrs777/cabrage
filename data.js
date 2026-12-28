@@ -1,4 +1,5 @@
 'use strict';
+const MODELS={};
 /* Données du jeu : motos, lieux, figures, défis, sauvegarde. */
 const $=i=>document.getElementById(i),{sin,cos,abs,min,max,PI,atan,floor,sqrt,asin,atan2,random:rnd}=Math;
 const clamp=(x,a,b)=>min(b,max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,D=PI/180,pick=a=>a[floor(rnd()*a.length)];
@@ -12,7 +13,7 @@ const LEVELS=[{name:'Facile',g:3.4,damp:2.2,help:2.4,traffic:.6,pts:1},{name:'No
    kg : poids tous pleins faits environ. wb : empattement en m. v : vitesse maxi en km/h avec la démultiplication cross. */
 const M=(id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est)=>({id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,t4:cc>400,price:id=='yz125'?0:{60:1500,65:2000,85:3500,125:6000,250:14000,450:28000}[cc],gain:{60:1.1,65:1.2,85:1.4,125:1.6,250:2.3,450:3}[cc]});
 const BIKES=[
- M('yz125','YZ125','yamaha',125,35,11600,12300,94,1.443,105,6,2006,'alu'),
+ M('yz125','YZ125','yamaha',125,35,11600,12300,95,1.445,112,6,2026,'alu'),
  M('yz65','YZ65','yamaha',65,14.5,11800,12800,61,1.14,75,6,2019,'alu',1),
  M('yz85','YZ85','yamaha',85,23.5,11700,12600,73,1.258,90,6,2019,'acier'),
  M('yz250','YZ250','yamaha',250,46,8800,9500,103,1.481,115,5,2006,'alu'),
@@ -38,17 +39,16 @@ const colorsOf=b=>{const p=PAINTS[paintOf(b)],o=BRANDS[b.brand];return p[0]?{...
 const UPS=[{id:'e',name:'Moteur',txt:'pot, clapets et carburation : +5 % de puissance'},{id:'b',name:'Freins',txt:'roue rabattue plus vite'},{id:'s',name:'Suspension',txt:'équilibre plus stable'},{id:'p',name:'Pneus',txt:'direction plus vive'}];
 const upCost=(b,l)=>Math.round((250+b.price*.05+b.cc)*(l+1)/50)*50,UPMAX=5;
 
-const COL={blanc:'#fffaf2',noir:'#20282d',rouge:'#f0284a',jaune:'#ffd447',bleu:'#1b6fc2',turq:'#1b8a94',rose:'#e85fa8',orange:'#ff7a2f'};
-const WEAR={helm:{name:'Casque',opts:['blanc','noir','rouge','jaune','bleu','rose']},suit:{name:'Tenue',opts:['bleu','noir','rouge','turq','orange','rose']},gog:{name:'Masque',opts:['noir','jaune','rouge','bleu']},glv:{name:'Gants',opts:['noir','blanc','rouge','jaune']},
- kit:{name:'Motif de la tenue',opts:['bandes','eclair','uni','damier'],lab:{bandes:'Bandes',eclair:'Éclair',uni:'Uni',damier:'Damier'}},deco:{name:'Motif du casque',opts:['course','flamme','uni','etoile'],lab:{course:'Course',flamme:'Flammes',uni:'Uni',etoile:'Étoile'}},
- style:{name:'Forme du casque',opts:['cross','route'],lab:{cross:'Cross',route:'Route'}}},WEARCOST=300;
+const COL={blanc:'#fffaf2',noir:'#15181c',gris:'#3b3f43',rouge:'#f0284a',jaune:'#ffd447',bleu:'#1b6fc2',turq:'#1b8a94',rose:'#e85fa8',orange:'#ff7a2f'};
+const WEAR={style:{name:'Casque',opts:['rail','cross'],lab:{rail:'Arai SZ-R, à rail',cross:'Cross avec masque'}},helm:{name:'Couleur du casque',opts:['blanc','noir','gris','rouge','jaune','bleu','rose']},fin:{name:'Finition',opts:['brillant','mat'],lab:{brillant:'Brillant',mat:'Mat'}},ecr:{name:'Teinte de la visière',opts:['fume','clair','irid','or','rougei','miroir'],lab:{fume:'Fumée',clair:'Transparente',irid:'Bleu iridium',or:'Or',rougei:'Rouge iridium',miroir:'Miroir'}},com:{name:'Intercom',opts:['oui','non'],lab:{oui:'Oui',non:'Non'}},suit:{name:'Tenue',opts:['bleu','noir','rouge','turq','orange','rose']},pant:{name:'Pantalon',opts:['noir','blanc','gris','bleu','rouge']},gog:{name:'Sangle du masque',opts:['noir','jaune','rouge','bleu']},glv:{name:'Gants',opts:['noir','blanc','rouge','jaune']},
+ kit:{name:'Motif de la tenue',opts:['bandes','eclair','uni','damier'],lab:{bandes:'Bandes',eclair:'Éclair',uni:'Uni',damier:'Damier'}},deco:{name:'Motif du casque',opts:['course','flamme','uni','etoile'],lab:{course:'Course',flamme:'Flammes',uni:'Uni',etoile:'Étoile'}}},WEARCOST=300;
 
 /* bonus : ce que la figure ajoute au multiplicateur */
 const TRICKS=[{id:'stand',name:'Debout',txt:'accroupi sur la selle',price:0,bonus:.6},{id:'hand',name:'Une main',txt:'le bras en l’air',price:800,bonus:.8},{id:'leg',name:'Jambe',txt:'une jambe tendue sur le côté',price:2500,bonus:1},{id:'drag',name:'Main au sol',txt:'à faire très cabré, aiguille au-delà du jaune',price:6000,bonus:2}];
 
 const MAPS=[
  {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
- {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9},
+ {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,surf:'terre',half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9},
  {id:'mer',name:'Bord de mer',txt:'Quatre voies entre plage et façades.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[40,170,18,71],hill:0,gain:1},
  {id:'ville',name:'Centre-ville',txt:'Rues étroites, tours et voitures garées.',price:3000,half:6.6,lanes:[[-1.9,-1],[1.9,1]],edge:4,cur:[26,210,9,90],hill:0,gain:1.25},
  {id:'auto',name:'Autoroute',txt:'Trois voies dans ton sens, des camions.',price:7000,half:7.6,lanes:[[-3.7,1],[0,1],[3.7,1]],edge:6.4,cur:[70,330,20,160],hill:2.5,gain:1.4},
@@ -66,11 +66,12 @@ const MISSIONS=[
  {t:'Tiens un wheeling de 60 secondes',k:'wheel',n:60,r:4000},{t:'Parcours 2 km d’un seul wheeling',k:'wdist',n:2000,r:6000}];
 
 /* ---------- sauvegarde ---------- */
-const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,num:'7',pseudo:'LEO',v:3};
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,vis:0,bav:true,souris:true,km:{},usure:{},boue:{},num:'7',pseudo:'LEO',v:3};
 const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
 /* anciennes motos de la version 2 : équivalentes ou remboursées */
 if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}
-save.wear={helm:'blanc',suit:'bleu',gog:'noir',glv:'noir',style:'cross',kit:'bandes',deco:'course',...save.wear};while(save.best.length<4)save.best.push(0);
+if(!save.v5){save.v5=1;if(save.wear)Object.assign(save.wear,{style:'rail',deco:'uni'})}
+save.wear={helm:'blanc',suit:'bleu',gog:'noir',glv:'noir',pant:'noir',style:'rail',ecr:'fume',com:'oui',fin:'brillant',kit:'bandes',deco:'uni',...save.wear};while(save.best.length<4)save.best.push(0);
 const persist=()=>store.set('save',save);
 const by=(a,id)=>a.find(x=>x.id==id)||a[0];
 const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>save.up[b.id]||[0,0,0,0],owns=(l,id)=>save.free||save[l].includes(id);
@@ -80,3 +81,10 @@ function stats(b=BK()){const u=ups(b),r=save.rain,sm=1.45/b.wb;return{bal:47*D,v
  rat:b.gears==6?[.36,.47,.59,.72,.86,1]:[.42,.55,.7,.85,1]}}
 /* part de la puissance maxi disponible selon le régime (x = régime / régime de puissance maxi) */
 function curve(b,x){if(x>b.lim/b.rpm)return 0;if(b.t4)return x<1?clamp(x*(1.72-.72*x),0,1):1-(x-1)*1.1;const p=b.cc>=250?.45:.6;return x<p?.42*x/p:x<.84?.42+.5*(x-p)/(.84-p):x<1?.92+.08*(x-.84)/.16:1-(x-1)*3}
+
+/* sol : adhérence du pneu, traînée, bruit */
+const SURF={bitume:{mu:1.35,dr:0,n:'goudron'},terre:{mu:1.08,dr:.25,n:'terre'},neige:{mu:.80,dr:.45,n:'neige'},sable:{mu:.90,dr:.95,n:'sable'}},SOL=()=>SURF[MP().surf]||SURF.bitume,LOOSE=()=>!!MP().surf&&MP().surf!='bitume';
+/* écran : toujours horizontal. ROT : la scène est tournée d'un quart de tour dans un téléphone tenu droit */
+const TOUCH=matchMedia('(pointer:coarse)').matches;let ROT=false,VW=innerWidth,VH=innerHeight;
+function layout(){ROT=TOUCH&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;const q=$('stage').style;q.width=VW+'px';q.height=VH+'px';q.transform=ROT?`translateX(${innerWidth}px) rotate(90deg)`:'';document.body.classList.toggle('low',VH<520);document.body.classList.toggle('pc',!TOUCH)}
+const XY=e=>ROT?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY],BOX=el=>{const r=el.getBoundingClientRect();return ROT?{l:r.top,t:innerWidth-r.right,w:r.height,h:r.width}:{l:r.left,t:r.top,w:r.width,h:r.height}};
