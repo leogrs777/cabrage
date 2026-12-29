@@ -3,7 +3,7 @@
 let FR=null;const CEL=88,libre=()=>MAP.free,mel=(a,b)=>{const x=sin(a*127.1+b*311.7+9.1)*43758.5453;return x-floor(x)};
 const graine=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cote=(ci,cj,k)=>{const H=k*PI/2,f=[sin(H),-cos(H)],r=[cos(H),sin(H)];return{x:ci*CEL-(r[0]+f[0])*CEL/2,z:cj*CEL-(r[1]+f[1])*CEL/2,H}};
-const typeDe=(a,b)=>{const h=mel(a,b);if(!a&&!b||a==1&&!b)return'bat';return h<.13?'parc':h<.21?'place':h<.28?'park':'bat'};
+const typeDe=(a,b)=>{const h=mel(a,b);if(!a&&!b||a==1&&!b)return'bat';if(save.pol&&(a-1)%6==0&&(b+1)%6==0)return'police';return h<.13?'parc':h<.21?'place':h<.28?'park':'bat'};
 const TH={paris:{styles:['f3','f0','f3','f1'],tints:['#efe6d2','#e8dcc4','#f2ead9','#e0d4bd','#ebe0cc'],fl:()=>4+floor(rnd()*2.4),large:13,mans:1,cars:['#e9e9e6','#1a1c1f','#6d7276','#8c1c1c','#1f3f66','#b9bdc0','#3b4a3c']},
  newyork:{styles:['f1','f2','f1','f3'],tints:['#b5674a','#c9c2b6','#a8a49c','#8f5a44','#d8cfc0','#7f8a94'],fl:()=>{const r=rnd();return r<.35?6+floor(rnd()*6):r<.8?12+floor(rnd()*12):24+floor(rnd()*16)},large:20,cars:['#f2b418','#f2b418','#f2b418','#1a1c1f','#e9e9e6','#6d7276']}};
 /* feux : un cycle commun, axe nord-sud puis est-ouest */
@@ -62,7 +62,7 @@ function mondeLibre(all){if(MAP.free=='mx')return MX.voir(all);const x=S.X||0,z=
  cam.getWorldDirection(dirC);const l=Math.hypot(dirC.x,dirC.z)||1;for(const o of chunks.values()){const dx=o.ci*CEL-cam.position.x,dz=o.cj*CEL-cam.position.z,d=Math.hypot(dx,dz),f=(dx*dirC.x+dz*dirC.z)/l;o.visible=!inStudio()&&(d<CEL*.95||f>d*.45-CEL*.55);const e=max(abs(o.ci*CEL-x),abs(o.cj*CEL-z)),nr=e<CEL*.9,tf=e<CEL*.75,vc=!(abs(o.ci-a)>1&&abs(o.cj-b)>1);if(o.nr!=nr||o.tf!=tf||o.vc!=vc){o.nr=nr;o.tf=tf;o.vc=vc;for(const c of o.children){if(c.userData.auto)c.visible=vc;c.castShadow=nr&&!!c.userData.cs;if(c.userData.tf)c.visible=tf}}}
  garees(all);if(repere)repere.visible=!inStudio()}
 /* ---------- départ, déplacement ---------- */
-function depart(){const s=S;s.sl=s.om=s.vy=s.air=s.tair=s.vgs=0;s.gy0=undefined;s.cp=undefined;s.pre=0;s.cible=null;s.tour=0;s.tr=-1;if(MP().free=='mx'){MX.prep();const p=MX.at(6);s.X=p.x;s.Z=p.z;s.H=p.h;s.Y=p.y;return}s.X=CEL*.5+2;s.Z=CEL*.5-12;s.H=0;s.Y=0}
+function depart(){const s=S;s.sl=s.om=s.vy=s.air=s.tair=s.vgs=0;s.gy0=undefined;s.cp=undefined;s.pre=0;s.cible=null;polReset();s.tour=0;s.tr=-1;if(MP().free=='mx'){MX.prep();const p=MX.at(6);s.X=p.x;s.Z=p.z;s.H=p.h;s.Y=p.y;return}s.X=CEL*.5+2;s.Z=CEL*.5-12;s.H=0;s.Y=0}
 const ecart=a=>atan2(sin(a),cos(a));
 function deplace(dt,bot,tw){const s=S,mx=MAP.free=='mx',f=[sin(s.H),-cos(s.H)];
  if(s.air)s.om*=1-min(1,.6*dt);else{let om=min(1.9,9.81*Math.tan(abs(s.ph))*2.1/max(s.v,4.2))*Math.sign(s.ph)*min(1,s.v/2);if(mx){const r=.9,b=(sol(s.X-f[1]*r,s.Z+f[0]*r)-sol(s.X+f[1]*r,s.Z-f[0]*r))/(2*r);om*=1+clamp(-b*Math.sign(om)*1.3,-.3,.9);s.bank=(s.bank||0)+(b-(s.bank||0))*min(1,8*dt)}
@@ -73,6 +73,7 @@ function deplace(dt,bot,tw){const s=S,mx=MAP.free=='mx',f=[sin(s.H),-cos(s.H)];
  // murs et obstacles
  const ci=Math.round(s.X/CEL),cj=Math.round(s.Z/CEL),B=CEL/2-MAP.half-4.2+.0,dx=s.X-ci*CEL,dz=s.Z-cj*CEL,choc=(nx,nz,why)=>{const vn=-(f[0]*nx+f[1]*nz)*s.v;if(vn>6.5){crash(why,'mur');return 1}if(vn>0){s.v*=max(.2,1-vn/max(s.v,1)*.8);const t=f[0]*-nz+f[1]*nx>0?1:-1,H=atan2(-nz*t,-nx*t);s.H+=ecart(H-s.H)*.35;if(vn>2){shake=max(shake,.2);thud(vn*.4)}}return 0};
  if(typeDe(ci,cj)=='bat'&&abs(dx)<B+.35&&abs(dz)<B+.35){const ox=B+.35-abs(dx),oz=B+.35-abs(dz);if(ox<oz){s.X+=Math.sign(dx)*ox;if(choc(Math.sign(dx),0,'Dans le mur'))return 1}else{s.Z+=Math.sign(dz)*oz;if(choc(0,Math.sign(dz),'Dans le mur'))return 1}}
+ if(typeDe(ci,cj)=='police'&&posteChoc(dx,dz,choc))return 1;
  const o=chunks.get(ci+','+cj);if(o&&o.col)for(const c of o.col){const a=s.X+f[0]*.5-c[0],b=s.Z+f[1]*.5-c[1],r=c[2]+.33,d=a*a+b*b;if(d<r*r){const l=sqrt(d)||1;s.X+=a/l*(r-l);s.Z+=b/l*(r-l);if(choc(a/l,b/l,c[3]=='voiture'?'Dans une voiture garée':c[3]=='arbre'?'Contre un arbre':'Contre un obstacle'))return 1}}}
 /* ---------- circulation : les voitures suivent les rues, respectent les feux et tournent ---------- */
 const nod=(i,j)=>[(i+.5)*CEL,(j+.5)*CEL],VDX=[0,1,0,-1],VDZ=[-1,0,1,0];
@@ -83,23 +84,23 @@ function poseV(c){const[x,z]=nod(c.i,c.j),H=c.d*PI/2,f=[sin(H),-cos(H)],r=[cos(H
 function trafic(dt,jeu){const s=S;s.tf=(s.tf||0)+dt;feux();const fx=sin(s.H),fz=-cos(s.H),cy=cycle();let n=0;
  for(const c of cars){if(!c.on)continue;n++;const a=c.X-s.X,b=c.Z-s.Z,ds=a*fx+b*fz,dl=-a*fz+b*fx,was=c.ds;
   if(Math.hypot(a,b)>CEL*2.9){c.on=false;c.o.visible=false;continue}
-  const hx=sin(c.H),hz=-cos(c.H);let lib=99;for(const k of cars){if(!k.on||k==c)continue;const u=k.X-c.X,w=k.Z-c.Z,q=u*hx+w*hz,l=abs(-u*hz+w*hx);if(q>0&&q<16&&l<1.7)lib=min(lib,q-c.len-k.len)}{const q=-a*hx-b*hz,l=abs(a*hz-b*hx);if(q>0&&q<14&&l<1.6)lib=min(lib,q-c.len-1)}
+  const hx=sin(c.H),hz=-cos(c.H);let lib=99;for(const k of polVeh()){if(k==c)continue;const u=k.X-c.X,w=k.Z-c.Z,q=u*hx+w*hz,l=abs(-u*hz+w*hx);if(q>0&&q<16&&l<1.7)lib=min(lib,q-c.len-k.len)}{const q=-a*hx-b*hz,l=abs(a*hz-b*hx);if(q>0&&q<14&&l<1.6)lib=min(lib,q-c.len-1)}
   const st=CEL-MAP.half-5-c.len-c.p;if(st>-.6&&st<14&&cy[c.d%2]!='v')lib=min(lib,st);const vt=c.p>CEL-MAP.half&&c.t?min(c.v0,5):c.v0,obj=min(vt,max(0,(lib-1)*.9));c.v+=clamp(obj-c.v,-9*dt,2.6*dt);c.p+=c.v*dt;poseV(c);
   const A=c.X-s.X,B=c.Z-s.Z,d1=A*fx+B*fz,d2=-A*fz+B*fx;c.ds=d1;if(!jeu)continue;
   const la=-(A-fx*.55)*hx-(B-fz*.55)*hz,lb=-(A-fx*.55)*-hz-(B-fz*.55)*hx;if(abs(la)<c.len+.5&&abs(lb)<1.15&&s.Y<1.4){const av=cos(c.H-s.H);c.dir=av<-.5?-1:1;crash(av<-.5?'Choc frontal':abs(av)<.5?'Coupé par une voiture':'Percuté',c);return 1}
   if(was>0&&d1<=0&&abs(d2)<2.6&&s.v>9){const p=(s.wt?100*s.mult:40)*L.pts;s.wt?s.pot+=p:s.score+=p;R.near++;say('Frôlé + '+nf(p),.9);whoosh()}}
  if(n<(GQ?13:9)*min(1.2,L.traffic||1)&&rnd()<.12){const c=pick(cars.filter(c=>!c.on&&!c.truck));if(c){const a=Math.round(s.X/CEL-.5)+floor(rnd()*5)-2,b=Math.round(s.Z/CEL-.5)+floor(rnd()*5)-2;Object.assign(c,{i:a,j:b,d:floor(rnd()*4),p:MAP.half+rnd()*(CEL-2*MAP.half-12),t:pick([0,0,1,-1]),v0:8+rnd()*4,v:7,ds:-1,lat:9e9,s:-1e9});poseV(c);const dx=abs(c.X-s.X),dz=abs(c.Z-s.Z),dd=Math.hypot(dx,dz);if((dx>16&&dz>16&&dd>50||dd>150)&&!cars.some(k=>k.on&&k!=c&&Math.hypot(k.X-c.X,k.Z-c.Z)<12)){c.on=true;c.o.visible=true;c.o.traverse(o=>{if(o.isInstancedMesh&&MAP.free=='newyork'){o.setColorAt(0,C(pick(TH.newyork.cars)));o.instanceColor.needsUpdate=true}})}}}
- if(jeu)objectif(dt)}
+ if(police(dt,jeu))return 1;if(jeu)objectif(dt)}
 /* ---------- livraisons : une colonne de lumière à atteindre dans la ville ---------- */
 const col_=new T.Mesh(new T.CylinderGeometry(3.4,3.4,60,28,1,true),new T.MeshBasicMaterial({color:0x35e08a,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide,fog:false,alphaMap:tex(4,64,x=>{const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,4,64)})}));col_.visible=false;scene.add(col_);
 function objectif(dt){const s=S;if(!s.cible){let a,b,k=0;do{a=Math.round(s.X/CEL-.5)+floor(rnd()*7)-3;b=Math.round(s.Z/CEL-.5)+floor(rnd()*7)-3;k++}while(k<30&&(Math.hypot((a+.5)*CEL-s.X,(b+.5)*CEL-s.Z)<CEL*1.6||Math.hypot((a+.5)*CEL-s.X,(b+.5)*CEL-s.Z)>CEL*3.4));s.cible=[(a+.5)*CEL,(b+.5)*CEL];s.ct=0;s.cd=Math.hypot(s.cible[0]-s.X,s.cible[1]-s.Z)}
  s.ct+=dt;if(Math.hypot(s.cible[0]-s.X,s.cible[1]-s.Z)<8){const w=s.wt>0,r=Math.round((60+s.cd*.35+max(0,60-s.ct*1.2))*(w?2:1)*MAP.gain);save.coins+=r;s.coins+=r;R.liv++;toast(w?'Point atteint en wheeling, gain doublé':'Point atteint','+ '+nf(r)+' pièces');chime([660,880,1100,1320]);persist();s.cible=null}}
 /* ---------- plan en haut à gauche ---------- */
 const pln=document.createElement('canvas');pln.id='plan';pln.width=pln.height=240;
-function plan(){gens();const f=MAP.free;pln.style.display=f&&mode=='play'?'block':'none';col_.visible=!!(f&&f!='mx'&&S.cible&&mode=='play');if(!f||mode!='play')return;if(col_.visible){col_.position.set(S.cible[0],30,S.cible[1]);col_.material.opacity=.28+.1*sin(tt*3)}
+function plan(){gens();polDraw();const f=MAP.free;pln.style.display=f&&mode=='play'?'block':'none';col_.visible=!!(f&&f!='mx'&&S.cible&&mode=='play');if(!f||mode!='play')return;if(col_.visible){col_.position.set(S.cible[0],30,S.cible[1]);col_.material.opacity=.28+.1*sin(tt*3)}
  const x=pln.getContext('2d'),R=120;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,240,240);x.save();x.beginPath();x.arc(R,R,114,0,7);x.clip();x.fillStyle='#0c1114c8';x.fillRect(0,0,240,240);const q=f=='mx'?.78:.62;x.translate(R,R+24);x.rotate(-S.H);x.scale(q,q);x.translate(-S.X,-S.Z);
- if(f=='mx')MX.plan(x);else{const a=Math.round(S.X/CEL),b=Math.round(S.Z/CEL),w=CEL-15;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const t=typeDe(a+i,b+j);x.fillStyle={parc:'#2f6b43',place:'#5f6a70',park:'#454d54',bat:'#2b343a'}[t];x.fillRect((a+i)*CEL-w/2,(b+j)*CEL-w/2,w,w)}for(const c of cars)if(c.on){x.fillStyle='#ffb52e';x.beginPath();x.arc(c.X,c.Z,4.5,0,7);x.fill()}
-  if(S.cible){const dx=S.cible[0]-S.X,dz=S.cible[1]-S.Z,d=Math.hypot(dx,dz),k=min(1,150/d);x.fillStyle='#35e08a';x.beginPath();x.arc(S.X+dx*k,S.Z+dz*k,11,0,7);x.fill()}}
+ if(f=='mx')MX.plan(x);else{const a=Math.round(S.X/CEL),b=Math.round(S.Z/CEL),w=CEL-15;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const t=typeDe(a+i,b+j);x.fillStyle={parc:'#2f6b43',place:'#5f6a70',park:'#454d54',police:'#26406f',bat:'#2b343a'}[t];x.fillRect((a+i)*CEL-w/2,(b+j)*CEL-w/2,w,w)}for(const c of cars)if(c.on){x.fillStyle='#ffb52e';x.beginPath();x.arc(c.X,c.Z,4.5,0,7);x.fill()}
+  polPlan(x);if(S.cible){const dx=S.cible[0]-S.X,dz=S.cible[1]-S.Z,d=Math.hypot(dx,dz),k=min(1,150/d);x.fillStyle='#35e08a';x.beginPath();x.arc(S.X+dx*k,S.Z+dz*k,11,0,7);x.fill()}}
  x.restore();x.fillStyle='#fff';x.beginPath();x.moveTo(R,R+10);x.lineTo(R+10,R+36);x.lineTo(R,R+30);x.lineTo(R-10,R+36);x.fill();x.strokeStyle='#ffffff40';x.lineWidth=3;x.beginPath();x.arc(R,R,114,0,7);x.stroke();
  if(f!='mx'&&S.cible){x.font='700 26px Barlow Condensed,sans-serif';x.textAlign='center';x.fillStyle='#35e08a';x.fillText(Math.round(Math.hypot(S.cible[0]-S.X,S.cible[1]-S.Z))+' m',R,R+88)}}
 /* ---------- terrain de cross : relief modelé autour d'un tracé fermé, sauts, bosses, virages relevés ---------- */

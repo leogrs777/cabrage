@@ -84,7 +84,7 @@ const MISSIONS=[
  {t:'Rejoins 3 points lumineux en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
 
 /* ---------- sauvegarde ---------- */
-const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,vis:0,bav:true,souris:true,km:{},boue:{},num:'7',pseudo:'LEO',v:3};
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},num:'7',pseudo:'LEO',v:3};
 const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
 /* anciennes motos de la version 2 : équivalentes ou remboursées */
 if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}
