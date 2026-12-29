@@ -43,7 +43,7 @@ function ambience(){const P=pal(),r=save.rain,n=TM=='nuit',g=n?'#0c111c':'#767f8
  skyC.update(gl,skyS);const old=er;er=pm.fromCubemap(skyRT.texture);old?.dispose();envW=er.texture;
  const F=r?mixc(P.fog,g,.7):C(P.fog);scene.fog.color.copy(F);scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1);
  facInt();
- {const w=MAP.id=='mer'||MAP.id=='miami';plane.material=w?seaMat:landMat;seaMat.color.copy(C(n?'#04101c':MAP.id=='miami'?'#0e6a78':'#0d3a47'))}trail.material.color.copy(C({neige:'#6f86a3',sable:'#6b4526',terre:'#20140b'}[MAP.surf]||'#0a0908'));trail.material.opacity=MAP.surf?.3:.38;landMat.color.copy(C({mont:'#4c5f38',auto:'#7d7446',cross:'#51652f',ville:'#5d5f62',parking:'#5a5c5f',mer:'#fff'}[MAP.id]||MAP.land));
+ {const w=MAP.id=='mer'||MAP.id=='miami';plane.material=w?seaMat:landMat;seaMat.color.copy(C(n?'#04101c':MAP.id=='miami'?'#0e6a78':'#0d3a47'))}landMat.color.copy(C({mont:'#4c5f38',auto:'#7d7446',cross:'#51652f',ville:'#5d5f62',parking:'#5a5c5f',mer:'#fff'}[MAP.id]||MAP.land));
  haloMat.color.setScalar(n?1.1:r?.4:0);haloMat.visible=n||r;glowMat.color.setScalar(n?3:TM=='soir'?1.6:.9);rain.visible=r&&!FLOC();flakes.visible=FLOC();skyline();stage(true)}
 
 /* ---------- studio du garage : sol sombre poli, grandes sources douces ---------- */
