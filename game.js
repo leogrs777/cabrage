@@ -6,7 +6,7 @@ const beam=(()=>{const m=new Mesher();m.halo(10,.06,0,8.500,2.4,'#665d3e');const
 /* ombre de contact sous chaque roue */
 const csh=[0,1,2].map(i=>{const o=new T.Mesh(new T.PlaneGeometry(i==2?1.7:.62,i==2?.55:.26),new T.MeshBasicMaterial({map:cshT,transparent:true,depthWrite:false,opacity:i==2?.55:1}));o.rotation.x=-PI/2;o.position.y=.045;o.renderOrder=1;slopeG.add(o);return o});
 let bikeKey='';
-function setBike(){charge(save.bike);const b=BK(),k=b.id+paintOf(b)+save.num;ST=stats();L=LV();if(k!=bikeKey){bikeKey=k;if(RIG){pitch.remove(RIG.g);RIG.g.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose()});for(const m of RIG.own){m.map.dispose();m.dispose()}}RIG=buildBike(b);pitch.add(RIG.g);FLIP=RIG.scrape+14.4*D;dial()}dress()}
+function setBike(){charge(save.bike);const b=BK(),k=b.id+paintOf(b)+save.num;ST=stats();L=LV();if(k!=bikeKey){bikeKey=k;if(RIG){pitch.remove(RIG.g);RIG.g.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose()});for(const m of RIG.own){m.map.dispose();m.dispose()}}RIG=buildBike(b);pitch.add(RIG.g);inStudio()&&expose();FLIP=RIG.scrape+14.4*D;dial()}dress()}
 
 /* ---------- particules : étincelles, poussière, fumée, eau ---------- */
 const NP=320,sp=[...Array(NP)].map(()=>({t:0,T:1,p:V(0,-99,0),v:V(0,0,0),c:[1,1,1],a:0,s0:.1,s1:.1,ad:0,g:0})),sg=new T.BufferGeometry();for(const[k,n]of[['position',3],['col',4],['dat',2]])sg.setAttribute(k,new T.BufferAttribute(new Float32Array(NP*n),n));

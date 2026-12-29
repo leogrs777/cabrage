@@ -56,7 +56,7 @@ const studio=new T.Group();studio.visible=false;scene.add(studio);
  const es=new T.Scene(),bx_=(x,y,z,w,h,d,i)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(i,i*1.02,i*1.06)}));m.position.set(x,y,z);es.add(m)};es.add(new T.Mesh(new T.SphereGeometry(20,16,12),new T.MeshBasicMaterial({color:new T.Color(.05,.052,.06),side:T.BackSide})));bx_(0,7,0,9,.1,2.2,9);bx_(-7,3,3,.1,4,3,5);bx_(7,3,-2,.1,4,2,6);bx_(0,2.5,-8,8,1,.1,3);bx_(0,-3,0,16,.1,16,.07);envS=pm.fromScene(es,.03,.1,50).texture}
 let onStage=null;const inStudio=()=>mode=='home'&&sheet!='lieux';
 /* bascule entre le garage et le monde */
-function stage(force){const s=inStudio();if(s==onStage&&!force)return;onStage=s;const P=pal(),r=save.rain;studio.visible=s;far.visible=!s;for(const o of chunks.values())o.visible=!s;scene.environment=s?envS:envW;scene.background=s?C('#050607'):skyRT.texture;
+function stage(force){const s=inStudio();if(s==onStage&&!force)return;onStage=s;if(s&&typeof garage=='function'){garage();expose()}const P=pal(),r=save.rain;studio.visible=s;far.visible=!s;for(const o of chunks.values())o.visible=!s;scene.environment=s?envS:envW;scene.background=s?C('#050607'):skyRT.texture;
  if(s){sun.color.copy(C('#fff4e6'));sun.intensity=1.7;sun.shadow.radius=4;EXPO.value=1.12;hemi.intensity=0;scene.fog.near=1e4;scene.fog.far=2e4}else{sun.color.copy(C(P.sun));sun.intensity=P.si*(r?.22:1);sun.shadow.radius=2.2;EXPO.value=P.ex*(r?1.15:1);hemi.color.copy(C(P.mid));hemi.groundColor.copy(C(P.gr));hemi.intensity=TM=='nuit'?.4:.3;scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1)}rain.visible=r&&!s&&!FLOC();flakes.visible=!s&&FLOC();snap=true}
 
 /* pluie : des traits qui suivent la caméra */
