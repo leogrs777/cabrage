@@ -210,7 +210,7 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
  if(b.quad)QD=monteQuad(b,D_,g,frontW,X0,R,mat,own);
  for(const p of D_.parts){if(QD&&/^(avant|porte|triang)$/.test(p.g))continue;const fr=p.g=='fourche',fo=fr&&!QD,o=new T.Mesh(fo?poidsFourche(p,X0,D_.RF-R,an):geoOf(p),fo&&p.m!='ecran_tb'?(p.m=='gomme'&&!G_&&posteDe(b).gr?poiG():matF(p.m)):mat(p.m,p.g)),lib=/^(pot|air)[01]$/.test(p.g),pc=p.g=='chassis'||p.g=='bras'||lib||p.g=='ressort';if(lib)o.visible=(ups(b)[p.g[0]=='p'?6:7]>0)==(p.g[3]=='1');o.castShadow=p.m!='bulle';o.userData.pm=p.m;o.userData.pg=p.g;if(pc)o.scale.x=D_.WB/X0;if(pc||fr){o.scale.y=sy;if(fo)o.position.y=dy}if(p.g=='bras'||lib)o.position.set(-sus.P[0],-sus.P[1],0);if(p.g=='ressort')o.position.set(-sus.A[0],-sus.A[1],0);(p.g=='arriere'?rearW:p.g=='avant'?frontW:fr?F:p.g=='bras'||lib?sus.bras:p.g=='ressort'?sus.ax:g).add(o)}
  if(!G_){const Y=new T.Group();Y.scale.y=sy;Y.position.y=dy;F.add(Y);poste(Y,b,own)}
- try{details(b,D_,g,F,rearW,frontW)}catch(e){console.warn('details',e)}if(QD)finQuad(QD,frontW);let vif=null;try{vif=monteVif(D_,X0,g)}catch(e){console.warn('poste',e)}
+ try{details(b,D_,g,F,rearW,frontW)}catch(e){console.warn('details',e)}if(QD)finQuad(QD,frontW);let vif=null;try{vif=monteVif(D_,X0,g)}catch(e){console.warn('poste',e)}try{silencieux(b,g,own);roues(b,rearW,frontW)}catch(e){console.warn('pieces',e)}
  // l'arrière du garde-boue est la seule chose qui frotte
  const tl=G_?G_.tail:REAL[b.id]=='yz125_2026'?[-.329,.604]:[-.329*kx,.644*sy],tr=Math.hypot(...tl)*K,ta=atan2(tl[1],tl[0]);
  g.scale.setScalar(K);const v=(x,y,z)=>V(x*K,y*K,z*K);
