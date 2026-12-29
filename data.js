@@ -57,7 +57,7 @@ const WEAR={gnt:{name:'Gants',opts:['equipe','uni'],lab:{equipe:'De marque',uni:
 const TRICKS=[{id:'knee',s:1,name:'Genou',txt:'un genou sur la selle, l’autre pied sur le frein',price:0,bonus:.7},{id:'stand',s:1,name:'Debout',txt:'les deux pieds sur la selle',price:0,bonus:1.2},{id:'hand',s:2,name:'Une main',txt:'la main gauche en l’air',price:800,bonus:.8},{id:'leg',s:1,name:'Jambe',txt:'une jambe tendue sur le côté',price:2500,bonus:1},{id:'duo',s:2,name:'Sans les mains',txt:'gaz coupés, tout à l’équilibre avec le joystick',price:4000,bonus:2.2},{id:'drag',s:2,name:'Main au sol',txt:'à faire très cabré, aiguille au-delà du jaune',price:6000,bonus:2}];
 
 const MAPS=[
- {id:'paris',free:'paris',name:'Paris',txt:'Ville ouverte : tourne à droite, à gauche, où tu veux. Rejoins les points lumineux.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.2,mist:'#56606c',land:'#8b8a86'},
+ {id:'paris',free:'paris',name:'Paris',txt:'Ville ouverte : tourne à droite, à gauche, où tu veux. Livraisons, rivaux, spots et police.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.2,mist:'#56606c',land:'#8b8a86'},
  {id:'newyork',free:'newyork',name:'New York',txt:'Ville ouverte entre les tours, taxis jaunes et carrefours.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.35,mist:'#4c535e',land:'#6f7073'},
  {id:'mx',free:'mx',name:'Terrain de cross',txt:'Vrai circuit fermé : sauts, tables, vagues, virages relevés, chrono au tour. Salto possible en l’air.',price:0,surf:'terre',half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#5a6b46',land:'#75874c'},
  {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
@@ -81,7 +81,7 @@ const MISSIONS=[
  {t:'Garde une figure 6 secondes de suite',k:'thold',n:6,r:1200},{t:'Roule 1 km de nuit',k:'night',n:1000,r:1200,sum:1},{t:'Roule 1 km sous la pluie',k:'rain',n:1000,r:1500,sum:1},
  {t:'Gagne 10 000 points',k:'score',n:10000,r:2500},{t:'Réussis 12 figures',k:'tricks',n:12,r:2500},{t:'Atteins 130 km/h sur la roue arrière',k:'wspeed',n:130,r:3000},
  {t:'Tiens un wheeling de 60 secondes',k:'wheel',n:60,r:4000},{t:'Parcours 2 km d’un seul wheeling',k:'wdist',n:2000,r:6000},
- {t:'Rejoins 3 points lumineux en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
+ {t:'Livre 3 colis en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
 
 /* ---------- sauvegarde ---------- */
 const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,cpt:1,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},casse:{},num:'7',pseudo:'LEO',v:3};
