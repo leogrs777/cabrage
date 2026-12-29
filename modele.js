@@ -133,9 +133,9 @@ const DECO={smcr(P,t,o,b){P('#1d3357',[0.289,0.856],[0.414,0.855],[0.489,0.822],
  stunt(P,t,o){t('STUNT',.365,.565,.030,'#15181b',1.0,.30,.20);t('MBK',.065,.668,.024,'#2f6fd0',1.1,.2,.42)},
  booster(P,t,o){t('BOOSTER',.217,.543,.042,'#15181b',1.0,.30,.22);t('BOOSTER',.214,.546,.042,'#ffffff',1.0,.30,.22);t('MBK',.520,.262,.026,'#15181b',1.35,.12,.05)},
  zip(P,t,o){t('Zip',.17,.560,.058,'#1b6fae',1.1,.32,.02);t('50',.285,.545,.026,'#7d868c',1,.32,.02);t('PIAGGIO',.955,.700,.017,'#1b3f7a',1,0,-1.05)},
- surron(P,t,o){P('#9cc6ec',[.500,.545],[.560,.640],[.625,.690],[.700,.715],[.770,.780],[.790,.700],[.775,.610],[.700,.560],[.600,.530],[.515,.520]);
+ surron(P,t,o,_b,sd){P('#9cc6ec',[.500,.545],[.560,.640],[.625,.690],[.700,.715],[.770,.780],[.790,.700],[.775,.610],[.700,.560],[.600,.530],[.515,.520]);
   P('#f3e7cf',[.560,.545],[.600,.625],[.640,.600],[.690,.655],[.720,.620],[.780,.680],[.775,.610],[.700,.565],[.600,.535]);for(let i=0;i<46;i++){const a=.51+.27*((i*.618)%1),b=.55+(a-.5)*.62+.05*sin(i*7.3),q=.006+.007*abs(sin(i*3.1));P('#1c3f86',[a,b],[a+q,b+q*.6],[a+q*.6,b-q],[a-q*.5,b-q*.7])}
-  [...'SURRON'].forEach((l,i)=>t(l,.577+i*.040,.572+i*.0175,.066,'#d8262c',.80,.10,-.40));P('#0c0d0f',[.600,.857],[.600,.905],[.722,.905],[.722,.857]);t('Light Bee',.664,.881,.017,'#f2f4f5',1,.35,-.10)},
+  [...(sd?'NORRUS':'SURRON')].forEach((l,i)=>t(l,.577+i*.040,.572+i*.0175,.066,'#d8262c',.80,.10,-.40));P('#0c0d0f',[.600,.857],[.600,.905],[.722,.905],[.722,.857]);t('Light Bee',.664,.881,.017,'#f2f4f5',1,.35,-.10)},
  xt500(P,t,o,b){const E=1/588.7,q=(...L)=>L.map(([a,b])=>[((a+1508.6)/3-230)*E,(738-(b+512)/3)*E]),c=paintOf(BK()),R=c?(lum(b)>.4?'#15181b':'#f2f4f6'):'#d42a24',N='#15181d',B=c?b:'#efece3';
   P(N,...[...Array(40)].map((_,i)=>{const a=i/40*2*PI;return[.418+cos(a)*.135,.5656+sin(a)*.115]}));t('ENDURO',.418,.580,.026,'#f2efe6',1.05,0,-.22);t('XT',.418,.548,.026,'#f2efe6',1.05,0,-.22);
   P(N,...q([193,430],[208,343],[250,306],[420,255],[600,203],[780,173],[882,176],[921,210],[908,258],[832,333],[772,381],[500,403]));P(B,...q([201,421],[216,347],[254,313],[422,262],[602,211],[782,181],[878,184],[912,212],[900,254],[826,327],[768,373],[500,395]));
@@ -162,7 +162,7 @@ const DECO={smcr(P,t,o,b){P('#1d3357',[0.289,0.856],[0.414,0.855],[0.489,0.822],
  gs1250(P,t,o){t('GS',.765,.900,.135,'#cfd4d8',1.25,.25,-.10);P('#1c4fa8',[.76,1.052],[.90,1.035],[1.03,1.008],[1.20,1.006],[1.27,1.000],[1.20,.985],[1.08,.968],[.98,.985],[.86,1.015]);t('R 1250 GS',.92,1.008,.034,'#f4f6f8',1,.35,.13)}};
 const kitRoute=(id,base,B)=>tex(3072,floor(1536*(B[3]-B[2])/(B[1]-B[0])),(x,W,H)=>{const K=1536/(B[1]-B[0]);x.fillStyle=base;x.fillRect(0,0,W,H);for(const sd of[0,1]){x.save();x.beginPath();x.rect(sd*W/2,0,W/2,H);x.clip();const X=v=>sd?W-(v-B[0])*K:(v-B[0])*K,Y=z=>(B[3]-z)*K,P=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
  t=(s,a,b,h,c,k=1,sk=.35,r=0)=>{x.save();x.translate(X(a),Y(b));x.rotate(sd?-r:r);x.transform(1,0,sd?sk:-sk,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`900 ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(k,1);x.fillStyle=c;x.fillText(s,0,0);x.restore()};
- if(!perso({id})?.uni)DECO[id]?.(P,t,(f,a,b,R,...q)=>f(x,X(a),Y(b),R*K,...q),base);x.restore()}});
+ if(!perso({id})?.uni)DECO[id]?.(P,t,(f,a,b,R,...q)=>f(x,X(a),Y(b),R*K,...q),base,sd);x.restore()}});
 /* image du tableau de bord : compte-tours, rapport, vitesse */
 /* poste de pilotage des motos de cross : mousse de guidon à la marque, cocottes, bocal, molette d'embrayage, coupe-contact, compteur d'heures */
 /* relevé sur photos : mousse, té supérieur, bouchons de fourche, poignées. rond = guidon à barre transversale et mousse ronde */
@@ -210,7 +210,7 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
  if(b.quad)QD=monteQuad(b,D_,g,frontW,X0,R,mat,own);
  for(const p of D_.parts){if(QD&&/^(avant|porte|triang)$/.test(p.g))continue;const fr=p.g=='fourche',fo=fr&&!QD,o=new T.Mesh(fo?poidsFourche(p,X0,D_.RF-R,an):geoOf(p),fo&&p.m!='ecran_tb'?(p.m=='gomme'&&!G_&&posteDe(b).gr?poiG():matF(p.m)):mat(p.m,p.g)),lib=/^(pot|air)[01]$/.test(p.g),pc=p.g=='chassis'||p.g=='bras'||lib||p.g=='ressort';if(lib)o.visible=(ups(b)[p.g[0]=='p'?6:7]>0)==(p.g[3]=='1');o.castShadow=p.m!='bulle';o.userData.pm=p.m;o.userData.pg=p.g;if(pc)o.scale.x=D_.WB/X0;if(pc||fr){o.scale.y=sy;if(fo)o.position.y=dy}if(p.g=='bras'||lib)o.position.set(-sus.P[0],-sus.P[1],0);if(p.g=='ressort')o.position.set(-sus.A[0],-sus.A[1],0);(p.g=='arriere'?rearW:p.g=='avant'?frontW:fr?F:p.g=='bras'||lib?sus.bras:p.g=='ressort'?sus.ax:g).add(o)}
  if(!G_){const Y=new T.Group();Y.scale.y=sy;Y.position.y=dy;F.add(Y);poste(Y,b,own)}
- try{details(b,D_,g,F,rearW,frontW)}catch(e){console.warn('details',e)}if(QD)finQuad(QD,frontW);let vif=null;try{vif=monteVif(D_,X0,g)}catch(e){console.warn('poste',e)}try{silencieux(b,g,own);roues(b,rearW,frontW)}catch(e){console.warn('pieces',e)}
+ try{details(b,D_,g,F,rearW,frontW)}catch(e){console.warn('details',e)}if(QD)finQuad(QD,frontW);let vif=null;try{vif=monteVif(D_,X0,g)}catch(e){console.warn('poste',e)}try{nez(b,g,own);optiques(g,b)}catch(e){console.warn('optiques',e)}try{silencieux(b,g,own);sorties(b,g,own);roues(b,rearW,frontW)}catch(e){console.warn('pieces',e)}
  // l'arrière du garde-boue est la seule chose qui frotte
  const tl=G_?G_.tail:REAL[b.id]=='yz125_2026'?[-.329,.604]:[-.329*kx,.644*sy],tr=Math.hypot(...tl)*K,ta=atan2(tl[1],tl[0]);
  g.scale.setScalar(K);const v=(x,y,z)=>V(x*K,y*K,z*K);
