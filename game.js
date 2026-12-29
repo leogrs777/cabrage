@@ -178,7 +178,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
   P.px===undefined?tm2.set(0,0,0):tm2.set(P.ax-P.px,P.y-P.py,P.az-P.pz);if(tm2.length()<20){cp.add(tm2);ct.add(tm2)}const k=1-Math.exp(-(orb.on?16:6)*dt);cp.lerp(want,k);ct.lerp(look,k);fv=(home&&inStudio()?(tall?46:36):tall?66:54)+(home?0:min(S.v,55)*.42)}
  if(fpv){P.ax=P.x;P.az=P.z;P.ch=h}P.px=P.ax;P.py=P.y;P.pz=P.az;cam.position.copy(cp);if(shake&&!calm.matches){cam.position.x+=(rnd()-.5)*shake*.4;cam.position.y+=(rnd()-.5)*shake*.4}
  cam.lookAt(ct);fv+=home?0:save.fov;if(abs(fv-cam.fov)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
- plan();far.position.set(P.x,0,P.z);plane.position.y=MAP.id=='mer'||MAP.id=='miami'?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);
+ plan();far.position.set(P.x,0,P.z);plane.position.y=['mer','miami','dunes'].includes(MAP.id)?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);
  studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...pal().dp).normalize(),70);if(mode=='revoir')revCam(f,r);else if(mode=='photo')phoCam(f,r);mxPublic(dt);phares();miroirs();reflets();present(clamp((S.v-12)/28,0,1)*(home||cr?0:1))}
 
 /* ---------- commandes ---------- */

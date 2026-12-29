@@ -88,7 +88,10 @@ const TRICKS=[{id:'knee',s:1,name:'Genou',txt:'un genou sur la selle, l’autre 
 const MAPS=[
  {id:'paris',free:'paris',name:'Paris',txt:'Ville ouverte : tourne à droite, à gauche, où tu veux. Livraisons, rivaux, spots et police.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.2,mist:'#56606c',land:'#8b8a86'},
  {id:'newyork',free:'newyork',name:'New York',txt:'Ville ouverte entre les tours, taxis jaunes et carrefours.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.35,mist:'#4c535e',land:'#6f7073'},
- {id:'mx',free:'mx',name:'Terrain de cross',txt:'Vrai circuit fermé : sauts, tables, vagues, virages relevés, chrono au tour. Salto possible en l’air.',price:0,surf:'terre',half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#5a6b46',land:'#75874c'},
+ {id:'mx',free:'mx',name:'Terrain de cross',txt:'Vrai circuit fermé : sauts, tables, vagues, virages relevés, chrono au tour. Salto possible en l’air.',price:0,surf:'terre',half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#5a6b46',land:'#4c5f2e'},
+ {id:'stunt',free:'mx',name:'Stunt park',txt:'Rampes, tables, anneau de feu, zone de drift, cônes et barils à renverser. Roule où tu veux.',price:0,half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#4c535e',land:'#6f7a5c'},
+ {id:'circuit',free:'mx',name:'Circuit de vitesse',txt:'Grande ligne droite, vibreurs, bacs à gravier, tribunes et chrono au tour. Fait pour les sportives.',price:0,half:6.5,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#4f6146',land:'#46572b'},
+ {id:'dunes',free:'mx',name:'Dunes et plage',txt:'Île de sable ouverte : dunes à franchir, plage et boucle balisée. Le paradis des quads.',price:0,surf:'sable',half:6.5,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.35,mist:'#7d8f94',land:'#d8bd8a',fog:'#dfe3dc'},
  {id:'parking',name:'Parking',txt:'Sans trafic. Passe entre les cônes en wheeling.',price:0,half:9,lanes:[],edge:8.4,cur:[0,100,0,100],hill:0,gain:.7},
  {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,surf:'terre',half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9,bmp:.32},
  {id:'mer',name:'Bord de mer',txt:'Quatre voies entre plage et façades.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[40,170,18,71],hill:0,gain:1},

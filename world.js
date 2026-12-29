@@ -34,16 +34,16 @@ function skyline(){const P=pal(),r=save.rain;if(ring){far.remove(ring);ring.geom
  else if(MAP.id=='desert'){ridge(880,60,.25,-PI,PI,3);for(let i=0;i<17;i++){const a=i/17*2*PI+hash(i)*.25,R=560+hash(i+7)*270,w=50+hash(i+3)*150,h=45+hash(i+9)*95,t=lerp(.75,.35,(R-560)/270);let p=null;for(let j=0;j<=22;j++){const u=j/22,e=min(1,min(u,1-u)*(5+3*hash(i))),y=h*e**.6*(.93+.07*hash(i*31+j))+(e<1?0:hash(i*17+j)*2),x=(u-.5)*w,q=[sin(a)*R+cos(a)*x,y,-cos(a)*R+sin(a)*x];if(p)for(let k=0;k<7;k++){const f=k/7,g=(k+1)/7,c=mixH(clamp(t+(k%2?.12:-.05)+hash(j*7+k)*.05,.05,.95));m.quad([p[0],lerp(-20,p[1],f),p[2]],[q[0],lerp(-20,q[1],f),q[2]],[q[0],lerp(-20,q[1],g),q[2]],[p[0],lerp(-20,p[1],g),p[2]],c)}p=q}}ridge(520,16,.8,-PI,PI,12)}
  else if(MAP.id=='mer'){ridge(860,150,.28,-.2,1.8,2);ridge(740,80,.5,-.1,1.8,5);for(const[x,z,k]of[[-210,-420,9],[-330,-380,12],[-150,-560,8],[-420,-200,10]]){m.at(x,-2,z,.5);m.box(0,0,0,k*1.1,1.3,2.5,'#e8e8e4');m.tri([-k*.1,2,0],[-k*.1,k*2,0],[k*.6,2,0],'#f4f4f0');m.tri([-k*.18,2,0],[-k*.18,k*1.7,0],[-k*.55,2,0],'#c23b3b')}}
  else if(MAP.id=='mont'){ridge(860,330,.3,-PI,PI,2,1);ridge(760,190,.5,-PI,PI,6,1);ridge(660,90,.72,-PI,PI,9)}
- else if(MAP.id=='mx'||MAP.id=='auto'||MAP.id=='cross'){ridge(860,130,.3,-PI,PI,3);ridge(740,75,.5,-PI,PI,7);ridge(620,38,.75,-PI,PI,11)}
+ else if(['mx','auto','cross','circuit','dunes'].includes(MAP.id)){ridge(860,130,.3,-PI,PI,3);ridge(740,75,.5,-PI,PI,7);ridge(620,38,.75,-PI,PI,11)}
  else horVille(m,mixH);
- ring=new T.Mesh(m.geo(),horM(['paris','newyork','miami','ville','parking'].includes(MAP.id)));ring.renderOrder=-1;if(r)ring.material.color.setScalar(.6);far.add(ring)}
+ ring=new T.Mesh(m.geo(),horM(['paris','newyork','miami','ville','parking','stunt'].includes(MAP.id)));ring.renderOrder=-1;if(r)ring.material.color.setScalar(.6);far.add(ring)}
 const pm=new T.PMREMGenerator(gl);let er=null,envW=null,envS=null;
 function ambience(){const P=pal(),r=save.rain,n=TM=='nuit',g=n?'#0c111c':'#767f88',k=r?.8:0,q=h=>mixc(h,g,k);uWet.value=r&&!FLOC()?1:0;
  skyU.top.value.copy(q(P.top));skyU.mid.value.copy(q(P.mid));skyU.hor.value.copy(q(P.hor));skyU.gr.value.copy(C(P.gr));skyU.sc.value.copy(C(P.sun)).multiplyScalar(P.sc*(r?.12:1));skyU.sd.value.set(...P.dp).normalize();skyU.cl.value=r?.85:P.cl;skyU.st.value=n&&!r?1:0;
  skyC.update(gl,skyS);const old=er;er=pm.fromCubemap(skyRT.texture);old?.dispose();envW=er.texture;
  const F=r?mixc(P.fog,g,.7):C(P.fog);scene.fog.color.copy(F);scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1);
  facInt();
- {const w=MAP.id=='mer'||MAP.id=='miami';plane.material=w?seaMat:landMat;seaMat.color.copy(C(n?'#04101c':MAP.id=='miami'?'#0e6a78':'#0d3a47'))}landMat.color.copy(C({mont:'#4c5f38',auto:'#7d7446',cross:'#51652f',ville:'#5d5f62',parking:'#5a5c5f',mer:'#fff'}[MAP.id]||MAP.land));
+ {const w=['mer','miami','dunes'].includes(MAP.id);plane.material=w?seaMat:landMat;seaMat.color.copy(C(n?'#04101c':MAP.id=='miami'?'#0e6a78':'#0d3a47'))}landMat.color.copy(C({mont:'#4c5f38',auto:'#7d7446',cross:'#51652f',ville:'#5d5f62',parking:'#5a5c5f',mer:'#fff'}[MAP.id]||MAP.land));
  haloMat.color.setScalar(n?1.1:r?.4:0);haloMat.visible=n||r;glowMat.color.setScalar(n?3:TM=='soir'?1.6:.9);rain.visible=r&&!FLOC();flakes.visible=FLOC();skyline();stage(true)}
 
 /* ---------- studio du garage : sol sombre poli, grandes sources douces ---------- */
