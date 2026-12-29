@@ -140,7 +140,7 @@ const pOut=pass({t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},sp:
  vec3 a=texture2D(t,v).rgb;if(sp>.02){float w=1.;for(int i=1;i<6;i++){float k=float(i)/6.*sp*smoothstep(.05,.42,r)*.075;a+=min(texture2D(t,v-c*k).rgb,vec3(8.));w+=1.;}a/=w;}
   a+=texture2D(b1,v).rgb*.20+texture2D(b2,v).rgb*.26;a*=ex;a=aces(a*.72);a=mix(vec3(dot(a,vec3(.2126,.7152,.0722))),a,sat*(1.-nb));a=mix(a,a*a*(3.-2.*a)*1.06,nb*.75);a*=1.-(vg+nb*.4)*smoothstep(.1,.62,r);a=pow(max(a,0.),vec3(1./2.2));a=mix(a,a*a*(3.-2.*a),.05);a+=(fract(sin(dot(v+tm,vec2(12.9,78.2)))*43758.5)-.5)*.012;gl_FragColor=vec4(a,1.);}`);
 let LENS=0,NB=0;let RT=null,GQ=save.gfx;const EXPO={value:1};
-function targets(){if(RT)for(const k in RT)RT[k].dispose();RT=null;if(!GQ||!half)return;const s=gl.getDrawingBufferSize(new T.Vector2()),w=s.x,h=s.y,o={type:HF,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,stencilBuffer:false},m=new T.WebGLMultisampleRenderTarget(w,h,{...o,stencilBuffer:true});m.samples=TOUCH?2:4;
+function targets(){if(RT)for(const k in RT)RT[k].dispose();RT=null;if(!GQ||!half)return;const s=gl.getDrawingBufferSize(new T.Vector2()),w=s.x,h=s.y,o={type:HF,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,stencilBuffer:false},m=new T.WebGLMultisampleRenderTarget(w,h,{...o,stencilBuffer:true});m.samples=QL[QU.n].s||2;
  const R_=(d)=>new T.WebGLRenderTarget(max(8,w>>d),max(8,h>>d),{...o,depthBuffer:false});RT={m,a:R_(2),b:R_(2),c:R_(4),d:R_(4)}}
 const blit=(m,to)=>{QM.material=m;gl.setRenderTarget(to);gl.render(QS,QC)};
 function present(speed=0){if(!RT){gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=EXPO.value*1.05;gl.setRenderTarget(null);gl.render(scene,cam);return}
