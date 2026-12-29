@@ -19,7 +19,7 @@ const uT={value:0},uWet={value:0},WPOS='varying vec3 vWp;varying float vDp;\n';
 /* variation à grande échelle : casse la répétition des textures ; flaques sous la pluie */
 const NOISE=`float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`;
-const macro=(m,amt,wet)=>{m.onBeforeCompile=s=>{s.uniforms.uWet=uWet;if(wet)Object.assign(s.uniforms,{uRf,uRm,uRo,uT});s.vertexShader=WPOS+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
+const macro=(m,amt,wet)=>{m.customProgramCacheKey=()=>'macro'+amt+'/'+(wet||0);m.onBeforeCompile=s=>{s.uniforms.uWet=uWet;if(wet)Object.assign(s.uniforms,{uRf,uRm,uRo,uT});s.vertexShader=WPOS+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='uniform float uWet;'+(wet?'uniform sampler2D uRf;uniform mat4 uRm;uniform float uRo,uT;':'')+WPOS+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec2 mp=vWp.xz+vec2(vWp.y*.7,vWp.y)+4000.;float mc=ns(mp*.09)*.6+ns(mp*.4)*.4;diffuseColor.rgb*=1.+${amt.toFixed(2)}*(mc-.5);float pud=${wet?'uWet*smoothstep(.5,.62,ns(vWp.xz*.33+900.)*.7+ns(vWp.xz*1.1+400.)*.3)':'0.'};diffuseColor.rgb*=1.-.28*uWet-.25*pud;`)
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,'+(wet?'.32':'.55')+',uWet*.8);roughnessFactor=mix(roughnessFactor,.04,pud);')
