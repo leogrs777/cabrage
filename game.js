@@ -49,7 +49,7 @@ const cumul=(k,d)=>{for(const id of save.mis.on)if(MISSIONS[id].sum&&MISSIONS[id
 
 /* ---------- moteur : régime, rapports, embrayage. Renvoie la poussée à la roue en newtons ---------- */
 /* moteur électrique : couple maxi tout de suite, puis puissance constante ; ni embrayage, ni vitesses, ni rupteur. La batterie se vide avec la puissance et se recharge un peu au frein moteur */
-function moteurE(dt){const s=S,vw=s.v+s.slip,x=vw/ST.vmax,faible=s.bat<.12?.55:1,k=(save.eco?.45:1)*faible,E=s.thr*min(ST.FT*(save.eco?.6:1),ST.P*.9*k/max(vw,.5))*clamp((1.02-x)/.07,0,1),grip=gripAr();
+function moteurE(dt){const s=S,vw=s.v+s.slip,x=vw/ST.vmax,faible=s.bat<.12?.55:1,k=(save.eco?.45:1)*faible,E=min(s.thr*min(ST.FT*(save.eco?.6:1),ST.P*.9*k/max(vw,.5))*clamp((1.02-x)/.07,0,1),pousseMax()),grip=gripAr();
  s.gear=0;s.lim=s.stall=0;s.rpm=min(1.02,x);if(s.burn||E>grip||s.slip>.15)s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,ST.vmax-s.v));else s.slip=0;
  const reg=s.thr<.05&&s.v>2?1:0;s.kw+=((reg?-ST.m*1.1*s.v*.5/1000*(1-s.brk*0):E*vw/900)-s.kw)*min(1,12*dt);if(mode=='play'){const a=s.bat;s.bat=clamp(s.bat-s.kw*dt*3/3600/ST.kwh,0,1);if(a>=.12&&s.bat<.12)say('Batterie faible : puissance réduite',2)}
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
@@ -57,7 +57,7 @@ function moteurE(dt){const s=S,vw=s.v+s.slip,x=vw/ST.vmax,faible=s.bat<.12?.55:1
 function moteurV(dt,bot){const s=S,b=BK(),q=b.lim/b.rpm,vw=s.v+s.slip,x=vw/ST.vmax,grip=gripAr();s.gear=0;s.cut=s.stall=0;s.lim-=dt;
  const t=s.thr<.04?max(.21,x>.15?x*.72:0):max(lerp(.50,.98,s.thr),min(1.01,x)*q*.992);s.rpm+=(min(t,q)-s.rpm)*min(1,(t>s.rpm?9:5)*dt);if(x>.992&&s.thr>.5&&s.lim<=0&&!bot)s.lim=.08;if(s.lim>0)s.rpm-=(s.lim>.04?1.6:-.8)*dt;
  if(s.thr-s.pt>.5)s.kick=max(s.kick,.8);s.pt+=(s.thr-s.pt)*min(1,4*dt);if((s.ck-=dt)<0&&!bot&&save.level<3&&s.th<.06&&s.lean>.5&&s.thr>.7&&s.v>3){s.kick=1.3;s.ck=.75}s.kick=max(0,s.kick-(save.level<3&&s.lean>.4&&s.thr>.6&&s.th<.6?.7:3.2)*dt);
- const E=s.thr*ST.P*.80*clamp((s.rpm-.40)/.12,0,1)*clamp((1.004-x)/.05,0,1)/max(vw,3);if(s.burn||E>grip||s.slip>.15)s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,ST.vmax-s.v));else s.slip=0;
+ const E=min(s.thr*ST.P*.80*ST.pe*clamp((s.rpm-.40)/.12,0,1)*clamp((1.004-x)/.05,0,1)/max(vw,3),pousseMax());if(s.burn||E>grip||s.slip>.15)s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,ST.vmax-s.v));else s.slip=0;
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
 /* départ roue avant au sol : le pilote dose, la poussée est limitée comme sur un vrai chrono. Dès qu'on tire sur le guidon, tout passe */
 const pousseMax=()=>S.th>.03||S.lean>.2||S.burn||!ST.la?1e9:ST.m*9.81*ST.la;
@@ -138,6 +138,7 @@ function crashStep(dt){const s=S,k=s.crash,e=dt;s.over+=dt/s.slow;s.slow=$('end'
 /* ---------- image ---------- */
 const P={},cp=V(0,3,0),ct=V(0,1,0),want=V(0,0,0),look=V(0,0,0),orb={y:0,p:0,t:0,on:false},vo=[0,0],calm=matchMedia('(prefers-reduced-motion:reduce)');let snap=true,tt=0;
 const gv=V(0,0,0);
+const ELB_=()=>BK().elec&&!BK().big;
 function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt);if(!GQ||NB_){const f=!GQ&&NB>.02?`grayscale(${NB.toFixed(2)}) contrast(${(1+NB*.25).toFixed(2)})`:'';if(f!=NB_)$('cv').style.filter=NB_=f}}tbMaj(dt);uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='crash'?S.crash:null,sl=slope(S.s),home=mode=='home',fpv=save.cam==2&&!home&&!cr&&mode!='revoir'&&mode!='photo';
  root.position.set(P.x,P.y,P.z);const lean=RIG.quad&&!cr?-clamp(S.ph,-.6,.6)*.05:clamp(S.ph+(MAP.free?S.ph*.3*min(1,S.v/8):atan(S.v*S.v*curv(S.s)/9.81)*.75),-.85,.85);root.rotation.y=PI/2-P.h-(cr?0:S.yaw+S.sly+(MAP.free?0:S.tour||0));slopeG.rotation.z=home?0:sl;roll.rotation.x=lean-footD*.055+((RIG.quad?0:clamp(S.sly*.22,-.16,.16))+(RIG.quad?0:(S.piv||0)*S.st*.16));
  const rough=LOOSE()?.03:.005,hv=home||cr?0:rough*min(1,S.v/9)*((fb(S.s*.045,.3,16,3,3)-.5)*2);S.sqv+=(-190*(S.sq-(S.th<.05?clamp(-S.ax*.0035,-.03,.04):0))-15*S.sqv)*min(.02,dt);S.sq+=S.sqv*min(.02,dt);
@@ -162,7 +163,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
  headG.visible=!fpv;rider.visible=!home||sheet=='pilote'||sheet=='lieux';$('visor').hidden=!(fpv&&save.mask);LENS=fpv?.62:0;uFP.value=fpv?lerp(.45,.93,doux().stand):0;shake=max(0,shake-dt*1.1);let fv;
  const tx=home?(tall?0:sheet?.21:-.2):0,ty=home&&tall?(sheet?.25:.015):0;vo[0]+=(tx-vo[0])*min(1,7*dt);vo[1]+=(ty-vo[1])*min(1,7*dt);if(snap){vo[0]=tx;vo[1]=ty}
  const W=VW,H=VH;abs(vo[0])+abs(vo[1])>.002?cam.setViewOffset(W,H,vo[0]*W,vo[1]*H,W,H):cam.view&&cam.clearViewOffset();
- if(fpv){scene.updateMatrixWorld(true);headG.getWorldPosition(cp);const bb=LOOSE()?.014:.005;S.bb+=S.v*dt;const lv_=clamp(S.th/.7,0,1);cp.y+=lerp(BK().elec?-.09:0,.07,lv_)+bb*sin(S.bb*2.1)*min(1,S.v/8);{const d_=doux().stand;cp.y+=.05*d_;cp.addScaledVector(f,lerp(lerp(BK().elec?-.08:-.02,tall?-.22:-.17,lv_),.04,d_))}/* debout, le regard reste à la place de la tête, devant les épaules */fv=(tall?104:min(94,2*atan(1.95/cam.aspect)/D))+S.v*.12;pitch.localToWorld(gv.copy(RIG.grip).setZ(0));const eg=atan2(gv.y-cp.y,Math.hypot(gv.x-cp.x,gv.z-cp.z))+fv*D*.5*lerp(.88,.66,lv_)-orb.p,e=min(eg,S.th*.42-(S.nz||0)*.35+sl-orb.p-lerp(tall?.44:.34,tall?.1:.12,lv_)+S.dip*.1),y=orb.y+S.yaw*.9;want.copy(f).multiplyScalar(cos(y-0)).addScaledVector(r,sin(y));ct.copy(cp).addScaledVector(want,5*cos(e));ct.y+=5*sin(e);cam.up.set(0,1,0).addScaledVector(r,sin(roll.rotation.x)*.55);snap=true}
+ if(fpv){scene.updateMatrixWorld(true);headG.getWorldPosition(cp);const bb=LOOSE()?.014:.005;S.bb+=S.v*dt;const lv_=clamp(S.th/.7,0,1);cp.y+=lerp(ELB_()?-.045:0,.07,lv_)+bb*sin(S.bb*2.1)*min(1,S.v/8);{const d_=doux().stand;cp.y+=.05*d_;cp.addScaledVector(f,lerp(lerp(ELB_()?-.03:-.02,tall?-.22:-.17,lv_),.04,d_))}/* debout, le regard reste à la place de la tête, devant les épaules */fv=(tall?104:min(94,2*atan(1.95/cam.aspect)/D))+S.v*.12;pitch.localToWorld(gv.copy(RIG.grip).setZ(0));const eg=atan2(gv.y-cp.y,Math.hypot(gv.x-cp.x,gv.z-cp.z))+fv*D*.5*lerp(.88,.66,lv_)-orb.p,e=min(eg,S.th*.42-(S.nz||0)*.35+sl-orb.p-lerp(tall?.44:.34,tall?.1:.12,lv_)+S.dip*.1),y=orb.y+S.yaw*.9;want.copy(f).multiplyScalar(cos(y-0)).addScaledVector(r,sin(y));ct.copy(cp).addScaledVector(want,5*cos(e));ct.y+=5*sin(e);cam.up.set(0,1,0).addScaledVector(r,sin(roll.rotation.x)*.55);snap=true}
  else{cam.up.set(0,1,0);let back,side,up,ahead,ly;
   if(home&&inStudio()){const a=(sheet=='pilote'?-2.2:-.95)+sin(tt*.22)*.3+orb.y,m=(tall?5.6:4.6)*(sheet=='pilote'?.95:1);back=-cos(a)*m-RIG.WB*.45;side=sin(a)*m*-1;up=.95+orb.p*3;ahead=RIG.WB*.45;ly=sheet=='pilote'?.98:.55}
   else if(home){back=tall?2.2:1.7;side=tall?-4.7:-3.7;up=1.05;ahead=.45;ly=tall?1:.85}
