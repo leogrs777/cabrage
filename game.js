@@ -48,7 +48,7 @@ function motor(dt,bot){const s=S,b=BK(),n=ST.rat.length,q=b.lim/b.rpm,vg=i=>ST.v
  if(!bot&&save.gear!='auto'&&save.level==3&&!In.c&&s.v<1.1&&s.thr<.12&&s.d>4){if((s.stt=(s.stt||0)+dt)>.45){s.stall=1;s.stt=0;say('Calé ! Donne un coup de kick',2);noise(300,.25,.5)}}else s.stt=0;
  // adhérence : au-delà, la roue patine et pousse moins
  const mu=SOL().mu*ST.mu*(save.rain?.72:1),grip=mu*ST.m*9.81*(s.burn?.3:1);if(cl){s.slip=max(0,s.slip-22*dt);return 0}
- const e=max(x,sl),E=s.lim>.02?0:s.thr*ST.P*(b.route?.87:1)*curve(b,min(e,q))/(vg(s.gear)*e);
+ const e=max(x,sl),E=s.lim>.02?0:s.thr*ST.P*(b.route?b.cyl?.87:.8:1)*curve(b,min(e,q))/(vg(s.gear)*e);
  if(s.burn||E>grip||s.slip>.15){s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,vg(s.gear)*q*1.01-s.v))}else s.slip=0;
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
 function kick(){if(mode!='play'||!(S.stall>0)||S.kk)return;S.kk=1;noise(500,.22,.5);setTimeout(()=>{S.kk=0;if(S.stall>0&&rnd()<.75){S.stall=0;S.rpm=.55;S.pt=0;noise(900,.3,.4)}else noise(260,.2,.4)},260)}

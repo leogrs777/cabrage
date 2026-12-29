@@ -11,7 +11,7 @@ const LEVELS=[{name:'Facile',g:3.4,damp:2.2,help:2.4,traffic:.6,pts:1},{name:'No
 
 /* Vraies motos. ch et tr/min : essais au banc quand ils existent, sinon ordre de grandeur (est).
    kg : poids tous pleins faits environ. wb : empattement en m. v : vitesse maxi en km/h avec la démultiplication cross. */
-const M=(id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,o)=>({id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,t4:cc>400,price:id=='yz125'?0:{60:1500,65:2000,85:3500,125:6000,250:14000,450:28000,1000:90000}[cc],gain:{60:1.1,65:1.2,85:1.4,125:1.6,250:2.3,450:3,1000:5}[cc],...o});
+const M=(id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,o)=>({id,name,brand,cc,ch,rpm,lim,kg,wb,v,gears,year,frame,est,t4:cc>400,price:id=='yz125'?0:{60:1500,65:2000,85:3500,125:6000,250:14000,450:28000,689:42000,1000:90000,1254:80000}[cc],gain:{60:1.1,65:1.2,85:1.4,125:1.6,250:2.3,450:3,689:3.4,1000:5,1254:4.2}[cc],...o});
 const BIKES=[
  M('yz125','YZ125','yamaha',125,35,11600,12300,95,1.445,112,6,2026,'alu'),
  M('yz65','YZ65','yamaha',65,14.5,11800,12800,61,1.14,75,6,2019,'alu',1),
@@ -33,7 +33,10 @@ const BIKES=[
  M('rm250','RM250','suzuki',250,47,8400,9200,103,1.47,115,5,2005,'acier',1),
  M('rmz450','RM-Z450','suzuki',450,52,8800,10800,114,1.495,130,5,2010,'alu',1),
  // route : rapports réels de boîte, traînée d'une sportive couchée derrière la bulle
- M('s1000rr','S 1000 RR','bmw',1000,210,13750,14600,198,1.457,303,6,2026,'alu',0,{route:1,cyl:4,cx:.22,rat:[.476,.603,.730,.841,.927,1]})];
+ M('s1000rr','S 1000 RR','bmw',1000,210,13750,14600,198,1.457,303,6,2026,'alu',0,{route:1,cyl:4,cx:.22,rat:[.476,.603,.730,.841,.927,1]}),
+ M('tenere','Ténéré 700','yamaha',689,73.4,9000,10000,208,1.595,190,6,2026,'acier',0,{route:1,cx:.31,feu:.375,son:'cp2'}),
+ M('tracer','Tracer 700','yamaha',689,74.8,9000,10000,196,1.46,205,6,2020,'acier',0,{route:1,cx:.28,feu:.375,son:'cp2'}),
+ M('gs1250','R 1250 GS','bmw',1254,136,7750,9000,249,1.525,219,6,2022,'acier',0,{route:1,cx:.31,feu:.5,son:'boxer'})];
 /* couleurs d'origine : plastiques, second ton, texte, cadre acier, ressort */
 const BRANDS={yamaha:{name:'Yamaha',a:'#1440b8',b:'#ffffff',c:'#0c1a4a',f:'#2a3038',s:'#f2c400',rim:'#20252a'},kawasaki:{name:'Kawasaki',a:'#4fb800',b:'#16191b',c:'#ffffff',f:'#4fae0a',s:'#d8d8d8',rim:'#b8bec2'},honda:{name:'Honda',a:'#d8101c',b:'#ffffff',c:'#16191b',f:'#c81420',s:'#c8141e',rim:'#b8bec2'},suzuki:{name:'Suzuki',a:'#ffd400',b:'#1a3f9c',c:'#16191b',f:'#33507e',s:'#ffd400',rim:'#d8b400'},bmw:{name:'BMW',a:'#f3f4f5',b:'#1c3fd0',c:'#15171a',f:'#54595e',s:'#1c3fd0',rim:'#0f1012'}};
 const PAINTS=[[0,0,'Origine'],['#15181b','#ffffff','Noir'],['#f4f4f1','#15181b','Blanc'],['#e0202c','#15181b','Rouge'],['#1657d0','#ffffff','Bleu'],['#ff6a13','#15181b','Orange'],['#e8509c','#ffffff','Rose'],['#12a89a','#15181b','Turquoise']];
