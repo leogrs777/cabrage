@@ -228,11 +228,11 @@ const lum=h=>{const c=C(h);return .21*c.r+.72*c.g+.07*c.b},shade=h=>'#'+new T.Co
 
 /* ---------- pilote : une peau continue pilotée par quatorze os. Origine à la hanche ---------- */
 const rider=new T.Group(),torso=new T.Group(),headG=new T.Group();rider.add(torso);torso.add(headG);
-const CLN=surf(256,3.2,(u,v)=>{const w=fb(u,v,3,3,4),k=1-abs(fb(u+w*.25,v,4,4,8)-.5)*2;return[k*k*.8+vn(u*128,v*128,128,1)*.05,255,255,255,1]}).normalMap;CLN.repeat.set(3,3);
+const CLN=surf(256,3.2,(u,v)=>{const w=fb(u,v,3,3,4),k=1-abs(fb(u+w*.25,v,4,4,8)-.5)*2;return[k*k*.8+vn(u*128,v*128,128,1)*.05,255,255,255,1]},'cln').normalMap;CLN.repeat.set(3,3);
 /* nylon matelassé : coutures des boudins, fronces de chaque côté, grain fin. u, v = repère de la texture de la doudoune */
 const coutT=n=>n*.066/.70,coutM=n=>{const a=n*.06;return a<=.30?.55*a/.30:.55+.45*(a-.30)/.25};
 const NYL=surf(1024,5,(u,v)=>{let d,L;if(u<.71){const q=v*.70/.066;d=abs(q-Math.round(q))*.066}else{const t=(v>.5?v-.52:v)/.48,a=t<.55?t/.55*.30:.30+(t-.55)/.45*.25,q=a/.06;d=abs(q-Math.round(q))*.06}
- const e=Math.exp(-d/.011),w=fb(u,v*.25,90,12,3),g=fb(u,v,14,14,4);return[.55+(w-.5)*.62*e-.30*Math.exp(-d/.0022)+(g-.5)*.34*(1-e)+vn(u*512,v*512,512,7)*.012,255,255,255,1]}).normalMap;
+ const e=Math.exp(-d/.011),w=fb(u,v*.25,90,12,3),g=fb(u,v,14,14,4);return[.55+(w-.5)*.62*e-.30*Math.exp(-d/.0022)+(g-.5)*.34*(1-e)+vn(u*512,v*512,512,7)*.012,255,255,255,1]},'nyl').normalMap;
 // en première personne, le torse est caché (l'ombre au sol reste entière), les bras restent
 const uFP={value:0};function sansTorse(m){if(m.uFP)return;m.uFP=1;const old=m.onBeforeCompile,k=String(old)+'fp';m.onBeforeCompile=function(s,r){old&&old.call(this,s,r);s.uniforms.uFP=uFP;s.vertexShader='varying float vTo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTo=0.;for(int i=0;i<4;i++)if(skinIndex[i]<1.5)vTo+=skinWeight[i];');s.fragmentShader='uniform float uFP;varying float vTo;\n'+s.fragmentShader.replace(/void main\(\)\s*\{/,'void main(){if(uFP>.5&&vTo>.45)discard;')};m.customProgramCacheKey=()=>k}
 const SKM={},RM={},BONES={},BI={},HP={};let visG,visA=0,platA=[],visTop;

@@ -2,14 +2,14 @@
 const PIL={yaw:0,yT:0,sal:0,salT:0,poi:0,poiT:0,pG:0,pD:0,cli:1.5,ferme:0,oeil:[],pau:[],sc:0,rep:0,arr:0};
 /* ---------- plis : creusés là où le tissu se casse vraiment (hanche, genou, cheville, coude, taille) ---------- */
 const bosse=(x,c,l)=>Math.exp(-(((x-c)/l)**2)),pli=(x,w)=>{const q=x+w,f=q-Math.floor(q);return 1-abs(f*2-1)**1.7};
-const PLIP=surf(TOUCH?512:1024,4.2,(u,v)=>{const L=u>=.5?1:0,s=(u-L*.5)*1.12,t=v,a=2*PI*s,w=fb(u,v,6,9,4),w2=fb(u+.37,v*.6,11,7,3),g=vn(u*400,v*400,400,3)*.012;
+const PLIP=surf(1024,4.2,(u,v)=>{const L=u>=.5?1:0,s=(u-L*.5)*1.12,t=v,a=2*PI*s,w=fb(u,v,6,9,4),w2=fb(u+.37,v*.6,11,7,3),g=vn(u*400,v*400,400,3)*.012;
  const der=.5-.5*cos(a-2*PI*.25),dev=1-der,h=(pli(t*9,w*1.6+.18*sin(a))*.55*bosse(t,.03,.10)+pli(t*13+.16*sin(a),w*1.5)*.62*der*bosse(t,.52,.10)+pli(t*7,w*2.2+.25*sin(a+1))*.30*bosse(t,.30,.16)+pli(t*15,w*1.7+.2*cos(a))*.72*bosse(t,.93,.10)+pli(t*8,w2*2.6)*.24*bosse(t,.75,.12)),
   so=dev*bosse(t,.435,.035)*(.5+.5*cos(t*2*PI*88))*.20,co=-.42*(Math.exp(-(((s-.405)/.0045)**2))+Math.exp(-(((s-.592)/.0045)**2)))*(t>.03&&t<.97?1:0);
- return[.35+h*.42+so+co*.5+g+(fb(u,v,40,40,2)-.5)*.02,255,255,255,1]}).normalMap;
-const PLIM=surf(TOUCH?512:1024,3.8,(u,v)=>{const g=vn(u*420,v*420,420,5)*.012,w=fb(u,v,7,7,4);let h;if(u<.71){const s=u*1.6,z=v*.70-.13,a=2*PI*s,fl=abs(sin(a-PI/2))**2;
+ return[.35+h*.42+so+co*.5+g+(fb(u,v,40,40,2)-.5)*.02,255,255,255,1]},'plip').normalMap;
+const PLIM=surf(1024,3.8,(u,v)=>{const g=vn(u*420,v*420,420,5)*.012,w=fb(u,v,7,7,4);let h;if(u<.71){const s=u*1.6,z=v*.70-.13,a=2*PI*s,fl=abs(sin(a-PI/2))**2;
    h=pli(z*17,w*1.8+.35*sin(2*a))*.75*bosse(z,-.02,.075)+pli(z*9+s*5,w*1.9)*.34*(1-fl*.4)*bosse(z,.17,.10)+pli(z*10-s*6,w*2.1)*.42*bosse(z,.40,.06)*abs(sin(a))+pli(s*22,w*2)*.16*bosse(z,.10,.12)}
   else{const t=(v>.5?v-.52:v)/.48,a=(u-.72)*2*PI*4;h=pli(t*11,w*1.8+.2*sin(a))*.60*bosse(t,.52,.13)+pli(t*8,w*2+.3*sin(a))*.45*bosse(t,.08,.10)+pli(t*7+u*6,w*2.2)*.24*bosse(t,.30,.14)+pli(t*18,w*1.5)*.55*bosse(t,.93,.07)}
- return[.35+h*.42+g,255,255,255,1]}).normalMap;
+ return[.35+h*.42+g,255,255,255,1]},'plim').normalMap;
 for(const[n,t]of[['pantalon',PLIP],['maillot',PLIM]])for(const m of[RM[n],RM[n]&&RM[n].skinned,RM[n+'_s']])if(m){m.normalMap=t;m.normalScale.set(1,1);m.needsUpdate=true}
 /* ---------- yeux ---------- */
 {const o=(HP.visage||[]).find(o=>o.material==RM.oeil),ir=(HP.visage||[]).find(o=>o.material==RM.iris);if(o){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,r=(b.max.x-b.min.x)/2,cx=(b.max.x+b.min.x)/2,cy=(b.max.y+b.min.y)/2,cz=b.max.z-r;if(ir){headG.remove(ir);HP.visage.splice(HP.visage.indexOf(ir),1)}
