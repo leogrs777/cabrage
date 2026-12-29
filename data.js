@@ -88,6 +88,7 @@ const TRICKS=[{id:'knee',s:1,name:'Genou',txt:'un genou sur la selle, l’autre 
 const MAPS=[
  {id:'paris',free:'paris',name:'Paris',txt:'Ville ouverte : tourne à droite, à gauche, où tu veux. Livraisons, rivaux, spots et police.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.2,mist:'#56606c',land:'#8b8a86'},
  {id:'newyork',free:'newyork',name:'New York',txt:'Ville ouverte entre les tours, taxis jaunes et carrefours.',price:0,half:8,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.35,mist:'#4c535e',land:'#6f7073'},
+ {id:'marseille',free:'marseille',name:'Marseille',txt:'Ville ouverte : Vieux-Port et ses bateaux, façades ocre, Bonne Mère sur sa colline. Livraisons, rivaux et police.',price:0,half:7.4,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.25,mist:'#7f8f98',land:'#a89a80'},
  {id:'mx',free:'mx',name:'Terrain de cross',txt:'Vrai circuit fermé : sauts, tables, vagues, virages relevés, chrono au tour. Salto possible en l’air.',price:0,surf:'terre',half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#5a6b46',land:'#4c5f2e'},
  {id:'stunt',free:'mx',name:'Stunt park',txt:'Rampes, tables, anneau de feu, zone de drift, cônes et barils à renverser. Roule où tu veux.',price:0,half:5.6,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#4c535e',land:'#6f7a5c'},
  {id:'circuit',free:'mx',name:'Circuit de vitesse',txt:'Grande ligne droite, vibreurs, bacs à gravier, tribunes et chrono au tour. Fait pour les sportives.',price:0,half:6.5,lanes:[],edge:1e9,cur:[0,100,0,100],hill:0,gain:1.3,mist:'#4f6146',land:'#46572b'},
@@ -116,7 +117,7 @@ const MISSIONS=[
  {t:'Livre 3 colis en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
 
 /* ---------- sauvegarde ---------- */
-const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,cpt:1,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},casse:{},num:'7',pseudo:'',v:3};
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,cpt:1,ess:0,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},casse:{},num:'7',pseudo:'',v:3};
 const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
 /* anciennes motos de la version 2 : équivalentes ou remboursées */
 if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}

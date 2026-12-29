@@ -35,8 +35,8 @@ function skyline(){const P=pal(),r=save.rain;if(ring){far.remove(ring);ring.geom
  else if(MAP.id=='mer'){ridge(860,150,.28,-.2,1.8,2);ridge(740,80,.5,-.1,1.8,5);for(const[x,z,k]of[[-210,-420,9],[-330,-380,12],[-150,-560,8],[-420,-200,10]]){m.at(x,-2,z,.5);m.box(0,0,0,k*1.1,1.3,2.5,'#e8e8e4');m.tri([-k*.1,2,0],[-k*.1,k*2,0],[k*.6,2,0],'#f4f4f0');m.tri([-k*.18,2,0],[-k*.18,k*1.7,0],[-k*.55,2,0],'#c23b3b')}}
  else if(MAP.id=='mont'){ridge(860,330,.3,-PI,PI,2,1);ridge(760,190,.5,-PI,PI,6,1);ridge(660,90,.72,-PI,PI,9)}
  else if(['mx','auto','cross','circuit','dunes'].includes(MAP.id)){ridge(860,130,.3,-PI,PI,3);ridge(740,75,.5,-PI,PI,7);ridge(620,38,.75,-PI,PI,11)}
- else horVille(m,mixH);
- ring=new T.Mesh(m.geo(),horM(['paris','newyork','miami','ville','parking','stunt'].includes(MAP.id)));ring.renderOrder=-1;if(r)ring.material.color.setScalar(.6);far.add(ring)}
+ else{if(MAP.id=='marseille'){ridge(860,170,.22,-PI,PI,2,1);ridge(740,95,.42,-PI,PI,6,1)}horVille(m,mixH)}
+ ring=new T.Mesh(m.geo(),horM(['paris','marseille','newyork','miami','ville','parking','stunt'].includes(MAP.id)));ring.renderOrder=-1;if(r)ring.material.color.setScalar(.6);far.add(ring)}
 const pm=new T.PMREMGenerator(gl);let er=null,envW=null,envS=null;
 function ambience(){const P=pal(),r=save.rain,n=TM=='nuit',g=n?'#0c111c':'#767f88',k=r?.8:0,q=h=>mixc(h,g,k);uWet.value=r&&!FLOC()?1:0;
  skyU.top.value.copy(q(P.top));skyU.mid.value.copy(q(P.mid));skyU.hor.value.copy(q(P.hor));skyU.gr.value.copy(C(P.gr));skyU.sc.value.copy(C(P.sun)).multiplyScalar(P.sc*(r?.12:1));skyU.sd.value.set(...P.dp).normalize();skyU.cl.value=r?.85:P.cl;skyU.st.value=n&&!r?1:0;

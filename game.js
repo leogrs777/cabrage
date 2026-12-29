@@ -83,7 +83,7 @@ function step(dt){
  if(CRS.on&&save.level<3&&s.th>.03){g*=clamp(1-(s.th-.03)*2.8-s.w*1.1,.1,1);b=max(b,clamp((s.th-.62)*2,0,.7))}
  if(tu&&s.th>RIG.scrape-.12){g=0;b=max(b,.7)}
  if(wt.duo>.12||tk.has('duo')){g=0;ix*=.6;s.st*=.98}
- s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);
+ s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);if(s.panne)s.thr=0;
  const rt=BK().route,sl=slope(s.s),cb=clamp(s.th/.6,0,1); // cabrée, la moto garde mieux son élan
  s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*(s.burn||s.air?0:1-.85*(s.piv||0)),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
   eb=BK().elec?(1-.85*wt.duo)*off_*min(1,s.v/3)*(save.eco?1.6:1.1):BK().scoot?(1-.85*wt.duo)*off_*min(1,s.v/3)*1.1:In.c?0:(1-.85*wt.duo)*off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
@@ -102,7 +102,7 @@ function step(dt){
  const ps=s.s;if(MAP.free){if(deplace(dt,bot,tw))return}else{s.lat+=s.lv*dt;s.s+=s.v*dt;s.d+=s.v*dt}const ed=MAP.edge;
  if(abs(s.lat)>ed){s.lat=clamp(s.lat,-ed,ed);s.yaw*=-.25;if(s.v>3)s.v=max(3,s.v-5*dt);if(!bot&&s.v>4)shake=max(shake,.08)}
  if(bot)return;
- const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE())save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/2600);else if(save.rain)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
+ essence(dt);const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE())save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/2600);else if(save.rain)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
  // la cagnotte n'est acquise qu'une fois la roue reposée
  if(s.th>12*D&&s.v>1.5&&!s.air){s.wt+=dt;s.wd+=dd;s.mult=min(10,1+floor(s.wt/3));
   const T_=TRICKS.reduce((q,t)=>q+wt[t.id]*t.bonus*(t.id=='drag'&&s.th<RIG.scrape-.14?0:1),0);s.bonus=(1+T_)*(s.scr?2:1)*(1+.15*min(8,max(0,s.combo-1)));s.pot+=s.v*(.4+s.th/BAL)*s.mult*L.pts*s.bonus*dt;
@@ -172,7 +172,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
   if(PIL.arr&&mode=='play'){back=-3.4;side=0;up=1.7;ahead=-7;ly=.8}if(PIL.arr!=PIL.ar0){PIL.ar0=PIL.arr;snap=true}
   // pendant un burn, la caméra reste avec la roue avant et tourne à peine : on voit l'arrière balayer
   const pq=mode=='play'?S.pq||0:0,dh=P.ch===undefined?0:ecart(h-P.ch);P.ch=h;P.co=ecart((P.co||0)-(MAP.free?dh*pq:0));P.co*=Math.exp(-lerp(2.6,.45,pq)*dt);if(home||cr)P.co=0;const ha=h+P.co,hb=h+S.yaw+S.sly+(MAP.free?0:S.tour||0),fc=V(sin(ha),0,-cos(ha)),rc=V(cos(ha),0,sin(ha)),wq=RIG.WB*pq,Ax=P.x+wq*(sin(hb)-fc.x),Az=P.z+wq*(-cos(hb)-fc.z);
-  want.set(Ax,P.y+up,Az).addScaledVector(fc,-back).addScaledVector(rc,side);const gd=hgt(S.s-back)+.35;if(want.y<gd)want.y=gd;if(MAP.free&&!inStudio()&&MAP.free!='mx'){const i=Math.round(want.x/CEL),j=Math.round(want.z/CEL),B=CEL/2-MAP.half-3.8,a=want.x-i*CEL,b=want.z-j*CEL;if(typeDe(i,j)=='bat'&&abs(a)<B&&abs(b)<B)B-abs(a)<B-abs(b)?want.x=i*CEL+Math.sign(a)*B:want.z=j*CEL+Math.sign(b)*B}look.set(Ax,P.y+ly+sin(sl)*ahead,Az).addScaledVector(fc,ahead);P.ax=Ax;P.az=Az;
+  want.set(Ax,P.y+up,Az).addScaledVector(fc,-back).addScaledVector(rc,side);const gd=hgt(S.s-back)+.35;if(want.y<gd)want.y=gd;if(MAP.free&&!inStudio()&&MAP.free!='mx'){const i=Math.round(want.x/CEL),j=Math.round(want.z/CEL),B=CEL/2-MAP.half-3.8,a=want.x-i*CEL,b=want.z-j*CEL;if(['bat','butte'].includes(typeDe(i,j))&&abs(a)<B&&abs(b)<B)B-abs(a)<B-abs(b)?want.x=i*CEL+Math.sign(a)*B:want.z=j*CEL+Math.sign(b)*B}look.set(Ax,P.y+ly+sin(sl)*ahead,Az).addScaledVector(fc,ahead);P.ax=Ax;P.az=Az;
   if(cr){tmp.copy(rider.position).sub(root.position);tmp.y=0;if(tmp.length()>9)tmp.setLength(9);look.copy(root.position).addScaledVector(tmp,.5);look.y=P.y+.7;want.addScaledVector(tmp,.4)}
   if(snap){cp.copy(want);ct.copy(look);snap=false}
   P.px===undefined?tm2.set(0,0,0):tm2.set(P.ax-P.px,P.y-P.py,P.az-P.pz);if(tm2.length()<20){cp.add(tm2);ct.add(tm2)}const k=1-Math.exp(-(orb.on?16:6)*dt);cp.lerp(want,k);ct.lerp(look,k);fv=(home&&inStudio()?(tall?46:36):tall?66:54)+(home?0:min(S.v,55)*.42)}
