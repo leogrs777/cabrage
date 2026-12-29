@@ -39,7 +39,7 @@ const PET={yz85:{k:.87,sy:1.05,j:[.189,.227],r:[.262,.281]},kx85:{k:.87,sy:1.02,
 /* la roue d'une 125 ramenée à un plus petit diamètre : moyeu et disque intacts, rayons raccourcis, pneu décalé */
 function roue(p,J,R1,R0){geoOf(p);const g=p.geo.clone(),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),r=Math.hypot(x,y);if(r<.137)continue;const a=.2105,b=J-.042,q=r<a?.137+(r-.137)*(b-.137)/(a-.137):r<.2525?r-.2525+J:J+(r-.2525)*(R1-J)/(R0-.2525);P.setXY(i,x*q/r,y*q/r)}g.keep=1;return{...p,geo:g}}
 const cc250=id=>by(BIKES,id).cc==250&&MODELS.moteur250;
-const MIX={},modelOf=id=>{const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;m.parts=[...y.parts.filter(p=>!p.s||p.s==2&&!t4&&!gros),...(gros?gros.parts:[]),...m.parts]}
+const MIX={},modelOf=id=>{if(by(BIKES,id).route)return MODELS[REAL[id]];const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;m.parts=[...y.parts.filter(p=>!p.s||p.s==2&&!t4&&!gros),...(gros?gros.parts:[]),...m.parts]}
  if(o){const R=o.r[0]/o.k,RF=o.r[1]/o.k;Object.assign(m,{k:o.k,sy:o.sy,R,RF,dy:RF-R-.007});m.parts=m.parts.map(p=>p.g=='arriere'?roue(p,o.j[0]/o.k,R,.332):p.g=='avant'?roue(p,o.j[1]/o.k,RF,.339):p)}return m};
 /* kits d'origine : x de .38 à 1.18 m, z de .57 à 1.04 m */
 function kitDe(id,base){const K=1280,cc=id.slice(2);id=REAL[id];return tex(2048,602,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
@@ -115,19 +115,31 @@ function kitYZ(base,cc=125){const K=1706;return tex(2048,700,(x,W,H)=>{x.fillSty
   poly(CY,[.979,.7495],[1.004,.7600],[.984,.7360],[.974,.7110],[.975,.7330]);
   x.textAlign='center';x.textBaseline='middle';const t=(s,a,b,h,c,sk=-.35)=>{x.save();x.translate(X(a),Y(b));x.transform(1,0,sk,1,0,0);x.fillStyle=c;x.font=`800 ${h*K}px "Arial Black",Arial,sans-serif`;x.fillText(s,0,0);x.restore()};
   t(cc,1.012,.8045,.0165,CY,-.5);t('GYTR',.938,.7315,.0098,NV);t('YAMALUBE',.937,.7135,.0072,NV)}})}
+/* carénage de la S 1000 RR : aplats M relevés sur la photo de profil. x de .64 à 1.60 m, z de .40 à .80 m */
+const kitBMW=base=>tex(3072,640,(x,W,H)=>{const K=1600;x.fillStyle=base;x.fillRect(0,0,W,H);for(const sd of[0,1]){const X=v=>sd?W-(v-.64)*K:(v-.64)*K,Y=z=>(.80-z)*K,P=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()};
+ P('#2f86e0',[.785,.625],[.85,.642],[1.0,.638],[.978,.597],[.84,.594]);P('#1d2f8f',[1.0,.638],[1.105,.655],[1.142,.628],[.978,.597]);P('#1d2f8f',[1.075,.538],[1.17,.562],[1.256,.543],[1.222,.512],[1.115,.512]);
+ P('#e2432f',[1.225,.624],[1.285,.614],[1.415,.598],[1.33,.594]);P('#1d2f8f',[1.115,.662],[1.15,.660],[1.158,.652],[1.135,.654]);
+ const t=(s,a,b,h,c,k=1)=>{x.save();x.translate(X(a),Y(b));x.transform(1,0,sd?.35:-.35,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`900 ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(k,1);x.fillStyle=c;x.fillText(s,0,0);x.restore()};
+ t('RR',1.205,.648,.052,'#e2432f',1.05);t('S 1000 RR',1.17,.478,.022,'#15171a',1);
+ const cx=X(1.345),cy=Y(.663),R=.027*K;x.fillStyle='#0c0d0f';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='#c9ced2';x.lineWidth=2.5;x.stroke();for(let i=0;i<4;i++){x.fillStyle=i%2?'#ffffff':'#2f86e0';x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.62,PI+i*PI/2,PI+(i+1)*PI/2);x.fill()}x.fillStyle='#fff';x.font=`800 ${R*.36}px Arial`;x.textAlign='center';x.textBaseline='middle';[['B',-.72],['M',0],['W',.72]].forEach(([l,a])=>{x.save();x.translate(cx+sin(a)*R*.81,cy-cos(a)*R*.81);x.rotate(a);x.fillText(l,0,1);x.restore()})}});
 function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colorsOf(b),own=[],M_={},lin=h=>h;
- const g=new T.Group(),tilt=new T.Group(),fork=new T.Group(),F=new T.Group(),rearW=new T.Group(),frontW=new T.Group(),an=.4594,px=1.0237,py=.709;tilt.position.set(px,py,0);tilt.rotation.z=an;g.add(tilt);tilt.add(fork);{const m=new T.Matrix4().makeRotationZ(an).setPosition(px,py,0).invert();m.multiply(new T.Matrix4().makeTranslation(D_.WB-1.443,0,0));m.decompose(F.position,F.quaternion,F.scale)}fork.add(F);g.add(rearW);F.add(frontW);const R=D_.R||.332,K=D_.k||1,sy=D_.sy||1,dy=D_.dy||0;frontW.position.set(1.443,D_.RF-R,0);
+ const g=new T.Group(),tilt=new T.Group(),fork=new T.Group(),F=new T.Group(),rearW=new T.Group(),frontW=new T.Group(),G_=D_.geo,an=G_?G_.an:.4594,px=G_?G_.px:1.0237,py=G_?G_.py:.709,X0=G_?D_.WB:1.443;tilt.position.set(px,py,0);tilt.rotation.z=an;g.add(tilt);tilt.add(fork);{const m=new T.Matrix4().makeRotationZ(an).setPosition(px,py,0).invert();m.multiply(new T.Matrix4().makeTranslation(D_.WB-X0,0,0));m.decompose(F.position,F.quaternion,F.scale)}fork.add(F);g.add(rearW);F.add(frontW);const R=D_.R||.332,K=D_.k||1,sy=D_.sy||1,dy=D_.dy||0;frontW.position.set(X0,D_.RF-R,0);
  const A=pi?c.a:null,mat=n=>{if(M_[n])return M_[n];const d=D_.mats[n],o={};let m;
-  if(n=='kit'){m=mk(d,{color:0xffffff,map:REAL[b.id]=='yz125_2026'?kitYZ(A||d.col,b.cc):kitDe(b.id,A||d.col)});own.push(m)}
+  if(n=='kit_rr'){m=mk(d,{color:0xffffff,map:kitBMW(A||d.col)});own.push(m)}
+  else if(n=='bulle')m=new T.MeshPhysicalMaterial({color:0xdfe8ef,roughness:.04,metalness:0,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.6});
+  else if(n=='phare'){m=mk(d);m.emissive=C('#dcecff');m.emissiveIntensity=1.6}
+  else if(n=='feu_ar'){m=mk(d);m.emissive=C('#ff1414');m.emissiveIntensity=1.1}
+  else if(n=='kit'){m=mk(d,{color:0xffffff,map:REAL[b.id]=='yz125_2026'?kitYZ(A||d.col,b.cc):kitDe(b.id,A||d.col)});own.push(m)}
   else if(n=='plaque'){m=mk(d,{color:0xffffff,map:tex(256,256,(x,W,H)=>{x.fillStyle=A||d.col;x.fillRect(0,0,W,H);x.save();x.translate(W*.5,H*.5);x.rotate(-PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=lum(A||d.col)>.35?'#101316':'#fff';x.font=`italic 800 118px ${FN}`;x.scale(1,.95);x.fillText(save.num||'',0,4);x.restore()})});own.push(m)}
   else if(n=='selle_c'&&['cr125','crf450','cr85'].includes(REAL[b.id])){m=mk(d,{color:0xffffff,map:bandeau('HONDA',A?shade(A):d.col,b.t4?'#ffffff':'#101113',1024,128,60)});own.push(m)}
   else if(n=='garde'&&REAL[b.id]=='rm125'){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
   else m=mk(A&&d.role?{...d,col:d.role=='a2'?shade(A):A}:A&&n=='jante'?{...d,col:c.rim&&c.rim!='#c9ced2'?A:A}:d);
   if(n=='selle'||n=='selle_c'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[n]=m};
- for(const p of D_.parts){const o=new T.Mesh(geoOf(p),mat(p.m));o.castShadow=true;if(p.g=='chassis')o.scale.x=D_.WB/1.443;if(p.g=='chassis'||p.g=='fourche'){o.scale.y=sy;if(p.g=='fourche')o.position.y=dy}(p.g=='arriere'?rearW:p.g=='avant'?frontW:p.g=='fourche'?F:g).add(o)}
+ for(const p of D_.parts){const o=new T.Mesh(geoOf(p),mat(p.m));o.castShadow=p.m!='bulle';if(p.g=='chassis')o.scale.x=D_.WB/X0;if(p.g=='chassis'||p.g=='fourche'){o.scale.y=sy;if(p.g=='fourche')o.position.y=dy}(p.g=='arriere'?rearW:p.g=='avant'?frontW:p.g=='fourche'?F:g).add(o)}
  // l'arrière du garde-boue est la seule chose qui frotte
- const tl=REAL[b.id]=='yz125_2026'?[-.329,.604]:[-.329*kx,.644*sy],tr=Math.hypot(...tl)*K,ta=atan2(tl[1],tl[0]);
+ const tl=G_?G_.tail:REAL[b.id]=='yz125_2026'?[-.329,.604]:[-.329*kx,.644*sy],tr=Math.hypot(...tl)*K,ta=atan2(tl[1],tl[0]);
  g.scale.setScalar(K);const v=(x,y,z)=>V(x*K,y*K,z*K);
+ if(G_)return{g,fork,rearW,frontW,R,WB:D_.WB,grip:v(...G_.grip),peg:v(...G_.peg),hip:v(...G_.hip,0),seat:v(...G_.seat,0),tr,ta,scrape:min(1.46,PI+asin(R/tr)-ta),k:1,own,piv:G_.px+G_.py*Math.tan(an)*0,real:1,route:1,ex:v(...G_.ex),seatY:G_.seat[1]};
  return{g,fork,rearW,frontW,R:R*K,WB:D_.WB*K,grip:v(.893+D_.WB-1.443,.8793*sy+dy,.352),peg:v(.5,.150*sy,.168),hip:v(.345,.700*sy,0),seat:v(.24,.60*sy,0),tr,ta,scrape:min(1.46,PI+asin(R*K/tr)-ta),k:K,own,piv:1.055*K,real:1,ex:v(-.02,.47*sy,.135),seatY:.60*sy*K}}
 const lum=h=>{const c=C(h);return .21*c.r+.72*c.g+.07*c.b},shade=h=>'#'+new T.Color(h).multiplyScalar(.82).getHexString();
 
@@ -177,7 +189,7 @@ function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt
  let hx=lerp(k.hip.x-.19*max(0,back)*pk+.07*max(0,-back),k.seat.x-.04-.10*c+.76*sin(th*.55),s),hy=lerp(k.hip.y+.045-.03*back,sy+.12+lerp(.78,.72,c)*cos(th*.55),s)-.12*wt.drag,hz=-.16*wt.drag+.05*wt.leg+ln*.05;
  if(kn){hx=lerp(hx,k.seat.x+.02-.05*back,kn);hy=lerp(hy,min(sy+.36,k.peg.y+.79),kn);hz+=.085*kn}
  rider.position.set(hx,hy,hz);
- let a=-lerp(.80,.14,c)-th*.26-(1-pk)*.5;a=lerp(a,-.62-th*.2,s);a=lerp(a,-.45-th*.35,kn);a=lerp(a,-.1,wt.hand*.35*(1-s)*(1-kn));const br=sin(t*2.1)*.008,a0=a,X0=rider.position.x,Y0=rider.position.y;
+ let a=-lerp(.80,.14,c)-th*.26-(1-pk)*.5;a=lerp(a,-.62-th*.2,s);a=lerp(a,-.45-th*.35,kn);a=lerp(a,-.1,wt.hand*.35*(1-s)*(1-kn));if(k.route)a-=.10*(1-s)*(1-kn)+.42*clamp((S.v-28)/35,0,1)*clamp(1-S.th*3,0,1)*(mode=='play'?1:0)*(1-s)*(1-kn)*(1-du);const br=sin(t*2.1)*.008,a0=a,X0=rider.position.x,Y0=rider.position.y;
  // le buste s'incline, puis le bassin avance, jusqu'à ce que les mains tiennent le guidon : l'épaule ne quitte jamais le corps
  const gx=k.grip.x-.075+k.grip.z*sin(abs(sr)),gy=k.grip.y+.02,zz=(k.grip.z-.185)**2,al=-1.05-.42*s;for(let i=0;i<60;i++){const sx=rider.position.x+.03*cos(a)-.455*sin(a),sy=rider.position.y+.03*sin(a)+.455*cos(a);if((gx-sx)**2+(gy-sy)**2+zz<.545*.545)break;if(a>al)a-=.03;else{rider.position.x+=.012;if(s)rider.position.y-=.004*s}}
  // sans les mains : le buste se redresse à la verticale et cherche l'équilibre
@@ -207,7 +219,7 @@ function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt
 function visorStep(dt){const g=save.vis?1:0;visA+=(g-visA)*min(1,7*dt);if(abs(g-visA)<.002)visA=g;const e=visA*visA*(3-2*visA);visG.rotation.z=e*1.08;}
 
 /* ---------- tenues d'équipe : doudoune et bas assortis à la marque ---------- */
-const EQUIPE={yamaha:{a:'#0a2fb0',b:'#0b0d12',c:'#ffffff',l:'#38a0f0',p:'#0a2a9c',t:'YAMAHA',s:'RACING'},honda:{a:'#cc101c',b:'#f4f4f2',c:'#ffffff',l:'#17316f',p:'#17191d',t:'HONDA',s:'HRC'},kawasaki:{a:'#121417',b:'#43c800',c:'#ffffff',l:'#43c800',p:'#121417',t:'KAWASAKI',s:'RACING TEAM'},suzuki:{a:'#123a9a',b:'#ffd800',c:'#ffffff',l:'#ffd800',p:'#123a9a',t:'SUZUKI',s:'RACING'}};
+const EQUIPE={yamaha:{a:'#0a2fb0',b:'#0b0d12',c:'#ffffff',l:'#38a0f0',p:'#0a2a9c',t:'YAMAHA',s:'RACING'},honda:{a:'#cc101c',b:'#f4f4f2',c:'#ffffff',l:'#17316f',p:'#17191d',t:'HONDA',s:'HRC'},kawasaki:{a:'#121417',b:'#43c800',c:'#ffffff',l:'#43c800',p:'#121417',t:'KAWASAKI',s:'RACING TEAM'},suzuki:{a:'#123a9a',b:'#ffd800',c:'#ffffff',l:'#ffd800',p:'#123a9a',t:'SUZUKI',s:'RACING'},bmw:{a:'#f1f2f4',b:'#17191d',c:'#15171a',l:'#1c3fd0',p:'#17191d',t:'BMW',s:'MOTORRAD'}};
 const EQ=()=>{const e=save.wear.eq;return EQUIPE[e]?e:BK().brand};
 function tenueEquipe(id){const q=EQUIPE[id],F=`"Arial Black",Arial,sans-serif`,ink=c=>lum(c)>.35?'#101316':'#fff',W1=640,yT=z=>1024-(z+.13)/.70*1024;
  const T_=(x,s,X,Y,h,c,wmax,it=1)=>{x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.font=`${it?'italic ':''}900 ${h}px ${F}`;const m=x.measureText(s).width,k=min(1,wmax/m);x.save();x.translate(X,Y);x.scale(k,1);x.fillText(s,0,0);x.restore()};
@@ -229,7 +241,7 @@ function tenueEquipe(id){const q=EQUIPE[id],F=`"Arial Black",Arial,sans-serif`,i
    P(q.l,[.395,.02],[.42,.02],[.42,.98],[.395,.98]);P(q.l,[.58,.02],[.605,.02],[.605,.98],[.58,.98]);
    x.save();x.translate(X(.5),Y(.36));x.rotate(PI/2*(L?-1:1));if(L)x.scale(1,-1);T_(x,q.t,0,0,72,q.c,330);x.restore();x.restore()}})}
 /* gants : coupe et marquages du gant officiel Honda d'Alpinestars, déclinés aux couleurs de chaque marque */
-const GANTS={yamaha:{a:'#0f45c8',n:'#0c0e13',k:'#0b0d12',c:'#ffffff',t:'YAMAHA',s:'RACING',l:'#ffffff'},honda:{a:'#15171b',n:'#0a0b0d',k:'#e8372c',c:'#e8372c',t:'HONDA',s:'ASTARS',l:'#ffffff'},kawasaki:{a:'#15171b',n:'#0a0b0d',k:'#43c800',c:'#43c800',t:'KAWASAKI',s:'RACING',l:'#ffffff'},suzuki:{a:'#133c9e',n:'#0c0e13',k:'#ffd800',c:'#ffd800',t:'SUZUKI',s:'RACING',l:'#ffffff'}};let gk='';
+const GANTS={yamaha:{a:'#0f45c8',n:'#0c0e13',k:'#0b0d12',c:'#ffffff',t:'YAMAHA',s:'RACING',l:'#ffffff'},honda:{a:'#15171b',n:'#0a0b0d',k:'#e8372c',c:'#e8372c',t:'HONDA',s:'ASTARS',l:'#ffffff'},kawasaki:{a:'#15171b',n:'#0a0b0d',k:'#43c800',c:'#43c800',t:'KAWASAKI',s:'RACING',l:'#ffffff'},suzuki:{a:'#133c9e',n:'#0c0e13',k:'#ffd800',c:'#ffd800',t:'SUZUKI',s:'RACING',l:'#ffffff'},bmw:{a:'#15171b',n:'#0a0b0d',k:'#2f86e0',c:'#ffffff',t:'BMW',s:'MOTORRAD',l:'#ffffff'}};let gk='';
 const gantTex=q=>tex(1024,1024,x=>{const Y=t=>1024*(1-(.08+(t+.045)/.215*.92)),X=(L,y)=>L+(.5-y/.125)*512;x.fillStyle=q.a;x.fillRect(0,0,1024,1024);
  for(const L of[0,512]){x.save();x.beginPath();x.rect(L,0,512,1024);x.clip();const sd=L?-1:1;
   // tissu côtelé
@@ -283,4 +295,5 @@ function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]
 function visorToggle(){save.vis=save.vis?0:1;persist();noise(save.vis?1800:1200,.05,.3)}
 
 /* les 450 arrivent après l'accueil, pour que le jeu s'ouvre aussi vite qu'avant */
-{const go=()=>{const L=[...document.getElementById('plus').content.querySelectorAll('script')];for(const o of L){const s=document.createElement('script');s.src=o.getAttribute('src');s.onload=()=>{const id=s.src.match(/mod_(\w+)\.js/)[1];if(id!='moteur250')REAL[id]=id;if(save.bike==id||id=='moteur250'&&BK().cc==250){bikeKey='';if(mode!='play')setBike()}};document.head.append(s)}};addEventListener('load',()=>setTimeout(go,['yz125','cr125','kx125','rm125'].includes(save.bike)?1200:0))}
+/* une moto pèse 1 à 2 Mo : on ne charge que celle qu'on conduit ou qu'on regarde */
+const DEM={};function charge(id){const b=by(BIKES,id),L=[...document.getElementById('plus').content.querySelectorAll('script')];for(const n of[id,b.cc==250&&'moteur250']){if(!n||DEM[n])continue;const o=L.find(o=>o.getAttribute('src').startsWith('mod_'+n+'.js'));if(!o)continue;DEM[n]=1;const s=document.createElement('script');s.src=o.getAttribute('src');s.onerror=()=>{delete DEM[n]};s.onload=()=>{DEM[n]=2;if(n!='moteur250')REAL[n]=n;if(save.bike==n||n=='moteur250'&&BK().cc==250){bikeKey='';if(mode!='play')setBike()}};document.head.append(s)}}
