@@ -6,6 +6,8 @@ const SUSP={yz125_2026:{piv:[.54,.445],a:[.52,.775],b:[.405,.405],c:[.585,.452],
  tracer:{piv:[.49,.41],a:[.47,.60],b:[.30,.46],c:[.51,.415],r1:.1087,r2:.036,z:-.088,pas:.01588,h:.0062,av:.07,ar:.06},
  gs1250:{piv:[.56,.415],a:[.46,.675],b:[.40,.395],av:.10,ar:.09},
  surron:{piv:[.445,.43],a:[.50,.668],b:[.352,.508],c:[.437,.435],r1:.1213,r2:.030,z:.058,pas:.01588,h:.0055,col:'or_c',av:.11,ar:.10},
+ mt07:{piv:[.515,.394],a:[.50,.56],b:[.27,.47],c:[.515,.405],r1:.1087,r2:.036,z:-.088,pas:.01588,h:.0062,av:.065,ar:.06},
+ smcr:{piv:[.614,.403],a:[.500,.71],b:[.464,.42],c:[.60,.385],r1:.1062,r2:.036,z:-.088,pas:.01588,h:.0062,av:.11,ar:.11},
  stunt:{piv:[.44,.30],a:[.1005,.590],b:[.075,.345],av:.07,ar:.06},
  zip:{piv:[.42,.275],a:[.0624,.4656],b:[.045,.315],av:.055,ar:.055}};
 const enchaine=(m,cle,f)=>{const old=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey():String(old);m.onBeforeCompile=function(s,r){old&&old.call(this,s,r);f(s)};m.customProgramCacheKey=()=>k+cle;return m};
