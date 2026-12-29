@@ -1,5 +1,5 @@
 // Petits détails posés sur les vraies surfaces : marquage des pneus, étiquettes, vis, autocollants de fourche
-const PNEUS={cross:['DUNLOP','GEOMAX MX34'],s1000rr:['METZELER','RACETEC RR'],tenere:['PIRELLI','SCORPION RALLY STR'],tracer:['MICHELIN','PILOT ROAD'],gs1250:['MICHELIN','ANAKEE ADVENTURE'],surron:['CST','70/100-19']},PTX={};
+const PNEUS={cross:['DUNLOP','GEOMAX MX34'],s1000rr:['METZELER','RACETEC RR'],tenere:['PIRELLI','SCORPION RALLY STR'],tracer:['MICHELIN','PILOT ROAD'],gs1250:['MICHELIN','ANAKEE ADVENTURE'],surron:['CST','70/100-19'],stunt:['MICHELIN','120/70-12'],zip:['PIRELLI','100/80-10']},PTX={};
 const pneuTex=k=>PTX[k]||(PTX[k]=tex(2048,64,(x,W,H)=>{const[a,b]=PNEUS[k];x.clearRect(0,0,W,H);x.textBaseline='middle';x.textAlign='center';for(let i=0;i<2;i++){x.fillStyle='#c9cbcc';x.font='italic 900 54px "Arial Black",Arial,sans-serif';x.fillText(a,W*(.12+i*.5),H/2+3,360);x.fillStyle='#85888a';x.font='800 34px Arial,sans-serif';x.fillText(b,W*(.345+i*.5),H/2+2,400)}}));
 const DTX={},etiq=(k,w,h,f)=>DTX[k]||(DTX[k]=new T.MeshStandardMaterial({map:tex(w,h,f),transparent:true,roughness:.42,polygonOffset:true,polygonOffsetFactor:-2,envMapIntensity:.6}));
 const lignes=(x,X,Y,L,n,p,c)=>{x.fillStyle=c;for(let i=0;i<n;i++)x.fillRect(X,Y+i*p,L*(.72+.28*((i*7)%5)/4),p*.42)};

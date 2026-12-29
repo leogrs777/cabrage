@@ -1,5 +1,6 @@
 // Jouer à plusieurs : groupes publics ou privés, code et lien d'invitation, amis visibles sur la route, classement du groupe
 const AMAX=8,ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',AMI={id:'',code:'',L:new Map(),S:null,res:null,t0:0,w:0,sc:0,tP:0,tM:0,tS:0,tU:0,pub:new Map(),lob:null,cherche:0,prive:1,sig:''};
+if(!save.pseudo){save.pseudo='PILOTE '+(10+Math.floor(Math.random()*90));persist()}
 const auHasard=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>ALPH[v%32]).join('');
 /* Liaison : « envoie » parle à tout le groupe, « recu » reçoit les autres. Ici entre fenêtres du même ordinateur, pour les essais ; le service en ligne prendra la même forme. */
 const LOCALE=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.BroadcastChannel?{ouvre(c,recu){const b=new BroadcastChannel('eny-'+c);b.onmessage=e=>recu(e.data);return{envoie:m=>b.postMessage(m),ferme:()=>b.close()}},pret:async()=>({id:auHasard(10)})}:null,LIAISON=LOCALE&&!/[?&]enligne\b/.test(location.search)?LOCALE&&{pret:LOCALE.pret,ouvre:(F,c,r)=>LOCALE.ouvre(c,r)}:typeof ENLIGNE!='undefined'?ENLIGNE:null;

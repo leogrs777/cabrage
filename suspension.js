@@ -5,7 +5,9 @@ const SUSP={yz125_2026:{piv:[.54,.445],a:[.52,.775],b:[.405,.405],c:[.585,.452],
  tenere:{piv:[.585,.405],a:[.52,.70],b:[.44,.42],c:[.60,.42],r1:.1163,r2:.036,z:-.088,pas:.01588,h:.0062,av:.12,ar:.10},
  tracer:{piv:[.49,.41],a:[.47,.60],b:[.30,.46],c:[.51,.415],r1:.1087,r2:.036,z:-.088,pas:.01588,h:.0062,av:.07,ar:.06},
  gs1250:{piv:[.56,.415],a:[.46,.675],b:[.40,.395],av:.10,ar:.09},
- surron:{piv:[.445,.43],a:[.50,.668],b:[.352,.508],c:[.437,.435],r1:.1213,r2:.030,z:.058,pas:.01588,h:.0055,col:'or_c',av:.11,ar:.10}};
+ surron:{piv:[.445,.43],a:[.50,.668],b:[.352,.508],c:[.437,.435],r1:.1213,r2:.030,z:.058,pas:.01588,h:.0055,col:'or_c',av:.11,ar:.10},
+ stunt:{piv:[.44,.30],a:[.1005,.590],b:[.075,.345],av:.07,ar:.06},
+ zip:{piv:[.42,.275],a:[.0624,.4656],b:[.045,.315],av:.055,ar:.055}};
 const enchaine=(m,cle,f)=>{const old=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey():String(old);m.onBeforeCompile=function(s,r){old&&old.call(this,s,r);f(s)};m.customProgramCacheKey=()=>k+cle;return m};
 /* poids de coulissement des pièces de fourche : 1 = bas de fourche, 0 = haut, entre les deux = durites */
 function poidsFourche(p,ax,ay,an){const g=geoOf(p);if(g.attributes.sus)return g;const P=g.attributes.position,I=g.index.array,n=P.count,par=new Int32Array(n),tr=i=>{while(par[i]!=i)i=par[i]=par[par[i]];return i},dx=-sin(an),dy=cos(an),l=new Float32Array(n),vu=new Map;
