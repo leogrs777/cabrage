@@ -162,13 +162,14 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
   else if(n=='garde'&&REAL[b.id]=='rm125'){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
   else m=mk(A&&d.role?{...d,col:d.role=='a2'?shade(A):A}:A&&n=='jante'?{...d,col:c.rim&&c.rim!='#c9ced2'?A:A}:d);
   if(n=='selle'||n=='selle_c'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[n]=m};
- for(const p of D_.parts){const o=new T.Mesh(geoOf(p),mat(p.m));o.castShadow=p.m!='bulle';if(p.g=='chassis')o.scale.x=D_.WB/X0;if(p.g=='chassis'||p.g=='fourche'){o.scale.y=sy;if(p.g=='fourche')o.position.y=dy}(p.g=='arriere'?rearW:p.g=='avant'?frontW:p.g=='fourche'?F:g).add(o)}
+ const sus=monteSusp(REAL[b.id],D_,g,F,rearW,frontW,X0,an,D_.WB/X0,sy),MF={},matF=n=>{if(MF[n])return MF[n];const m=MF[n]=matFourche(mat(n),sus.u);own.push({map:{dispose(){}},dispose:()=>m.dispose()});return m};
+ for(const p of D_.parts){const fo=p.g=='fourche',o=new T.Mesh(fo?poidsFourche(p,X0,D_.RF-R,an):geoOf(p),fo&&p.m!='ecran_tb'?matF(p.m):mat(p.m)),pc=p.g=='chassis'||p.g=='bras'||p.g=='ressort';o.castShadow=p.m!='bulle';if(pc)o.scale.x=D_.WB/X0;if(pc||fo){o.scale.y=sy;if(fo)o.position.y=dy}if(p.g=='bras')o.position.set(-sus.P[0],-sus.P[1],0);if(p.g=='ressort')o.position.set(-sus.A[0],-sus.A[1],0);(p.g=='arriere'?rearW:p.g=='avant'?frontW:fo?F:p.g=='bras'?sus.bras:p.g=='ressort'?sus.ax:g).add(o)}
  if(!G_){const Y=new T.Group();Y.scale.y=sy;Y.position.y=dy;F.add(Y);poste(Y,b,own)}
  // l'arrière du garde-boue est la seule chose qui frotte
  const tl=G_?G_.tail:REAL[b.id]=='yz125_2026'?[-.329,.604]:[-.329*kx,.644*sy],tr=Math.hypot(...tl)*K,ta=atan2(tl[1],tl[0]);
  g.scale.setScalar(K);const v=(x,y,z)=>V(x*K,y*K,z*K);
- if(G_)return{g,fork,rearW,frontW,R,WB:D_.WB,grip:v(...G_.grip),peg:v(...G_.peg),hip:v(...G_.hip,0),seat:v(...G_.seat,0),tr,ta,scrape:min(1.46,PI+asin(R/tr)-ta),k:1,own,piv:G_.px+G_.py*Math.tan(an)*0,real:1,route:1,ex:v(...G_.ex),seatY:G_.seat[1]};
- return{g,fork,rearW,frontW,R:R*K,WB:D_.WB*K,grip:v(.893+D_.WB-1.443,.8793*sy+dy,.352),peg:v(.5,.150*sy,.168),hip:v(.345,.700*sy,0),seat:v(.24,.60*sy,0),tr,ta,scrape:min(1.46,PI+asin(R*K/tr)-ta),k:K,own,piv:1.055*K,real:1,ex:v(-.02,.47*sy,.135),seatY:.60*sy*K}}
+ if(G_)return{sus,g,fork,rearW,frontW,R,WB:D_.WB,grip:v(...G_.grip),peg:v(...G_.peg),hip:v(...G_.hip,0),seat:v(...G_.seat,0),tr,ta,scrape:min(1.46,PI+asin(R/tr)-ta),k:1,own,piv:G_.px+G_.py*Math.tan(an)*0,real:1,route:1,ex:v(...G_.ex),seatY:G_.seat[1]};
+ return{sus,g,fork,rearW,frontW,R:R*K,WB:D_.WB*K,grip:v(.893+D_.WB-1.443,.8793*sy+dy,.352),peg:v(.5,.150*sy,.168),hip:v(.345,.700*sy,0),seat:v(.24,.60*sy,0),tr,ta,scrape:min(1.46,PI+asin(R*K/tr)-ta),k:K,own,piv:1.055*K,real:1,ex:v(-.02,.47*sy,.135),seatY:.60*sy*K}}
 const lum=h=>{const c=C(h);return .21*c.r+.72*c.g+.07*c.b},shade=h=>'#'+new T.Color(h).multiplyScalar(.82).getHexString();
 
 /* ---------- pilote : une peau continue pilotée par quatorze os. Origine à la hanche ---------- */

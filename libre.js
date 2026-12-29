@@ -66,7 +66,7 @@ function depart(){const s=S;s.sl=s.om=s.vy=s.air=s.tair=s.vgs=0;s.gy0=undefined;
 const ecart=a=>atan2(sin(a),cos(a));
 function deplace(dt,bot,tw){const s=S,mx=MAP.free=='mx',f=[sin(s.H),-cos(s.H)];
  if(s.air)s.om*=1-min(1,.6*dt);else{let om=min(1.9,9.81*Math.tan(abs(s.ph))*2.1/max(s.v,4.2))*Math.sign(s.ph)*min(1,s.v/2);if(mx){const r=.9,b=(sol(s.X-f[1]*r,s.Z+f[0]*r)-sol(s.X+f[1]*r,s.Z-f[0]*r))/(2*r);om*=1+clamp(-b*Math.sign(om)*1.3,-.3,.9);s.bank=(s.bank||0)+(b-(s.bank||0))*min(1,8*dt)}
-  s.om+=(om-s.om)*min(1,14*dt);if(!mx&&abs(s.st)<.08&&!bot){const e=ecart(Math.round(s.H/(PI/2))*PI/2-s.H);if(abs(e)<.24)s.H+=e*min(1,1.8*dt)}}
+  om*=(1+min(.45,abs(s.sly)*.55))*(1-.55*(s.blq||0))*(1-(s.piv||0));s.om+=(om-s.om)*min(1,14*dt);if(!mx&&abs(s.st)<.08&&!bot){const e=ecart(Math.round(s.H/(PI/2))*PI/2-s.H);if(abs(e)<.24)s.H+=e*min(1,1.8*dt)}}
  if(bot)s.om=0;s.H+=s.om*dt;s.yaw=0;s.lat=0;s.lv=0;const px=s.X,pz=s.Z;s.X+=sin(s.H)*s.v*dt;s.Z-=cos(s.H)*s.v*dt;s.s+=s.v*dt;s.d+=s.v*dt;
  if(mx)return MX.sol3(dt,bot);
  s.Y=sol(s.X,s.Z);const n=RIG.WB||1.3,sl=atan((sol(s.X+sin(s.H)*n,s.Z-cos(s.H)*n)-s.Y)/n);s.sl+=(sl-s.sl)*min(1,18*dt);if(bot)return;
