@@ -24,7 +24,7 @@ const macro=(m,amt,wet)=>{m.onBeforeCompile=s=>{s.uniforms.uWet=uWet;s.vertexSha
  .replace('#include <normal_fragment_maps>','vec3 n0=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,n0,pud*.95));')};return m};
 const MT={},matDef={};
 const defM=(k,scale,str,f,o={},amt=.35,wet=0,n=512)=>{matDef[k]=scale;Object.defineProperty(MT,k,{configurable:true,get(){const m=macro(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,metalness:0,...surf(n,str,f),...o}),amt,wet);Object.defineProperty(MT,k,{value:m});return m}})};
-defM('road',3.6,1.7,(u,v)=>{const g=vn(u*150,v*150,150,1),g2=vn(u*256,v*256,256,4),b=fb(u,v,4,4,2),c=crack(u,v,3,5),s=58+b*26+(g>.72?34:0)*g2+(g2-.5)*20-c*13;return[g*.55+g2*.35-c*.35,s,s*1.005,s*1.03,.86+.1*b-(g>.72?.12:0)]},{},.42,1);
+defM('road',2.6,.95,(u,v)=>{const g=vn(u*190,v*190,190,1),g2=vn(u*256,v*256,256,4),b=fb(u,v,4,4,2),c=crack(u,v,3,5),s=60+b*22+(g>.74?20:0)*g2+(g2-.5)*13-c*12;return[g*.55+g2*.35-c*.35,s,s*1.005,s*1.03,.86+.1*b-(g>.72?.12:0)]},{},.42,1);
 defM('dirt',4.5,4,(u,v)=>{const b=fb(u,v,5,6,3),g=vn(u*90,v*90,90,2),w=fb(u,v,9,3,8)*.07,p=clamp((vn((u+w)*70,(v+w)*70,70,6)-.82)*5,0,1)*.6,t=vn(u*220,v*220,220,1);return[b*.9+p*.55+t*.12,104+b*62+p*46+t*18,76+b*46+p*46+t*14,50+b*32+p*44+t*10,.93-.15*p]},{},.5,1);
 defM('grass',3.4,2.6,(u,v)=>{const b=fb(u,v,6,5,1),t=vn(u*170,v*60,60*0+170,2),t2=vn(u*70,v*200,200,5),d=clamp((fb(u,v,4,4,8)-.56)*5,0,1);const k=.55+.5*b+.3*(t*t2);return[t*.5+t2*.5+b*.4,lerp(74*k,118*k,d),lerp(98*k,104*k,d),lerp(38*k,62*k,d),.96]},{},.6);
 defM('sand',5,5,(u,v)=>{const b=fb(u,v,7,5,2),t=vn(u*200,v*200,200,3);return[b+.25*t,206+b*30+t*12,178+b*28+t*12,134+b*26+t*10,.95]},{},.25);

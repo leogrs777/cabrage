@@ -173,6 +173,10 @@ const lum=h=>{const c=C(h);return .21*c.r+.72*c.g+.07*c.b},shade=h=>'#'+new T.Co
 /* ---------- pilote : une peau continue pilotée par quatorze os. Origine à la hanche ---------- */
 const rider=new T.Group(),torso=new T.Group(),headG=new T.Group();rider.add(torso);torso.add(headG);
 const CLN=surf(256,3.2,(u,v)=>{const w=fb(u,v,3,3,4),k=1-abs(fb(u+w*.25,v,4,4,8)-.5)*2;return[k*k*.8+vn(u*128,v*128,128,1)*.05,255,255,255,1]}).normalMap;CLN.repeat.set(3,3);
+/* nylon matelassé : coutures des boudins, fronces de chaque côté, grain fin. u, v = repère de la texture de la doudoune */
+const coutT=n=>n*.066/.70,coutM=n=>{const a=n*.06;return a<=.30?.55*a/.30:.55+.45*(a-.30)/.25};
+const NYL=surf(1024,5,(u,v)=>{let d,L;if(u<.71){const q=v*.70/.066;d=abs(q-Math.round(q))*.066}else{const t=(v>.5?v-.52:v)/.48,a=t<.55?t/.55*.30:.30+(t-.55)/.45*.25,q=a/.06;d=abs(q-Math.round(q))*.06}
+ const e=Math.exp(-d/.011),w=fb(u,v*.25,90,12,3),g=fb(u,v,14,14,4);return[.55+(w-.5)*.62*e-.30*Math.exp(-d/.0022)+(g-.5)*.34*(1-e)+vn(u*512,v*512,512,7)*.012,255,255,255,1]}).normalMap;
 const SKM={},RM={},BONES={},BI={},HP={};let visG,visA=0,platA=[],visTop;
 const jv=k=>{const a=MODELS.pilote.J[k];return V(a[0],a[1],a[2])};
 /* repère d'un membre : axe, puis côté du pli */
@@ -185,7 +189,7 @@ const va=V(0,0,0),vb=V(0,0,0),ve=V(0,0,0),vd=V(0,0,0),goal=V(0,0,0),pol=V(0,0,0)
  for(const k of'GD'){const e=jv('cou'+k),a=jv('ep'+k),w=jv('poi'+k),h=jv('ha'+k),n=jv('gen'+k),c=jv('che'+k);poleOf(pol,a,e,w);boneM(BI['bras'+k],a,e,pol);boneM(BI['avant'+k],e,w,pol);poleOf(pol,h,n,c);boneM(BI['cuisse'+k],h,n,pol);boneM(BI['tibia'+k],n,c,pol);BI['main'+k].setPosition(jv('main'+k));BI['pied'+k].setPosition(c)}
  for(const o of bones)o.matrix.copy(BI[o.name]);const inv=bones.map(o=>BI[o.name].clone().invert()),sk=new T.Skeleton(bones,inv),I=new T.Matrix4();
  for(const n in D_.mats){const d=D_.mats[n];RM[n]=mk(d);muddy(RM[n],n.startsWith('arai')||n=='coque'||n=='casque'||n=='peau'?1.05:.62)}
- for(const n of['maillot','doudoune','pantalon','gant'])RM[n].skinning=true;RM.doudoune.envMapIntensity=.75;for(const n of['maillot','pantalon','cagoule','gant']){RM[n].normalMap=CLN;RM[n].normalScale.set(.5,.5)}RM.maillot.envMapIntensity=RM.pantalon.envMapIntensity=.45;
+ for(const n of['maillot','doudoune','pantalon','gant'])RM[n].skinning=true;RM.doudoune.envMapIntensity=.62;RM.doudoune.roughness=.56;RM.doudoune.normalMap=NYL;RM.doudoune.normalScale.set(.8,.8);for(const n of['maillot','pantalon','cagoule','gant']){RM[n].normalMap=CLN;RM[n].normalScale.set(.5,.5)}RM.maillot.envMapIntensity=RM.pantalon.envMapIntensity=.45;
  headG.position.set(D_.tete[0],D_.tete[1],0);visG=new T.Group();
  for(const p of D_.parts){const g=geoOf(p);let m=RM[p.m];if(g.attributes.skinIndex){const k=p.m+'_s';m=RM[k]||(m.skinning?m:(RM[k]=m.clone()));m.skinning=true;RM[p.m].skinned=m;const o=new T.SkinnedMesh(g,m);o.castShadow=true;o.frustumCulled=false;o.bind(sk,I);rider.add(o);(SKM[p.g]||(SKM[p.g]=[])).push(o)}
   else{const o=new T.Mesh(g,m);o.castShadow=true;(HP[p.g]||(HP[p.g]=[])).push(o);
@@ -262,7 +266,10 @@ function tenueEquipe(id){const q=EQUIPE[id],F=`"Arial Black",Arial,sans-serif`,i
    x.fillStyle='#0b0d12';x.fillRect(A-7,0,14,1024);x.fillStyle='#8d9298';for(let y=0;y<1024;y+=7)x.fillRect(A-2,y,4,3);T_(x,q.t,A+68,yT(.310),34,q.c,96);T_(x,q.s,A-68,yT(.310),24,q.c,84)}
   x.restore();
   for(const y0 of[1024,492]){const Y=t=>y0-t*492;x.save();x.beginPath();x.rect(727,y0-492,297,492);x.clip();x.fillStyle=q.a;x.fillRect(727,y0-492,297,492);x.fillStyle=q.b;x.fillRect(727,Y(.13),297,Y(0)-Y(.13));x.fillStyle=q.l;x.fillRect(727,Y(.145),297,8);x.fillStyle='#0b0d12';x.fillRect(727,Y(1),297,26);
-   for(const o of[-256,0,256]){const X=737+(y0==492?168:140)+o;x.save();x.translate(X,Y(.29));x.rotate(y0==492?-PI/2:PI/2);if(y0==492)x.scale(1,-1);T_(x,q.t,0,0,52,q.c,200);x.restore()}x.restore()}});
+   for(const o of[-256,0,256]){const X=737+(y0==492?168:140)+o;x.save();x.translate(X,Y(.29));x.rotate(y0==492?-PI/2:PI/2);if(y0==492)x.scale(1,-1);T_(x,q.t,0,0,52,q.c,200);x.restore()}x.restore()}
+  // coutures : creux ombré et fil
+  const cou=(X,W,y)=>{const g=x.createLinearGradient(0,y-17,0,y+17);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X,y-17,W,34);x.strokeStyle='rgba(255,255,255,.20)';x.lineWidth=1.6;x.setLineDash([6,4]);x.beginPath();x.moveTo(X,y);x.lineTo(X+W,y);x.stroke();x.setLineDash([])};
+  for(let n=1;n<10;n++)cou(0,717,1024-coutT(n)*1024);for(const y0 of[1024,492])for(let n=1;n<9;n++)cou(727,297,y0-coutM(n)*492)});
  RM.pantalon.map=tex(1024,1024,x=>{x.fillStyle=q.p;x.fillRect(0,0,1024,1024);const Y=t=>1024-t*1024;for(const L of[0,512])for(const o of[-457,0,457]){x.save();x.beginPath();x.rect(L,0,512,1024);x.clip();const X=s=>L+o+s*457,P=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()};
    P('#0b0d12',[.66,.47],[.84,.47],[.87,.62],[.82,.78],[.68,.78],[.63,.62]);P('#0b0d12',[-.10,.86],[.10,.86],[.10,.44],[-.10,.44]);P('#0b0d12',[.90,.86],[1.10,.86],[1.10,.44],[.90,.44]);
    P(q.l,[.395,.02],[.42,.02],[.42,.98],[.395,.98]);P(q.l,[.58,.02],[.605,.02],[.605,.98],[.58,.98]);

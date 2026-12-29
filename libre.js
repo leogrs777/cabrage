@@ -96,7 +96,7 @@ function objectif(dt){const s=S;if(!s.cible){let a,b,k=0;do{a=Math.round(s.X/CEL
  s.ct+=dt;if(Math.hypot(s.cible[0]-s.X,s.cible[1]-s.Z)<8){const w=s.wt>0,r=Math.round((60+s.cd*.35+max(0,60-s.ct*1.2))*(w?2:1)*MAP.gain);save.coins+=r;s.coins+=r;R.liv++;toast(w?'Point atteint en wheeling, gain doublé':'Point atteint','+ '+nf(r)+' pièces');chime([660,880,1100,1320]);persist();s.cible=null}}
 /* ---------- plan en haut à gauche ---------- */
 const pln=document.createElement('canvas');pln.id='plan';pln.width=pln.height=240;
-function plan(){const f=MAP.free;pln.style.display=f&&mode=='play'?'block':'none';col_.visible=!!(f&&f!='mx'&&S.cible&&mode=='play');if(!f||mode!='play')return;if(col_.visible){col_.position.set(S.cible[0],30,S.cible[1]);col_.material.opacity=.28+.1*sin(tt*3)}
+function plan(){gens();const f=MAP.free;pln.style.display=f&&mode=='play'?'block':'none';col_.visible=!!(f&&f!='mx'&&S.cible&&mode=='play');if(!f||mode!='play')return;if(col_.visible){col_.position.set(S.cible[0],30,S.cible[1]);col_.material.opacity=.28+.1*sin(tt*3)}
  const x=pln.getContext('2d'),R=120;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,240,240);x.save();x.beginPath();x.arc(R,R,114,0,7);x.clip();x.fillStyle='#0c1114c8';x.fillRect(0,0,240,240);const q=f=='mx'?.78:.62;x.translate(R,R+24);x.rotate(-S.H);x.scale(q,q);x.translate(-S.X,-S.Z);
  if(f=='mx')MX.plan(x);else{const a=Math.round(S.X/CEL),b=Math.round(S.Z/CEL),w=CEL-15;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const t=typeDe(a+i,b+j);x.fillStyle={parc:'#2f6b43',place:'#5f6a70',park:'#454d54',bat:'#2b343a'}[t];x.fillRect((a+i)*CEL-w/2,(b+j)*CEL-w/2,w,w)}for(const c of cars)if(c.on){x.fillStyle='#ffb52e';x.beginPath();x.arc(c.X,c.Z,4.5,0,7);x.fill()}
   if(S.cible){const dx=S.cible[0]-S.X,dz=S.cible[1]-S.Z,d=Math.hypot(dx,dz),k=min(1,150/d);x.fillStyle='#35e08a';x.beginPath();x.arc(S.X+dx*k,S.Z+dz*k,11,0,7);x.fill()}}
@@ -169,3 +169,22 @@ const MX=(()=>{
  return{h,prep,at,voir,cacher,sol3,plan:planX,lat,col:[],tps,get len(){return LEN},get bos(){return BOS},get pts(){return PTS},ban:null}})();
 /* en l'air : le corps et les gaz font tourner la moto ; sans rien toucher, elle suit sa trajectoire */
 const airP=s=>{const vise=atan2(s.vy,max(4,s.v))*.55,e=ecart(vise-(s.sl+s.th)),lib=abs(s.lean)<.25&&abs(e)<1;return(lib?e*13:s.lean*11)+(In.g-In.b)*(lib?1:3.2)-s.w*(lib?4.2:1.5)};
+/* ---------- piétons : chacun fait le tour d'un pâté de maisons ; sa place ne dépend que de l'heure, rien à retenir. Ils s'écartent de la moto. ---------- */
+const GENS={N:TOUCH?36:100,PP:TOUCH?8:15};
+function gensFait(){const G=GENS,m=(o={})=>new T.MeshStandardMaterial({roughness:.8,envMapIntensity:.5,...o}),I=(g,n,k)=>{const i=new T.InstancedMesh(g,m(),n);i.frustumCulled=false;i.castShadow=k;i.receiveShadow=true;i.setColorAt(0,C('#fff'));scene.add(i);return i},pr=(P,n=12)=>new T.LatheGeometry(P.map(([r,y])=>new T.Vector2(r,y)),n);
+ const b=pr([[.001,-.02],[.165,-.02],[.172,.05],[.150,.20],[.176,.42],[.180,.50],[.140,.565],[.062,.60],[.052,.66]],14);b.scale(1.12,1,.70);const l=pr([[.001,-.86],[.045,-.86],[.048,-.70],[.058,-.42],[.078,-.12],[.086,.02],[.001,.04]],9),a=pr([[.001,-.60],[.026,-.60],[.034,-.52],[.040,-.28],[.052,-.03],[.030,.03],[.001,.04]],8),t=new T.SphereGeometry(.1,14,12);t.scale(.86,1.18,1);const c=new T.SphereGeometry(.112,14,10,0,2*PI,0,PI*.56);c.scale(.90,1.12,1.02);c.rotateX(.42);const s=new T.BoxGeometry(.09,.075,.25);s.translate(0,-.86,-.055);
+ G.i={b:I(b,G.N,true),l:I(l,G.N*2,true),a:I(a,G.N*2,true),t:I(t,G.N,true),c:I(c,G.N,false),s:I(s,G.N*2,false)};G.M=new T.Matrix4();G.B=new T.Matrix4();G.Q=new T.Euler();G.dy=new Map()}
+const GV=['#1c1f24','#2d3a52','#7a2e2a','#c9bfa8','#4b5a45','#8d8f92','#e6e3dc','#b98a3e','#3d2f2a','#5a7fa8'],GP=['#1b1d22','#26334d','#3b4250','#5a5148','#8b8578','#15171a'],GT=['#f0c8a8','#d9a27e','#b97c55','#8a5a3c','#5e3b28','#e8b893'],GC=['#17120f','#3a2618','#6b4526','#a98046','#8c8c8c','#221a16'];
+function gens(){const vu=MAP.free&&MAP.free!='mx'&&!inStudio();if(!GENS.i){if(!vu)return;gensFait()}const G=GENS,i_=G.i;for(const k in i_)i_[k].visible=!!vu;if(!vu)return;
+ const s=S,t=s.tf||0,h=MAP.half,c0=Math.round(s.X/CEL),d0=Math.round(s.Z/CEL),B=CEL/2-h,fx=sin(s.H),fz=-cos(s.H),cd=G.C||(G.C=new T.Color()),put=(m,j,y,rx,ox,sc)=>{G.B.makeRotationFromEuler(G.Q.set(rx,0,0));G.B.setPosition(ox,y,0);G.B.premultiply(G.M);m.setMatrixAt(j,G.B)};let n=0;
+ for(let r=0;r<=1&&n<G.N;r++)for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){if(max(abs(u),abs(v))!=r)continue;const ci=c0+u,cj=d0+v;for(let k=0;k<G.PP&&n<G.N;k++){const e=q=>mel(ci*13.7+k*3.1+q,cj*7.9+k*1.7+q*2.3),D=B-1.85-e(1)*.75,L=2*D,tour=4*L,sg=e(2)<.5?-1:1,vt=1.05+e(3)*.55;let p=((e(4)*tour+sg*vt*t)%tour+tour)%tour;const cote_=floor(p/L)%4,q=p-cote_*L-D;
+   // le carré, dans le sens des aiguilles d'une montre vu du ciel
+   let x=[q,D,-q,-D][cote_],z=[-D,q,D,-q][cote_],H=[PI/2,PI,-PI/2,0][cote_]+(sg<0?PI:0);const w=D-abs(q);if(w<.5){const o=(q>0?1:-1)*(.5-w)/.5*PI/4*1;H+=o}
+   x+=ci*CEL;z+=cj*CEL;
+   // écart quand la moto arrive
+   const dx=x-s.X,dz=z-s.Z,dd=Math.hypot(dx,dz);if(dd>125||(dd>14&&dx*fx+dz*fz<-14))continue;let peur=0;if(dd<4.2){peur=1-dd/4.2;const g=1/(dd||1)*peur*2.4;x+=dx*g;z+=dz*g}
+   const T_=.93+e(5)*.13,ph=(vt*t*sg/.74+e(6))*PI,am=.44+peur*.3,col=(m,j,c)=>m.setColorAt(j,cd.set(c).convertSRGBToLinear());G.M.makeRotationY(-H);G.M.scale(tm2.set(T_*(.94+e(7)*.14),T_,T_*(.94+e(7)*.14)));G.M.setPosition(x,.165+abs(cos(ph))*.022,z);
+   put(i_.b,n,.86,-.04,0);put(i_.t,n,1.625,0,0);put(i_.c,n,1.645,0,0);const f=sin(ph)*am,V_=GV[floor(e(8)*GV.length)],P_=GP[floor(e(9)*GP.length)],K_=GT[floor(e(10)*GT.length)];
+   put(i_.l,n*2,.87,f,-.085);put(i_.l,n*2+1,.87,-f,.085);put(i_.s,n*2,.87,f,-.085);put(i_.s,n*2+1,.87,-f,.085);const br=peur>.25?2.3*peur:0;put(i_.a,n*2,1.38,-f*.8+br,-.205);put(i_.a,n*2+1,1.38,f*.8+br,.205);
+   col(i_.b,n,V_);col(i_.t,n,K_);col(i_.c,n,GC[floor(e(11)*GC.length)]);for(const o of[0,1]){col(i_.l,n*2+o,P_);col(i_.a,n*2+o,V_);col(i_.s,n*2+o,e(12)<.5?'#e9e7e2':'#17181b')}n++}}
+ for(const k in i_){const m=i_[k];m.count='las'.includes(k)?n*2:n;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}G.n=n}
