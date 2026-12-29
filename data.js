@@ -74,12 +74,12 @@ const TIMES=[{id:'jour',name:'Jour'},{id:'soir',name:'Soir'},{id:'nuit',name:'Nu
 
 /* k : mesure suivie ; run : sur une seule partie, sinon cumulée */
 const MISSIONS=[
- {t:'Tiens un wheeling de 8 secondes',k:'wheel',n:8,r:250},{t:'Frôle 3 véhicules en une partie',k:'near',n:3,r:300},{t:'Parcours 200 m d’un seul wheeling',k:'wdist',n:200,r:400},
- {t:'Réussis 3 figures en une partie',k:'tricks',n:3,r:400},{t:'Gagne 1 500 points en une partie',k:'score',n:1500,r:500},{t:'Roule 3 km au total',k:'dist',n:3000,r:500,sum:1},
+ {t:'Tiens un wheeling de 8 secondes',k:'wheel',n:8,r:250},{t:'Frôle 3 véhicules',k:'near',n:3,r:300},{t:'Parcours 200 m d’un seul wheeling',k:'wdist',n:200,r:400},
+ {t:'Réussis 3 figures',k:'tricks',n:3,r:400},{t:'Gagne 1 500 points',k:'score',n:1500,r:500},{t:'Roule 3 km au total',k:'dist',n:3000,r:500,sum:1},
  {t:'Atteins 80 km/h sur la roue arrière',k:'wspeed',n:80,r:600},{t:'Passe 5 portes de cônes en wheeling',k:'gates',n:5,r:600},{t:'Frotte le garde-boue 3 secondes de suite',k:'scrape',n:3,r:800},
- {t:'Tiens un wheeling de 25 secondes',k:'wheel',n:25,r:900},{t:'Parcours 500 m d’un seul wheeling',k:'wdist',n:500,r:1200},{t:'Frôle 8 véhicules en une partie',k:'near',n:8,r:1200},
+ {t:'Tiens un wheeling de 25 secondes',k:'wheel',n:25,r:900},{t:'Parcours 500 m d’un seul wheeling',k:'wdist',n:500,r:1200},{t:'Frôle 8 véhicules',k:'near',n:8,r:1200},
  {t:'Garde une figure 6 secondes de suite',k:'thold',n:6,r:1200},{t:'Roule 1 km de nuit',k:'night',n:1000,r:1200,sum:1},{t:'Roule 1 km sous la pluie',k:'rain',n:1000,r:1500,sum:1},
- {t:'Gagne 10 000 points en une partie',k:'score',n:10000,r:2500},{t:'Réussis 12 figures en une partie',k:'tricks',n:12,r:2500},{t:'Atteins 130 km/h sur la roue arrière',k:'wspeed',n:130,r:3000},
+ {t:'Gagne 10 000 points',k:'score',n:10000,r:2500},{t:'Réussis 12 figures',k:'tricks',n:12,r:2500},{t:'Atteins 130 km/h sur la roue arrière',k:'wspeed',n:130,r:3000},
  {t:'Tiens un wheeling de 60 secondes',k:'wheel',n:60,r:4000},{t:'Parcours 2 km d’un seul wheeling',k:'wdist',n:2000,r:6000},
  {t:'Rejoins 3 points lumineux en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
 
