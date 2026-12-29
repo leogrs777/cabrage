@@ -3,7 +3,7 @@
 if(!window.THREE){$('sub').textContent="Le moteur 3D n'a pas pu se charger. Vérifie ta connexion puis recharge la page.";throw Error('three absent')}
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
 let gl;
-try{gl=new T.WebGLRenderer({canvas:$('cv'),antialias:save.gfx==0,powerPreference:'high-performance'})}
+try{gl=new T.WebGLRenderer({canvas:$('cv'),antialias:save.gfx==0,powerPreference:TOUCH?'default':'high-performance'})}
 catch(e){$('sub').textContent="Ce navigateur ne peut pas afficher la 3D. Essaie avec Safari ou Chrome à jour.";throw e}
 gl.outputEncoding=T.sRGBEncoding;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
 const cc={},C=h=>cc[h]||(cc[h]=new T.Color(h).convertSRGBToLinear()),mixc=(a,b,t)=>C(a).clone().lerp(C(b),t);
