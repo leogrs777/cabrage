@@ -162,7 +162,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
  P.px=P.x;P.py=P.y;P.pz=P.z;cam.position.copy(cp);if(shake&&!calm.matches){cam.position.x+=(rnd()-.5)*shake*.4;cam.position.y+=(rnd()-.5)*shake*.4}
  cam.lookAt(ct);fv+=home?0:save.fov;if(abs(fv-cam.fov)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
  plan();far.position.set(P.x,0,P.z);plane.position.y=MAP.id=='mer'||MAP.id=='miami'?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);
- studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...pal().dp).normalize(),70);phares();miroirs();present(clamp((S.v-12)/28,0,1)*(home||cr?0:1))}
+ studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...pal().dp).normalize(),70);mxPublic(dt);phares();miroirs();reflets();present(clamp((S.v-12)/28,0,1)*(home||cr?0:1))}
 
 /* ---------- commandes ---------- */
 const stick=$('stick'),lz=$('lz'),keys={};let sid=null,oid=null,ox=0,oy=0,sx0=0,sy0=0;
