@@ -127,7 +127,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
  if(cr&&CHU)chuteMoto();else if(CHU){CHU=null;roll.rotation.set(roll.rotation.x,0,0);pitch.rotation.set(0,0,pitch.rotation.z)}
  csh[1].position.x=RIG.WB;csh[1].material.opacity=clamp(1-S.th*4,0,1);csh[2].position.x=RIG.WB/2*cos(min(S.th,1.4));csh[2].material.opacity=.5*clamp(1-S.th*.8,0,1);for(const o of csh)o.visible=!cr;
  beam.position.x=S.th*2;beam.scale.set(1,1,1);beam.visible=!cr&&S.th<.9;
- if(!cr){visorStep(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1))};
+ if(!cr){visorStep(dt);pilote(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1))};
  if(MAP.free){for(const c of cars)if(c.on){c.o.position.set(c.X,0,c.Z);c.o.rotation.set(0,-c.H,0,'YXZ')}}else for(const c of cars)if(c.on){const q=place(c.s,c.lat);c.o.position.set(q.x,q.y,q.z);c.o.rotation.set(slope(c.s)*c.dir,-q.h+(c.dir<0?PI:0),0,'YXZ')}
  const h=P.h,f=V(sin(h),0,-cos(h)),r=V(cos(h),0,sin(h));
  if(S.scr&&!cr&&rnd()<.8){const q=V(P.x,P.y+.05,P.z).addScaledVector(f,-.5);if(LOOSE())puff(q,f.clone().multiplyScalar(S.v*.3).setY(1),1,MAP.surf=='neige'?'snow':MAP.surf=='sable'?'sand':'dust',1.2);else{if(rnd()<.18)spark(q,f.clone().multiplyScalar(S.v),1);if(rnd()<.6)puff(q,f.clone().multiplyScalar(S.v*.35),1,'gomme',.8)}}
@@ -154,6 +154,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
   if(home&&!inStudio()&&(MAP.id=='mont'||MAP.id=='auto')){side=max(side,-MAP.half+.4-S.lat);if(MAP.id=='mont')back=4.2}
   if(cr){const q=min(S.over,5);back+=2.9-q*.25;up+=.35-q*.12;side=side*.5+sin(min(q*.5,1.5))*3}
   if((orb.y||orb.p)&&!inStudio()){const q=atan2(side,-back)+orb.y,m=Math.hypot(side,back);side=sin(q)*m;back=-cos(q)*m;up=clamp(up+orb.p*4,.35,6)}
+  if(PIL.arr&&mode=='play'){back=-3.4;side=0;up=1.7;ahead=-7;ly=.8}if(PIL.arr!=PIL.ar0){PIL.ar0=PIL.arr;snap=true}
   want.set(P.x,P.y+up,P.z).addScaledVector(f,-back).addScaledVector(r,side);const gd=hgt(S.s-back)+.35;if(want.y<gd)want.y=gd;if(MAP.free&&!inStudio()&&MAP.free!='mx'){const i=Math.round(want.x/CEL),j=Math.round(want.z/CEL),B=CEL/2-MAP.half-3.8,a=want.x-i*CEL,b=want.z-j*CEL;if(typeDe(i,j)=='bat'&&abs(a)<B&&abs(b)<B)B-abs(a)<B-abs(b)?want.x=i*CEL+Math.sign(a)*B:want.z=j*CEL+Math.sign(b)*B}look.set(P.x,P.y+ly+sin(sl)*ahead,P.z).addScaledVector(f,ahead);
   if(cr){tmp.copy(rider.position).sub(root.position);tmp.y=0;if(tmp.length()>9)tmp.setLength(9);look.copy(root.position).addScaledVector(tmp,.5);look.y=P.y+.7;want.addScaledVector(tmp,.4)}
   if(snap){cp.copy(want);ct.copy(look);snap=false}

@@ -208,7 +208,7 @@ const va=V(0,0,0),vb=V(0,0,0),ve=V(0,0,0),vd=V(0,0,0),goal=V(0,0,0),pol=V(0,0,0)
  for(const k of'GD'){const e=jv('cou'+k),a=jv('ep'+k),w=jv('poi'+k),h=jv('ha'+k),n=jv('gen'+k),c=jv('che'+k);poleOf(pol,a,e,w);boneM(BI['bras'+k],a,e,pol);boneM(BI['avant'+k],e,w,pol);poleOf(pol,h,n,c);boneM(BI['cuisse'+k],h,n,pol);boneM(BI['tibia'+k],n,c,pol);BI['main'+k].setPosition(jv('main'+k));BI['pied'+k].setPosition(c)}
  for(const o of bones)o.matrix.copy(BI[o.name]);const inv=bones.map(o=>BI[o.name].clone().invert()),sk=new T.Skeleton(bones,inv),I=new T.Matrix4();
  for(const n in D_.mats){const d=D_.mats[n];RM[n]=mk(d);muddy(RM[n],n.startsWith('arai')||n=='coque'||n=='casque'||n=='peau'?1.05:.62)}
- for(const n of['maillot','doudoune','pantalon','gant'])RM[n].skinning=true;RM.doudoune.envMapIntensity=.62;RM.doudoune.roughness=.56;RM.doudoune.normalMap=NYL;RM.doudoune.normalScale.set(.8,.8);for(const n of['maillot','pantalon','cagoule','gant']){RM[n].normalMap=CLN;RM[n].normalScale.set(.5,.5)}RM.maillot.envMapIntensity=RM.pantalon.envMapIntensity=.45;
+ for(const n of['maillot','doudoune','pantalon','gant'])RM[n].skinning=true;RM.doudoune.envMapIntensity=.62;RM.doudoune.roughness=.56;RM.doudoune.normalMap=NYL;RM.doudoune.normalScale.set(.8,.8);for(const n of['cagoule','gant']){RM[n].normalMap=CLN;RM[n].normalScale.set(.5,.5)}RM.maillot.envMapIntensity=RM.pantalon.envMapIntensity=.45;
  headG.position.set(D_.tete[0],D_.tete[1],0);visG=new T.Group();
  for(const p of D_.parts){const g=geoOf(p);let m=RM[p.m];if(g.attributes.skinIndex){const k=p.m+'_s';m=RM[k]||(m.skinning?m:(RM[k]=m.clone()));m.skinning=true;RM[p.m].skinned=m;if(p.g=='doudoune'||p.g=='maillot')sansTorse(m);const o=new T.SkinnedMesh(g,m);o.castShadow=true;o.frustumCulled=false;o.bind(sk,I);rider.add(o);(SKM[p.g]||(SKM[p.g]=[])).push(o)}
   else{const o=new T.Mesh(g,m);o.castShadow=true;(HP[p.g]||(HP[p.g]=[])).push(o);
@@ -235,7 +235,7 @@ function ik(a,b,l1,l2,bend,o=ve){vd.subVectors(b,a);let d=vd.length()||.001;cons
 let RIG,wt={stand:0,knee:0,hand:0,duo:0,leg:0,drag:0},footD=0,hipS=V(0,0,0);const mR=new T.Matrix4(),eu=new T.Euler(),be=V(0,0,0);
 /* back : -1 (avant) à 1 (arrière) ; th : angle de la moto ; sr : angle du guidon ; ln : regard et déhanché dans les virages */
 const tw_=new T.Matrix4();
-function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt.duo,c=back*.5+.5,sy=k.seat.y,pk=k.k;
+function pose(back,th,t,sr=0,ln=0){const wt=doux(),k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt.duo,c=back*.5+.5,sy=k.seat.y,pk=k.k;
  let hx=lerp(k.hip.x-.19*max(0,back)*pk+.07*max(0,-back),k.seat.x-.04-.10*c+.76*sin(th*.55),s),hy=lerp(k.hip.y+.045-.03*back,sy+.12+lerp(.78,.72,c)*cos(th*.55),s)-.12*wt.drag,hz=-.16*wt.drag+.05*wt.leg+ln*.05;
  if(kn){hx=lerp(hx,k.seat.x+.02-.05*back,kn);hy=lerp(hy,min(sy+.36,k.peg.y+.79),kn);hz+=.085*kn}
  rider.position.set(hx,hy,hz);
@@ -244,24 +244,26 @@ function pose(back,th,t,sr=0,ln=0){const k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt
  const gx=k.grip.x-.075+k.grip.z*sin(abs(sr)),gy=k.grip.y+.02,zz=(k.grip.z-.185)**2,al=-1.05-.42*s;for(let i=0;i<60;i++){const sx=rider.position.x+.03*cos(a)-.455*sin(a),sy=rider.position.y+.03*sin(a)+.455*cos(a);if((gx-sx)**2+(gy-sy)**2+zz<.545*.545)break;if(a>al)a-=.03;else{rider.position.x+=.012;if(s)rider.position.y-=.004*s}}
  // sans les mains : le buste se redresse à la verticale et cherche l'équilibre
  if(du){const w=clamp(-th*.93-.05+(ST.bal-S.th)*-.5+sin(t*1.7)*.05,-1.35,.1);a=lerp(a,w,du);rider.position.x=lerp(rider.position.x,X0,du);rider.position.y=lerp(rider.position.y,Y0,du)}
- torso.rotation.set(-.55*wt.drag+ln*.16-.10*kn+(du?sin(t*1.3)*.05*du:0),0,a+br);torso.updateMatrix();headG.rotation.set(-ln*.12,-ln*.45,clamp(-a-th*.80-.04,-.75,.80));
+ torso.rotation.set(-.55*wt.drag+ln*.16-.10*kn+(du?sin(t*1.3)*.05*du:0),-PIL.yaw*.20,a+br);torso.updateMatrix();headG.rotation.set(-ln*.12,clamp(-ln*.45-PIL.yaw*.72,-1.3,1.3),clamp(-a-th*.80-.04,-.75,.80));
  {const N=MODELS.pilote.nuque,K=MODELS.pilote.crane;headG.position.set(K[0],K[1],0).applyEuler(headG.rotation);headG.position.x+=N[0];headG.position.y+=N[1]}
  BONES.torse.matrix.copy(torso.matrix);BONES.bassin.matrix.makeRotationFromEuler(eu.set(-.25*wt.drag+ln*.06-.12*kn,0,a*.42));
  for(const q of[-1,1]){const n=q<0?'G':'D';va.set(.03,.455,q*.185).applyMatrix4(torso.matrix);
   vb.copy(k.grip);vb.z*=q;const pv=k.piv||1.055;vb.x+=vb.z*sin(sr);vb.z=vb.z*cos(sr);vb.sub(rider.position);let off=0,rz=0,rx=0;
   if(q<0){off=max(wt.hand,wt.drag);goal.set(-.12+sin(t*5)*.06,.98,-.42);vb.lerp(goal,wt.hand);const wx=-.62,wy=-k.R+.05,ct=cos(-th),st=sin(-th);goal.set(wx*ct-wy*st,wx*st+wy*ct,-.52).sub(rider.position);vb.lerp(goal,wt.drag);rz=lerp(0,-1.1,off)}
+  if(q<0&&!du){const w=max(PIL.sal,PIL.poi);if(w>.004){if(PIL.sal>=PIL.poi)goal.set(.10,-.30+.03*sin(t*9),-.38);else goal.set(.10,.40+.05*sin(t*11),-.20);goal.add(va);vb.lerp(goal,w);vb.z-=sin(PI*w)*.06;off=max(off,w);rz=lerp(rz,PIL.sal>=PIL.poi?-1.2:1.2,w)}}
   if(du){ // bras écartés, à l'horizontale du monde, qui corrigent l'équilibre
    const w=sin(t*2.3+q)*.07+S.w*.25,x_=.05-w*.4,y_=.02+q*S.ph*.3+w;goal.set(x_*cos(th)+y_*sin(th),-x_*sin(th)+y_*cos(th),q*.50).add(va);vb.lerp(goal,du);off=max(off,du);rz=lerp(rz,-th*.9,du);rx=-q*.25*du}
   mR.makeRotationFromEuler(eu.set(rx,sr*(1-du),rz+(1-off)*(-a-.52)*.25));if(q>0){tw_.makeRotationFromEuler(eu.set(0,0,(-.12+.95*S.thr)*(1-du)));mR.multiply(tw_)}goal.set(-.078,.022,q*.004).applyMatrix4(mR).add(vb);
   const L=va.distanceTo(goal);if(L>.572){ // bras trop court : la main reste sur la poignée, l'épaule avance
    be.subVectors(goal,va).multiplyScalar((L-.572)/L);if(off>.5){goal.sub(be);vb.sub(be)}else va.add(be)}
   const e=ik(va,goal,.30,.275,be.set(-.22,-.62-.25*th,q*.85)).clone();boneM(BONES['bras'+n].matrix,va,e,pol);boneM(BONES['avant'+n].matrix,e,goal,pol);BONES['main'+n].matrix.copy(mR).setPosition(vb)}
- for(const q of[-1,1]){const n=q<0?'G':'D';va.set(0,-.02,q*.09);vb.copy(k.peg);vb.z*=q;goal.set(k.seat.x+(q<0?.13:-.03),sy+.115,q*.085);vb.lerp(goal,s);let fr=0;be.set(1,.45,q*.30);
+ for(const q of[-1,1]){const n=q<0?'G':'D';va.set(0,-.02,q*.09);vb.copy(k.peg);vb.z*=q;goal.set(k.seat.x+(q<0?.13:-.03),sy+.115,q*.085);vb.lerp(goal,s);vb.y+=sin(PI*s)*.10;vb.z+=q*sin(PI*s)*.08;let fr=0;be.set(1,.45,q*.30);
   // genou gauche posé sur la selle, tibia vers l'arrière ; le pied droit reste sur le frein
-  if(q<0&&kn){goal.set(rider.position.x-.17,sy+.13,-.10);vb.lerp(goal,kn);fr=-1.75*kn;be.lerp(goal.set(1,-.55,-.10),kn)}if(q>0&&kn){vb.x+=.02*kn;fr+=-.10*kn}
+  if(q<0&&kn){goal.set(rider.position.x-.17,sy+.13,-.10);vb.lerp(goal,kn);vb.y+=sin(PI*kn)*.05;vb.z-=sin(PI*kn)*.12;fr=-1.75*kn;be.lerp(goal.set(1,-.55,-.10),kn)}if(q>0&&kn){vb.x+=.02*kn;fr+=-.10*kn}
   vb.sub(rider.position);
   if(q>0){goal.set(.18,.02,.82);vb.lerp(goal,wt.leg)}
   if(q<0&&footD>.01){goal.set(.36,-k.R+.105,-.40).sub(rider.position);vb.lerp(goal,footD);fr=-.12*footD}
+  {const w=q<0?PIL.pG:PIL.pD;if(w>.004){goal.set(.62,-k.R+.24,q*.40).sub(rider.position);vb.lerp(goal,w);fr=lerp(fr,.35,w)}}
   const L=va.distanceTo(vb);if(L>.846)vb.sub(va).multiplyScalar(.846/L).add(va);
   const pole=be.clone(),e=ik(va,vb,.43,.42,pole).clone();boneM(BONES['cuisse'+n].matrix,va,e,pol);boneM(BONES['tibia'+n].matrix,e,vb,pol);BONES['pied'+n].matrix.makeRotationFromEuler(eu.set(0,0,fr-(q>0?wt.leg*.5:0))).setPosition(vb)}
  for(const n in BONES)BONES[n].matrixWorldNeedsUpdate=true}
@@ -309,10 +311,10 @@ const gantTex=q=>tex(1024,1024,x=>{const Y=t=>1024*(1-(.08+(t+.045)/.215*.92)),X
   x.restore()}
  x.fillStyle='#101215';x.fillRect(0,962,1024,62)});
 /* ---------- textures de la tenue et du casque ---------- */
-const DARK=c=>['blanc','jaune','orange'].includes(c)?'#14171b':'#ffffff',VTINT={fume:['#14181c',.74,.35],clair:['#dfe9ee',.16,.05],irid:['#1d56ff',.80,.95],or:['#e0861c',.80,.95],rougei:['#e01f3a',.80,.95],miroir:['#cfd6dc',.90,1]};let dk='';
-function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]||COL.noir,h1=COL[w.helm],h2=colorsOf(BK()).a,rail=w.style=='rail',key=[w.suit,w.kit,w.pant,w.helm,w.deco,w.fin,h2,save.num,save.pseudo,w.tenue,EQ()].join(),set=(n,c)=>{for(const m of[RM[n],RM[n]?.skinned,RM[n+'_s']])m&&m.color.copy(C(c))};
+const DARK=c=>['blanc','jaune','orange'].includes(c)?'#14171b':'#ffffff',VTINT={fume:['#14181c',.74,.35],clair:['#dfe9ee',.16,.05],irid:['#1d56ff',.80,.95],or:['#e0861c',.80,.95],rougei:['#e01f3a',.80,.95],miroir:['#cfd6dc',.90,1]};const dou_=()=>save.wear.tenue=='auto'?!!(BK().route||BK().elec):save.wear.tenue!='cross';let dk='';
+function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]||COL.noir,h1=COL[w.helm],h2=colorsOf(BK()).a,rail=w.style=='rail',key=[w.suit,w.kit,w.pant,w.helm,w.deco,w.fin,h2,save.num,save.pseudo,dou_(),EQ()].join(),set=(n,c)=>{for(const m of[RM[n],RM[n]?.skinned,RM[n+'_s']])m&&m.color.copy(C(c))};
  for(const k in HP)for(const o of HP[k])o.visible=k=='visage'||(k=='casque'?!rail:k=='arai_com'?rail&&w.com!='non':k=='arai_stk'?rail&&w.stk!='non':rail);colle(w.stk);
- const dou=w.tenue!='cross';for(const o of SKM.doudoune||[])o.visible=dou;for(const o of SKM.maillot||[])o.visible=!dou;
+ const dou=w.tenue=='auto'?!!(BK().route||BK().elec):w.tenue!='cross';for(const o of SKM.doudoune||[])o.visible=dou;for(const o of SKM.maillot||[])o.visible=!dou;
  const t=VTINT[w.ecr]||VTINT.fume,e=RM.ecran_arai;e.color.copy(C(t[0]));e.opacity=t[1];e.metalness=t[2];e.roughness=t[2]>.5?.08:.03;e.color.multiplyScalar(1);
  RM.lent=RM.ecran;RM.ecran.color.copy(C(VTINT[w.ecr]?t[0]:'#0a0d12'));RM.ecran.metalness=t[2];set('accent',h2);set('sangle',COL[w.gog]);{const m=w.gnt!='uni';set('gant','#ffffff');set('gant2',m?GANTS[EQ()].k:lum(COL[w.glv])>.4?'#15181b':h2);const k=m?EQ():w.glv;if(k!=gk){gk=k;RM.gant.map?.dispose();RM.gant.map=gantTex(m?GANTS[k]:{a:COL[k],n:'#121417',k:h2,c:lum(COL[k])>.4?'#15181b':'#ffffff',t:'',s:''});RM.gant.needsUpdate=true}}
  const mt=w.fin=='mat';for(const n of['coque','casque']){RM[n].roughness=mt?.52:.16;RM[n].envMapIntensity=mt?.5:.85}
@@ -342,7 +344,7 @@ function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]
   if(w.deco=='course')for(const o of[0,Q]){x.fillRect(o-34,0,68,H);x.fillRect(o+Q/2-34,0,68,H);x.fillStyle=lum(h1)>.4?'#101316':'#fff';x.fillRect(o-46,0,6,H);x.fillRect(o+40,0,6,H);x.fillRect(o+Q/2-46,0,6,H);x.fillRect(o+Q/2+40,0,6,H);x.fillStyle=h2}
   if(w.deco=='flamme')for(let i=0;i<16;i++){const u=i*Q/14;x.beginPath();x.moveTo(u,H);x.quadraticCurveTo(u-14,300,u+44,130+(i%3)*50);x.quadraticCurveTo(u+38,320,u+78,H);x.fill()}
   if(w.deco=='etoile')for(let n=0;n<24;n++){const X=n*Q/20,Y=n%2?150:290;x.beginPath();for(let i=0;i<10;i++){const a=i*PI/5,r=i%2?13:32;x.lineTo(X+sin(a)*r,Y-cos(a)*r)}x.fill()}});
- if(dou)tenueEquipe(EQ());
+ if(dou)tenueEquipe(EQ());else if(w.kit=='equipe')crossEquipe(EQ());
  RM.coque.map=RM.casque.map=hm;for(const n of['maillot','doudoune','pantalon','coque','casque']){RM[n].color.set(0xffffff);RM[n].needsUpdate=true}}
 
 function visorToggle(){save.vis=save.vis?0:1;persist();noise(save.vis?1800:1200,.05,.3)}
