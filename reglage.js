@@ -2,7 +2,7 @@
 /* Réglages libres de l'atelier : pot, carburation, allumage, démultiplication et habillage de chaque moto. */
 const BANC={on:'',v:0,x:0,g:0,t:0,gaz:false,pts:[],last:null,prev:null,gr:null,fin:0};
 const atel=b=>(save.at||(save.at={}))[b.id]||(save.at[b.id]={});
-const injecte=b=>b.t4||b.cyl||b.son,TPOT=b=>b.elec||b.scoot?null:b.cc>400||b.t4||b.son?[['D’origine','silencieux et catalyseur'],['Silencieux sport','plus léger, un peu partout'],['Collecteur long','plus de couple en bas'],['Collecteur court','plus d’allonge en haut'],['Ligne course','le plus puissant et le plus bruyant']]:[['D’origine','le compromis de l’usine'],['Sport','un peu mieux partout'],['Bas régimes','gros couple en bas, moins d’allonge'],['Hauts régimes','creux en bas, puis ça hurle'],['Compétition','tout en haut, très pointu']];
+const injecte=b=>b.t4||b.cyl||b.son,TPOT=b=>b.elec||b.scoot?null:b.t4||b.cyl||b.son?[['D’origine','silencieux et catalyseur'],['Silencieux sport','plus léger, un peu partout'],['Collecteur long','plus de couple en bas'],['Collecteur court','plus d’allonge en haut'],['Ligne course','le plus puissant et le plus bruyant']]:[['D’origine','le compromis de l’usine'],['Sport','un peu mieux partout'],['Bas régimes','gros couple en bas, moins d’allonge'],['Hauts régimes','creux en bas, puis ça hurle'],['Compétition','tout en haut, très pointu']];
 /* gain du pot selon le régime (x : régime / régime de puissance maxi) */
 const GPOT=[()=>0,x=>.03,x=>x<.75?.09:lerp(.09,-.03,clamp((x-.75)/.2,0,1)),x=>lerp(-.07,.08,clamp((x-.6)/.28,0,1)),x=>lerp(-.10,.13,clamp((x-.62)/.28,0,1))],
  BPOT=[[0,0,0],[0,1,2],[2,2,1],[0,1,3],[1,3,4]],BFIL=[[0,0,0],[0,1,1],[1,1,2]],CARTO=[['Douce',.8],['Normale',1],['Franche',1.07]];
