@@ -134,7 +134,6 @@ const kitRoute=(id,base,B)=>tex(3072,floor(1536*(B[3]-B[2])/(B[1]-B[0])),(x,W,H)
  t=(s,a,b,h,c,k=1,sk=.35,r=0)=>{x.save();x.translate(X(a),Y(b));x.rotate(sd?-r:r);x.transform(1,0,sd?sk:-sk,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`900 ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(k,1);x.fillStyle=c;x.fillText(s,0,0);x.restore()};
  DECO[id]?.(P,t,(f,a,b,R,...q)=>f(x,X(a),Y(b),R*K,...q),base);x.restore()}});
 /* image du tableau de bord : compte-tours, rapport, vitesse */
-const dalle=id=>tex(512,320,(x,W,H)=>{x.fillStyle='#070b10';x.fillRect(0,0,W,H);const b=id[0]=='s'||id=='gs1250',c=b?'#2f86e0':'#dfe6ec';x.strokeStyle='#26313c';x.lineWidth=26;x.beginPath();x.arc(W/2,H*.86,200,PI*1.03,PI*1.97);x.stroke();x.strokeStyle=c;x.beginPath();x.arc(W/2,H*.86,200,PI*1.03,PI*1.42);x.stroke();x.strokeStyle='#e2432f';x.beginPath();x.arc(W/2,H*.86,200,PI*1.80,PI*1.97);x.stroke();x.fillStyle='#fff';x.textAlign='center';x.font='800 112px Arial';x.fillText('62',W/2,H*.80);x.font='600 24px Arial';x.fillStyle='#93a3b1';x.fillText('km/h',W/2,H*.90);x.fillStyle='#ffcf33';x.font='800 58px Arial';x.fillText('3',W-46,H*.24);x.fillStyle='#93a3b1';x.font='600 26px Arial';x.fillText('21:07',58,38);x.fillText('24°C',W/2,38)});
 /* poste de pilotage des motos de cross : mousse de guidon à la marque, cocottes, bocal, molette d'embrayage, coupe-contact, compteur d'heures */
 const PAD={yamaha:['YAMAHA','#1238d8','#ffffff'],honda:['HONDA','#d21f2b','#ffffff'],kawasaki:['Kawasaki','#2aa83a','#101113'],suzuki:['SUZUKI','#f4d21c','#17359b']};
 function poste(F,b,own){const N_=std({color:'#15171a',roughness:.5}),A_=std({color:'#6f767c',roughness:.38,metalness:.85}),R_=std({color:'#c3202a',roughness:.4}),M_=std({color:'#2a2e32',roughness:.42,metalness:.6}),q=(x,y,z)=>[x,z-.332,-y],box=(m,w,h,d,p,ry=0,rz=0,r=.004)=>{const s=new T.Shape(),a=w/2-r,c=h/2-r;s.moveTo(-a,-h/2);s.lineTo(a,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-c);s.lineTo(w/2,c);s.quadraticCurveTo(w/2,h/2,a,h/2);s.lineTo(-a,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,c);s.lineTo(-w/2,-c);s.quadraticCurveTo(-w/2,-h/2,-a,-h/2);const G=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelSize:r*.0,bevelThickness:r,bevelSegments:2,curveSegments:5});G.translate(0,0,-d/2+r);const o=new T.Mesh(G,m);o.position.set(...p);o.rotation.set(0,ry,rz);o.castShadow=true;F.add(o);return o},cy=(m,r,h,p,ax='y',k=18)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,k),m);o.position.set(...p);if(ax=='z')o.rotation.x=PI/2;if(ax=='x')o.rotation.z=PI/2;F.add(o);return o};
@@ -146,12 +145,14 @@ function poste(F,b,own){const N_=std({color:'#15171a',roughness:.5}),A_=std({col
  // coupe-contact et bouton, colliers, compteur d'heures sur le té
  box(N_,.030,.034,.018,q(.905,.272,1.2115),0,0,.006);cy(R_,.0062,.010,q(.887,.272,1.219),'x');box(N_,.030,.036,.016,q(.913,-.243,1.2105),0,0,.006);cy(R_,.0052,.008,q(.896,-.243,1.220),'x');
  box(N_,.034,.014,.046,q(.990,-.085,1.176),0,.35,.004);const e=box(std({color:'#9fb0a4',roughness:.3}),.018,.002,.030,q(.9875,-.085,1.1838),0,.35,.0008);
- for(const s of[-1,1])for(const i of[-1,1])cy(A_,.0048,.005,q(.995+i*.013,s*.05,1.1655))}
+ for(const s of[-1,1])for(const i of[-1,1])cy(A_,.0048,.005,q(.995+i*.013,s*.05,1.1655));
+ // petit compteur électronique devant la mousse
+ const tm=std({color:'#ffffff',roughness:.25});tm.map=own.tb=dalle('cross');tm.emissive=C('#ffffff');tm.emissiveMap=tm.map;tm.emissiveIntensity=.35;own.push(tm);const u=new T.Group();u.position.set(...q(1.010,0,1.234));u.rotation.z=.62;F.add(u);const bx=(w,h,d,y,m)=>{const o=box(m,w,h,d,[0,y,0],0,0,.005);u.add(o)};bx(.060,.016,.094,-.009,N_);bx(.054,.004,.088,.001,N_);const e_=new T.Mesh(new T.PlaneGeometry(.080,.048),tm);e_.rotation.set(-PI/2,0,-PI/2);e_.position.y=.0036;u.add(e_);for(const s of[-1,1])cy(N_,.0045,.030,q(1.004,s*.03,1.215),'y',10)}
 function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colorsOf(b),own=[],M_={},lin=h=>h;
  const g=new T.Group(),tilt=new T.Group(),fork=new T.Group(),F=new T.Group(),rearW=new T.Group(),frontW=new T.Group(),G_=D_.geo,an=G_?G_.an:.4594,px=G_?G_.px:1.0237,py=G_?G_.py:.709,X0=G_?D_.WB:1.443;tilt.position.set(px,py,0);tilt.rotation.z=an;g.add(tilt);tilt.add(fork);{const m=new T.Matrix4().makeRotationZ(an).setPosition(px,py,0).invert();m.multiply(new T.Matrix4().makeTranslation(D_.WB-X0,0,0));m.decompose(F.position,F.quaternion,F.scale)}fork.add(F);g.add(rearW);F.add(frontW);const R=D_.R||.332,K=D_.k||1,sy=D_.sy||1,dy=D_.dy||0;frontW.position.set(X0,D_.RF-R,0);
  const A=pi?c.a:null,mat=n=>{if(M_[n])return M_[n];const d=D_.mats[n],o={};let m;
   if(n=='kit_rr'){m=mk(d,{color:0xffffff,map:kitRoute(b.id,A||d.col,D_.uvb||[.64,1.60,.40,.80])});own.push(m)}
-  else if(n=='ecran_tb'){m=mk(d,{color:0xffffff,map:dalle(b.id),emissive:0xffffff});m.emissiveMap=m.map;m.emissiveIntensity=.75;own.push(m)}
+  else if(n=='ecran_tb'){m=mk(d,{color:0xffffff,map:own.tb=dalle(b.id),emissive:0xffffff});m.emissiveMap=m.map;m.emissiveIntensity=b.id=='tracer'||b.id=='surron'?.42:.8;own.push(m)}
   else if(n=='bulle')m=new T.MeshPhysicalMaterial({color:0xdfe8ef,roughness:.04,metalness:0,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.6});
   else if(n=='phare'){m=mk(d);m.emissive=C('#dcecff');m.emissiveIntensity=1.6}
   else if(n=='feu_ar'){m=mk(d);m.emissive=C('#ff1414');m.emissiveIntensity=1.1}
@@ -177,6 +178,8 @@ const CLN=surf(256,3.2,(u,v)=>{const w=fb(u,v,3,3,4),k=1-abs(fb(u+w*.25,v,4,4,8)
 const coutT=n=>n*.066/.70,coutM=n=>{const a=n*.06;return a<=.30?.55*a/.30:.55+.45*(a-.30)/.25};
 const NYL=surf(1024,5,(u,v)=>{let d,L;if(u<.71){const q=v*.70/.066;d=abs(q-Math.round(q))*.066}else{const t=(v>.5?v-.52:v)/.48,a=t<.55?t/.55*.30:.30+(t-.55)/.45*.25,q=a/.06;d=abs(q-Math.round(q))*.06}
  const e=Math.exp(-d/.011),w=fb(u,v*.25,90,12,3),g=fb(u,v,14,14,4);return[.55+(w-.5)*.62*e-.30*Math.exp(-d/.0022)+(g-.5)*.34*(1-e)+vn(u*512,v*512,512,7)*.012,255,255,255,1]}).normalMap;
+// en première personne, le torse est caché (l'ombre au sol reste entière), les bras restent
+const uFP={value:0};function sansTorse(m){if(m.uFP)return;m.uFP=1;const old=m.onBeforeCompile,k=String(old)+'fp';m.onBeforeCompile=function(s,r){old&&old.call(this,s,r);s.uniforms.uFP=uFP;s.vertexShader='varying float vTo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTo=0.;for(int i=0;i<4;i++)if(skinIndex[i]<1.5)vTo+=skinWeight[i];');s.fragmentShader='uniform float uFP;varying float vTo;\n'+s.fragmentShader.replace(/void main\(\)\s*\{/,'void main(){if(uFP>.5&&vTo>.45)discard;')};m.customProgramCacheKey=()=>k}
 const SKM={},RM={},BONES={},BI={},HP={};let visG,visA=0,platA=[],visTop;
 const jv=k=>{const a=MODELS.pilote.J[k];return V(a[0],a[1],a[2])};
 /* repère d'un membre : axe, puis côté du pli */
@@ -191,7 +194,7 @@ const va=V(0,0,0),vb=V(0,0,0),ve=V(0,0,0),vd=V(0,0,0),goal=V(0,0,0),pol=V(0,0,0)
  for(const n in D_.mats){const d=D_.mats[n];RM[n]=mk(d);muddy(RM[n],n.startsWith('arai')||n=='coque'||n=='casque'||n=='peau'?1.05:.62)}
  for(const n of['maillot','doudoune','pantalon','gant'])RM[n].skinning=true;RM.doudoune.envMapIntensity=.62;RM.doudoune.roughness=.56;RM.doudoune.normalMap=NYL;RM.doudoune.normalScale.set(.8,.8);for(const n of['maillot','pantalon','cagoule','gant']){RM[n].normalMap=CLN;RM[n].normalScale.set(.5,.5)}RM.maillot.envMapIntensity=RM.pantalon.envMapIntensity=.45;
  headG.position.set(D_.tete[0],D_.tete[1],0);visG=new T.Group();
- for(const p of D_.parts){const g=geoOf(p);let m=RM[p.m];if(g.attributes.skinIndex){const k=p.m+'_s';m=RM[k]||(m.skinning?m:(RM[k]=m.clone()));m.skinning=true;RM[p.m].skinned=m;const o=new T.SkinnedMesh(g,m);o.castShadow=true;o.frustumCulled=false;o.bind(sk,I);rider.add(o);(SKM[p.g]||(SKM[p.g]=[])).push(o)}
+ for(const p of D_.parts){const g=geoOf(p);let m=RM[p.m];if(g.attributes.skinIndex){const k=p.m+'_s';m=RM[k]||(m.skinning?m:(RM[k]=m.clone()));m.skinning=true;RM[p.m].skinned=m;if(p.g=='doudoune'||p.g=='maillot')sansTorse(m);const o=new T.SkinnedMesh(g,m);o.castShadow=true;o.frustumCulled=false;o.bind(sk,I);rider.add(o);(SKM[p.g]||(SKM[p.g]=[])).push(o)}
   else{const o=new T.Mesh(g,m);o.castShadow=true;(HP[p.g]||(HP[p.g]=[])).push(o);
    if(p.g=='arai_vis')visG.add(o);else headG.add(o)}}
  // platines : une copie par côté, chacune tourne sur son centre
