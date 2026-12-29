@@ -142,7 +142,7 @@ function draw(dt){tt+=dt;{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt)
  noseDraw();crsImage(dt);fantImage(dt);if(cr&&CHU)chuteMoto();else if(CHU){CHU=null;roll.rotation.set(roll.rotation.x,0,0);pitch.rotation.set(0,0,pitch.rotation.z)}
  quadMaj();csh[0].scale.y=csh[1].scale.y=RIG.quad?4.6:1;csh[2].scale.y=RIG.quad?1.7:1;csh[1].position.x=RIG.WB;csh[1].material.opacity=clamp(1-S.th*4,0,1);csh[2].position.x=RIG.WB/2*cos(min(S.th,1.4));csh[2].material.opacity=.5*clamp(1-S.th*.8,0,1);for(const o of csh)o.visible=!cr;
  beam.position.x=S.th*2;beam.scale.set(1,1,1);beam.visible=!cr&&S.th<.9;
- if(!cr){visorStep(dt);pilote(dt);posteVif(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1))};
+ if(!cr){visorStep(dt);pilote(dt);corps(dt);posteVif(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1))};
  if(MAP.free){for(const c of cars)if(c.on){c.o.position.set(c.X,0,c.Z);c.o.rotation.set(0,-c.H,0,'YXZ')}}else for(const c of cars)if(c.on){const q=place(c.s,c.lat);c.o.position.set(q.x,q.y,q.z);c.o.rotation.set(slope(c.s)*c.dir,-q.h+(c.dir<0?PI:0),0,'YXZ')}
  const h=P.h,f=V(sin(h),0,-cos(h)),r=V(cos(h),0,sin(h));
  if(S.scr&&!cr&&rnd()<.8){const q=V(P.x,P.y+.05,P.z).addScaledVector(f,-.5);if(LOOSE())puff(q,f.clone().multiplyScalar(S.v*.3).setY(1),1,MAP.surf=='neige'?'snow':MAP.surf=='sable'?'sand':'dust',1.2);else{if(rnd()<.18)spark(q,f.clone().multiplyScalar(S.v),1);if(rnd()<.6)puff(q,f.clone().multiplyScalar(S.v*.35),1,'gomme',.8)}}
