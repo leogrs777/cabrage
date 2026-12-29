@@ -115,7 +115,7 @@ function chunk(key,plein){
  const mark=(s,t,a,b,col='#d9d6cc',Y=.02)=>{zero();K('mark').quad(P(s,a,Y),P(s,b,Y),P(t,b,Y),P(t,a,Y),col)};
  const put=(s,l,y=0,r=0)=>{const q=place(s,l),a=-q.h+r;cur=[q.x-X,q.y+y,q.z-Z,cos(a),sin(a)]};
  const plant=(k,s,l,y,sc,sy=sc)=>{const q=place(s,l);(pl[k]||(pl[k]=[])).push([q.x-X,q.y+y,q.z-Z,sc,sy,rnd()*6.28,.75+rnd()*.4])};
- const car=(s,l,r,co)=>{const q=place(s,l),k='car'+(t=>co=='#f2b418'?'taxi':t)(pick(['','citadine','suv','','citadine','van','suv','']));(pl[k]||(pl[k]=[])).push([q.x-X,q.y,q.z-Z,1,1,-q.h+r,co||pick(CARC)])};
+ const car=(s,l,r,co)=>{const q=place(s,l),k='car'+(t=>co=='#f2b418'?'taxi':t)(pick(['','citadine','suv','','citadine','van','suv','']));if(!avecV())return;(pl[k]||(pl[k]=[])).push([q.x-X,q.y,q.z-Z,1,1,-q.h+r,co||pick(CARC)])};
  const lamp=(s,l,H=6.8,arm=1.9)=>{const d=l>0?-1:1;put(s,l,.12);const k=K('steel');k.cone(0,0,0,.13,.5,'#3a4043',8,.1);k.cone(0,.5,0,.075,H-.5,'#4a5155',8,.05);for(let j=0;j<4;j++){const a=j/4,b=(j+1)/4,Y=t=>H+.45*sin(t*PI/2);k.quad([d*a*arm,Y(a),-.035],[d*b*arm,Y(b),-.035],[d*b*arm,Y(b),.035],[d*a*arm,Y(a),.035],'#4a5155')}k.box(d*(arm+.2),H+.38,0,.75,.1,.26,'#3a4043',.8,.7);K('glow').box(d*(arm+.2),H+.35,0,.5,.035,.18,TM=='jour'?'#8a8d8f':'#ffdca0');const q=place(s,l);K('halo').halo(d*(arm+.8),.0,0,5,6,'#6a5230')};
  const curb=(h=.14)=>{for(const e of[-1,1]){strip('walk',e*half,e*half,0,h,'#b9b6ae');strip('walk',e*half,e*(half+.28),h,h,'#cfccc3');strip('mark',e*(half-.55),e*(half-.02),.012,.012,'#4a4b4c')}};
  const patches=n=>{for(let k=0;k<n;k++){const s=s0+rnd()*50,l=-half+1+rnd()*(half*2-3.4);zero();const w=1+rnd()*1.2,L=1.5+rnd()*5;K('road').quad(P(s,l,.008),P(s,l+w,.008),P(s+L,l+w,.008),P(s+L,l,.008),pick(['#b4b4b8','#8f9094','#a2a3a6']))}for(let k=0;k<2;k++){put(s0+rnd()*58,-half+1+rnd()*(half*2-2),.012);const M=K('steel');for(let j=0;j<16;j++){const a=j/8*PI,b=(j+1)/8*PI;M.tri([0,0,0],[cos(a)*.33,0,sin(a)*.33],[cos(b)*.33,0,sin(b)*.33],'#55585a')}}};
@@ -241,7 +241,7 @@ function world(s,all){if(MAP.free)return mondeLibre(all);const a=floor(s/CL)-1,b
  for(const[k,o]of chunks){o.visible=!inStudio()&&k*CL+CL>s-34;const nr=k*CL<s+34&&k*CL+CL>s-28,tf=k*CL<s+95,vc=k*CL<s+42;if(o.nr!=nr||o.tf!=tf||o.vc!=vc){o.nr=nr;o.tf=tf;o.vc=vc;for(const c of o.children){if(c.userData.pres)c.visible=vc;if(c.userData.loin)c.visible=!vc;c.castShadow=nr&&!!c.userData.cs;if(c.userData.tf)c.visible=tf}}}}
 let built='';
 /* applique lieu, heure et météo ; ne reconstruit que si quelque chose a changé */
-function setWorld(s){const k=save.map+save.time+save.rain;if(k!=built){built=k;MAP=MP();TM=save.time;for(const[i,o]of[...chunks])drop(i,o);monument();ambience();for(const c of cars)c.o.halo.visible=haloMat.visible}world(s,true)}
+function setWorld(s){const k=save.map+save.time+save.rain+avecV();if(k!=built){built=k;MAP=MP();TM=save.time;for(const[i,o]of[...chunks])drop(i,o);monument();ambience();for(const c of cars)c.o.halo.visible=haloMat.visible}world(s,true)}
 
 /* ---------- trafic ---------- */
 const cars=[...Array(16)].map((_,i)=>{const type=i%8==7?'truck':['car','suv','van','citadine'][i%4],o=carMesh(CARC[i%8==7?1+i%3:i%8],type);return{o,on:false,len:o.len,truck:type=='truck'}});

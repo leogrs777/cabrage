@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- police des villes ouvertes : commissariat, patrouilles, poursuite, semé ou arrêté ---------- */
 const POL={l:[],on:false,t:0,perdu:0,pris:0,repos:12,vu:false,duree:5.5},PFEU=['#2a62ff','#ff2414'];
-const polVille=()=>save.pol&&MAP.free&&MAP.free!='mx'&&!TU.on;
+const polVille=()=>save.pol&&avecV()&&MAP.free&&MAP.free!='mx'&&!TU.on;
 /* habillage : bandes, inscription et rampe lumineuse posées sur la berline du trafic */
 function polVoiture(){const o=carMesh('#f3f5f7','car'),ny=MAP.free=='newyork',t=tex(1024,150,x=>{x.clearRect(0,0,1024,150);x.fillStyle='#17409f';x.fillRect(0,14,1024,ny?20:74);if(!ny){x.fillStyle='#d8262c';x.beginPath();x.moveTo(700,92);x.lineTo(1024,92);x.lineTo(1024,128);x.lineTo(660,128);x.fill()}else{x.fillRect(0,118,1024,12)}x.font='italic 900 84px "Arial Black",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=ny?'#17409f':'#ffffff';x.fillText('POLICE',ny?512:330,ny?78:54,470)}),m=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.35,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
  for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(2.5,.37),m);p.position.set(s*.926,.62,.1);p.rotation.y=s*PI/2;o.add(p)}

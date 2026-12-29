@@ -14,8 +14,10 @@ function glisse(dt,bot){const s=S,lv=save.level,mu=muSol(),dur=!LOOSE(),lat=latU
  let but=0;if(!s.air){but=dir*pat*(dur?.62:.85)*(1+.6*lat);if(s.blq>.05){s.ser=(s.ser||0)+dt;but+=s.blq*(clamp(dir*1.5,-1,1)*.62+.13*sin(s.ser*2.6+(s.d||0)*.05))*clamp(s.v/6,0,1)*(1+min(.5,s.ser*.35))}else s.ser=0;but*=cr_}
  const cap_=[.50,.68,.92,1.08][lv];but=clamp(but,-cap_,cap_);const raide=abs(but)>abs(s.sly)?15:22*clamp(.25+s.v/6,.25,1),amo=[9,7.6,6.4,5.6][lv];
  s.slr=(s.slr||0)+((but-s.sly)*raide-s.slr*amo)*dt;s.sly=clamp(s.sly+s.slr*dt,-1.5,1.5);
- // rotation du pivot : la moto tourne autour de sa roue avant, l'arrière balaie le sol
- if(s.piv>.02){const w=Math.sign(s.st)*s.piv*(1.0+1.9*s.thr*abs(s.st))*(dur?1:1.2);s.pw=(s.pw||0)+(w-(s.pw||0))*min(1,6*dt);if(MAP.free){const n=RIG.WB*.92,a=[sin(s.H),-cos(s.H)];s.H+=s.pw*dt;s.X+=n*(a[0]-sin(s.H));s.Z+=n*(a[1]+cos(s.H))}else s.tour=ecart((s.tour||0)+s.pw*dt)}else s.pw=0;
+ // burn : l'avant est tenu, le pneu arrière patine sur place et l'arrière balaie autour de la roue avant ; guidon droit, il serpente un peu
+ const bn=s.burn&&sol_?1:0;s.pq=(s.pq||0)+clamp(max(s.piv,bn)-(s.pq||0),-2.2*dt,6*dt);
+ if(s.piv>.02||bn){const w=Math.sign(s.st)*s.piv*(1.0+1.9*s.thr*abs(s.st))*(dur?1:1.2)+bn*(1-s.piv)*.32*sin(tt*2.3)*s.thr;s.pw=(s.pw||0)+(w-(s.pw||0))*min(1,6*dt);const mn=(4+13*s.thr)*max(s.piv,bn);if(s.slip<mn)s.slip+=(mn-s.slip)*min(1,7*dt);
+  const n=RIG.WB,d=s.pw*dt;if(MAP.free){const a=[sin(s.H),-cos(s.H)];s.H+=d;s.X+=n*(a[0]-sin(s.H));s.Z+=n*(a[1]+cos(s.H))}else{const a=(s.tour||0)+s.sly+(s.yaw||0),b=a+d;s.tour=ecart((s.tour||0)+d);s.s+=n*(cos(a)-cos(b));s.lat+=n*(sin(a)-sin(b))}}else s.pw=0;
  // sur une route tracée, la moto se remet dans l'axe en repartant
  if(!MAP.free&&s.tour&&s.piv<.3)s.tour*=1-min(1,(.8+s.v*.9)*dt);else if(MAP.free)s.tour=0;
  // la glisse use de la vitesse
