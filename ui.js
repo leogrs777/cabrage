@@ -103,6 +103,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();pe
 /* ---------- boucle ---------- */
 let dpr=min(devicePixelRatio||1,save.gfx?2:1.3),last=0,acc=0,slowN=0;
 const size=()=>{gl.setPixelRatio(dpr);layout();gl.setSize(VW,VH,false);cam.aspect=VW/VH;{const k=min(1.5,dpr)*.7;dcv.width=VW*k;dcv.height=VH*k}cam.updateProjectionMatrix();targets();snap=true};addEventListener('resize',()=>{size();if(mode=='pause')draw(.001)});size();
+document.getElementById('hud').append(pln);
 function advance(dt){if(mode=='pause')return;const live=mode;if(mode=='crash')crashStep(dt*S.slow);else{acc+=dt;while(acc>=1/120&&mode==live){step(1/120);acc-=1/120}}world(S.s)}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=min(.05,raw);last=t;pad();advance(dt);if(mode!='pause')draw(dt);drops(dt);engine(dt);if(!$('hud').hidden)hud(dt);if(toT>0&&(toT-=dt)<=0)$('toast').classList.remove('on');
  if(raw>.026&&raw<.2)slowN++;else slowN=max(0,slowN-1);if(slowN>70&&GQ){if(dpr>1.3)dpr=max(1.3,dpr-.35);else GQ=0;slowN=0;size()}} // baisse la définition si le téléphone peine
