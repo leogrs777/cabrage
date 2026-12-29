@@ -97,7 +97,7 @@ const MAPS=[
  {id:'cross',name:'Chemin de terre',txt:'Terre battue, bosses et forêt. Sans trafic.',price:0,surf:'terre',half:4.6,lanes:[],edge:4.2,cur:[30,140,14,58],hill:3.2,gain:.9,bmp:.32},
  {id:'mer',name:'Bord de mer',txt:'Quatre voies entre plage et façades.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[40,170,18,71],hill:0,gain:1},
  {id:'miami',name:'Miami',txt:'Ocean Drive : hôtels art déco, néons, palmiers et plage.',price:0,half:7.4,lanes:[[-5.25,-1],[-1.75,-1],[1.75,1],[5.25,1]],edge:6.8,cur:[24,260,8,95],hill:0,gain:1.1,mist:'#5f7480',land:'#8f9a8c'},
- {id:'neige',name:'Station enneigée',txt:'Route blanche entre chalets et sapins. Ça glisse !',price:0,surf:'neige',half:4.8,lanes:[[-2,-1],[2,1]],edge:4.3,cur:[40,150,16,60],hill:6,gain:1.5,bmp:.07,mist:'#8ea6c2',land:'#dfe7f0',fog:'#cfdbe8'},
+ {id:'neige',name:'Station enneigée',txt:'Route blanche entre chalets et sapins. Pneus à chaînes montés d’office.',price:0,surf:'neige',half:4.8,lanes:[[-2,-1],[2,1]],edge:4.3,cur:[40,150,16,60],hill:6,gain:1.5,bmp:.07,mist:'#8ea6c2',land:'#dfe7f0',fog:'#cfdbe8'},
  {id:'desert',name:'Désert',txt:'Piste de sable, dunes, cactus et falaises rouges.',price:0,surf:'sable',half:5,lanes:[],edge:4.6,cur:[46,190,18,70],hill:4.5,gain:1.2,bmp:.22,mist:'#a3603c',land:'#c98f5c',fog:'#e6c39c'},
  {id:'foret',name:'Forêt',txt:'Sentier étroit et sinueux sous les grands arbres.',price:0,surf:'terre',half:3.3,lanes:[],edge:3,cur:[26,100,13,44],hill:4.5,gain:1.3,bmp:.26,mist:'#34503a',land:'#3f5430',fog:'#a9bfa6'},
  {id:'ville',name:'Centre-ville',txt:'Rues étroites, tours et voitures garées.',price:3000,half:6.6,lanes:[[-1.9,-1],[1.9,1]],edge:4,cur:[26,210,9,90],hill:0,gain:1.25},
@@ -144,7 +144,7 @@ function chrono(b,s,kmh){let v=0,t=0;const T=kmh/3.6;while(v<T&&t<60){const F=mi
 function curve(b,x){if(x>b.lim/b.rpm)return 0;if(b.t4)return x<1?clamp(x*(1.72-.72*x),0,1):1-(x-1)*1.1;const p=b.cc>=250?.45:.6;return x<p?.42*x/p:x<.84?.42+.5*(x-p)/(.84-p):x<1?.92+.08*(x-.84)/.16:1-(x-1)*3}
 
 /* sol : adhérence du pneu, traînée, bruit */
-const SURF={bitume:{mu:1.35,dr:0,n:'goudron'},terre:{mu:1.08,dr:.25,n:'terre'},neige:{mu:.80,dr:.45,n:'neige'},sable:{mu:.90,dr:.95,n:'sable'}},SOL=()=>SURF[MP().surf]||SURF.bitume,LOOSE=()=>!!MP().surf&&MP().surf!='bitume';
+const SURF={bitume:{mu:1.35,dr:0,n:'goudron'},terre:{mu:1.08,dr:.25,n:'terre'},neige:{mu:1.12,dr:.38,n:'neige'},sable:{mu:.90,dr:.95,n:'sable'}},SOL=()=>SURF[MP().surf]||SURF.bitume,LOOSE=()=>!!MP().surf&&MP().surf!='bitume';
 /* écran : toujours horizontal. ROT : la scène est tournée d'un quart de tour dans un téléphone tenu droit */
 const TOUCH=matchMedia('(pointer:coarse)').matches;let ROT=false,VW=innerWidth,VH=innerHeight;
 function layout(){ROT=TOUCH&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;const q=$('stage').style;q.width=VW+'px';q.height=VH+'px';q.transform=ROT?`translateX(${innerWidth}px) rotate(90deg)`:'';document.body.classList.toggle('low',VH<520);document.body.classList.toggle('pc',!TOUCH)}
