@@ -10,7 +10,7 @@ const nb_=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d,nomP=v=>String(v??'').r
 const enJeu=()=>mode!='home',chef=()=>{let c={i:AMI.id,h:AMI.t0};for(const a of AMI.L.values())if(a.h<c.h||a.h==c.h&&a.i<c.i)c=a;return c.i},jeSuisChef=()=>!!AMI.code&&!AMI.cherche&&chef()==AMI.id;
 const mesCouleurs=()=>{const w=save.wear,q=BRANDS[w.eq=='auto'?BK().brand:w.eq],m=w.tenue=='doudoune'||w.tenue=='auto';return[m&&q?q.a:COL[w.suit]||'#1b6fc2',COL[w.pant]||'#15181c',COL[w.helm]||'#f4f4f4'].map(cou_)};
 const dire=m=>{if(AMI.res)AMI.res.envoie({...m,i:AMI.id})};
-const presente=()=>dire({k:'moi',h:AMI.t0,n:nomP(save.pseudo),b:owns('owned',save.bike)?save.bike:view,p:paintOf(BK()),o:save.num,c:mesCouleurs(),e:+enJeu(),w:AMI.w,s:AMI.sc});
+const presente=()=>dire({k:'moi',h:AMI.t0,n:nomP(save.pseudo),b:owns('owned',save.bike)?save.bike:view,p:save.paint[save.bike]??0,o:save.num,c:mesCouleurs(),e:+enJeu(),w:AMI.w,s:AMI.sc});
 const diffuse=()=>{if(jeSuisChef()&&AMI.S)dire({k:'salle',...AMI.S})};
 function recu(m){if(!m||typeof m!='object'||!estId(m.i)||m.i==AMI.id)return;let a=AMI.L.get(m.i);
  if(m.k=='bye'){if(a)part(a);return}

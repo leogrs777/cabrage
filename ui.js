@@ -107,7 +107,7 @@ let dpr=min(devicePixelRatio||1,1.3),last=0,acc=0;
 const size=()=>{gl.setPixelRatio(dpr);layout();gl.setSize(VW,VH,false);cam.aspect=VW/VH;{const k=min(1.5,dpr)*.7;dcv.width=VW*k;dcv.height=VH*k}cam.updateProjectionMatrix();targets();snap=true};addEventListener('resize',()=>{size();if(mode=='pause')draw(.001)});size();
 document.getElementById('hud').append(pln);
 function advance(dt){if(mode=='pause')return;const live=mode;if(mode=='crash')crashStep(dt*S.slow);else if(mode=='arret')arretStep(dt);else{acc+=dt;while(acc>=1/120&&mode==live){step(1/120);acc-=1/120}}world(S.s)}
-function frame(t){requestAnimationFrame(frame);if(quPasse(t))return;const raw=(t-last)/1000,dt=min(.05,raw);last=t;pad();let dv=dt;if(mode=='revoir')dv=revAvance(dt);else{revNote(dt);advance(dt)}if(mode!='pause')draw(dv);verrou(dt);amiTic(dt);drops(dt);engine(dt);if(!$('hud').hidden)hud(dt);if(toT>0&&(toT-=dt)<=0)$('toast').classList.remove('on');
+function frame(t){requestAnimationFrame(frame);if(quPasse(t))return;const raw=(t-last)/1000,dt=min(.05,raw);last=t;pad();let dv=dt;if(mode=='revoir')dv=revAvance(dt);else{revNote(dt);advance(dt);bancTic(dt)}if(mode!='pause')draw(dv);verrou(dt);amiTic(dt);drops(dt);engine(dt);if(!$('hud').hidden)hud(dt);if(toT>0&&(toT-=dt)<=0)$('toast').classList.remove('on');
  quMesure(raw)}
 if(/[?#&]coins=infini/.test(location.href)&&!save.inf){save.inf=true;persist()}
 addEventListener('load',()=>{quInit();$('fps').hidden=!save.fps;home();requestAnimationFrame(frame);avance_()});

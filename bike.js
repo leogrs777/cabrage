@@ -140,4 +140,4 @@ function buildBike(b){if(REAL[b.id])return buildReal(b);if(b.route||DEM[b.id]==1
  g.scale.setScalar(k);const s=v=>V(v[0]*k,v[1]*k,v[2]*k),tl=[-.62,.615],tr=Math.hypot(...tl)*k,ta=atan2(tl[1],tl[0]);
  return{g,fork,rearW,frontW,R:R*k,WB:WB*k,grip:s([G[0]-.008,G[1]-.004,.352]),peg:s([.385,-.03,.17]),hip:V(.2*k,.73*k+.02,0),seat:s([.05,.64,0]),tr,ta,scrape:PI+asin(R*k/tr)-ta,k,own:[LV_,PT],piv:1.055*k}}
 
-const paintOf=b=>save.paint[b.id]??0;
+const paintOf=b=>{const u=perso(b);return u&&u.a?99:save.paint[b.id]??0};
