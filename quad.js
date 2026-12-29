@@ -1,5 +1,5 @@
 // Quads : quatre roues, triangles avant qui suivent la route, roues avant qui braquent chacune sur leur pivot, pas d'inclinaison en virage
-const QUA={raptor:{y:.489,p:.381},banshee:{y:.461,p:.353}};
+const QUA={yfz450r:{y:.535,p:.427},raptor:{y:.489,p:.381},banshee:{y:.461,p:.353}};
 /* poids des pièces de train avant : 0 au châssis, 1 à la roue */
 function poidsTrain(p,yp,yf){const g=geoOf(p);if(g.attributes.sus)return g;const P=g.attributes.position,n=P.count,w=new Float32Array(n);for(let i=0;i<n;i++){const y=P.getY(i)-yf;w[i]=clamp((abs(P.getZ(i))-.095)/(yp-.095),0,1)*clamp(1-(y-.10)/.29,0,1)}g.setAttribute('sus',new T.BufferAttribute(w,1));return g}
 /* range un maillage de roue ou de fusée par côté */

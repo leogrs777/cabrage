@@ -51,6 +51,8 @@ const BIKES=[
  // XT 500 : modèle français de 1976, 32 ch annoncés à l'époque ; Grom : fiche Honda 2025
  M('xt500','XT 500','yamaha',499,32,6500,7300,155,1.42,150,5,1976,'acier',0,{t4:true,route:1,cx:.42,rat:[.35,.51,.68,.84,1],price:16000,gain:2.6}),
  M('grom','MSX 125 Grom','honda',124,9.8,7250,8800,103,1.20,97,5,2025,'acier',0,{t4:true,route:1,cx:.36,rat:[.36,.52,.68,.84,1],price:6500,gain:1.6}),
+ M('z900','Z900','kawasaki',948,125,9500,10500,212,1.455,240,6,2021,'acier',0,{route:1,cyl:4,cx:.29,rat:[.384,.502,.627,.734,.846,1],price:46000,gain:3.7,mot:'quatre cylindres en ligne'}),
+ M('yfz450r','YFZ450R','yamaha',449,43,9000,10600,184,1.27,122,5,2026,'alu',0,{t4:true,route:1,quad:1,cx:.52,rat:[.36,.50,.66,.83,1],price:32000,gain:3.1}),
  M('gs1250','R 1250 GS','bmw',1254,136,7750,9000,249,1.525,219,6,2022,'acier',0,{route:1,cx:.31,feu:.5,son:'boxer'}),
  // électrique : 10 kW en pointe, 295 N·m à la roue, 72 V 35 Ah, 0 à 50 en 2,5 s (fiche officielle 2026)
  M('surron','Light Bee X','surron',0,13.6,6000,6000,59,1.255,80,1,2026,'alu',0,{route:1,elec:1,cx:.30,rat:[1],nm:295,rr:.309}),

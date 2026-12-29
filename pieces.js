@@ -1,5 +1,5 @@
 // Pièces de l'atelier qui changent vraiment de forme : silencieux, jantes, disques
-const JANTES=['Origine','Cinq branches doubles','Dix bâtons','Y forgée','Pleine'],COULEES=['s1000rr','r1','h2','panigale','mt07','tracer','grom','stunt','booster','zip'],PSIL={raptor:'pot_n',banshee:'pot_n',s1000rr:'titane_rr',r1:'titane_rr',h2:'titane_rr',tenere:'gris_rr',tracer:'alu',mt07:'alu',xt500:'noir_xt',grom:'noir_gr',gs1250:'silencieux_gs',panigale:'',smcr:''};
+const JANTES=['Origine','Cinq branches doubles','Dix bâtons','Y forgée','Pleine'],COULEES=['z900','s1000rr','r1','h2','panigale','mt07','tracer','grom','stunt','booster','zip'],PSIL={yfz450r:'pot_n',z900:'anthracite',raptor:'pot_n',banshee:'pot_n',s1000rr:'titane_rr',r1:'titane_rr',h2:'titane_rr',tenere:'gris_rr',tracer:'alu',mt07:'alu',xt500:'noir_xt',grom:'noir_gr',gs1250:'silencieux_gs',panigale:'',smcr:''};
 const changeSil=b=>!b.elec&&!b.scoot&&PSIL[b.id]!=='';
 const clair=(g,m)=>{if(m.vertexColors&&!g.attributes.color)g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));return g};
 const libre_=(own,m)=>{own.push({map:{dispose(){}},dispose:()=>m.dispose()});return m};
