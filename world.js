@@ -39,7 +39,7 @@ function skyline(){const P=pal(),r=save.rain;if(ring){far.remove(ring);ring.geom
  ring=new T.Mesh(m.geo(),horM(['paris','marseille','newyork','miami','ville','parking','stunt'].includes(MAP.id)));ring.renderOrder=-1;if(r)ring.material.color.setScalar(.6);far.add(ring)}
 const pm=new T.PMREMGenerator(gl);let er=null,envW=null,envS=null;
 function ambience(){const P=pal(),r=save.rain,n=TM=='nuit',g=n?'#0c111c':'#767f88',k=r?.8:0,q=h=>mixc(h,g,k);uWet.value=r&&!FLOC()?1:0;
- skyU.top.value.copy(q(P.top));skyU.mid.value.copy(q(P.mid));skyU.hor.value.copy(q(P.hor));skyU.gr.value.copy(C(P.gr));skyU.sc.value.copy(C(P.sun)).multiplyScalar(P.sc*(r?.12:1));skyU.sd.value.set(...P.dp).normalize();skyU.cl.value=r?.85:P.cl;skyU.st.value=n&&!r?1:0;
+ skyU.top.value.copy(q(P.top));skyU.mid.value.copy(q(P.mid));skyU.hor.value.copy(q(P.hor));skyU.gr.value.copy(C(P.gr));skyU.sc.value.copy(C(P.sun)).multiplyScalar(P.sc*(r?.12:1));skyU.sd.value.set(...P.dp).normalize();skyU.cl.value=r?.85:P.cl;skyU.st.value=n&&!r?1:0;skyU.nu.value=n?1:0;
  skyC.update(gl,skyS);const old=er;er=pm.fromCubemap(skyRT.texture);old?.dispose();envW=er.texture;
  const F=r?mixc(P.fog,g,.7):C(P.fog);scene.fog.color.copy(F);scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1);
  facInt();

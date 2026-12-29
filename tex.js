@@ -122,13 +122,13 @@ const PLANT=(()=>{const q=rnds(2024),nz=v=>{const l=Math.hypot(...v)||1;return v
 /* ---------- ciel : calculé une fois par ambiance dans une carte cubique ---------- */
 const half=(()=>{try{const t=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),g=gl.getContext();gl.setRenderTarget(t);const ok=gl.capabilities.isWebGL2&&g.checkFramebufferStatus(g.FRAMEBUFFER)==g.FRAMEBUFFER_COMPLETE;gl.setRenderTarget(null);t.dispose();return ok}catch{return false}})();
 const HF=half?T.HalfFloatType:T.UnsignedByteType;
-const skyU={top:{value:C('#fff').clone()},mid:{value:C('#fff').clone()},hor:{value:C('#fff').clone()},sc:{value:C('#fff').clone()},sd:{value:V(0,1,0)},cl:{value:.5},st:{value:0},gr:{value:C('#fff').clone()}};
+const skyU={top:{value:C('#fff').clone()},mid:{value:C('#fff').clone()},hor:{value:C('#fff').clone()},sc:{value:C('#fff').clone()},sd:{value:V(0,1,0)},cl:{value:.5},st:{value:0},nu:{value:0},gr:{value:C('#fff').clone()}};
 const skyM=new T.ShaderMaterial({uniforms:skyU,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 d;uniform vec3 top,mid,hor,sc,sd,gr;uniform float cl,st;${NOISE}
+ fragmentShader:`varying vec3 d;uniform vec3 top,mid,hor,sc,sd,gr;uniform float cl,st,nu;${NOISE}
  float f5(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
  void main(){vec3 n=normalize(d);float y=max(n.y,0.),mu=max(dot(n,sd),0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,top,smoothstep(.12,.85,y));
   c+=sc*(pow(mu,6.)*.10+pow(mu,48.)*.35+pow(mu,420.)*1.6)*(1.-.75*step(.5,st));
-  if(n.y>.015){vec2 q=n.xz/(n.y+.12)*1.15+vec2(41.,17.);float a=f5(q),b=f5(q+sd.xz*.22),k=smoothstep(1.02-cl,1.32-cl,a+.22*f5(q*3.1));float lit=clamp((a-b)*2.6+.62,.25,1.25);vec3 cc=mix(mid*.75,vec3(1.)*(.35+.85*dot(sc,vec3(.33))*.12)+sc*.055,lit);c=mix(c,cc,k*smoothstep(.015,.16,n.y)*.92);
+  if(n.y>.015){vec2 q=n.xz/(n.y+.12)*1.15+vec2(41.,17.);float a=f5(q),b=f5(q+sd.xz*.22),k=smoothstep(1.02-cl,1.32-cl,a+.22*f5(q*3.1));float lit=clamp((a-b)*2.6+.62,.25,1.25);vec3 cc=mix(mid*.75,vec3(1.,1.+.04*nu,1.+.14*nu)*(.35*(1.-.86*nu)+.85*dot(sc,vec3(.33))*.12)+sc*.055,lit);c=mix(c,cc,k*smoothstep(.015,.16,n.y)*.92);
    if(st>.5){vec2 g=floor(n.xz/(n.y+.3)*170.);c+=step(.9965,h2(g+7.))*vec3(.9,.95,1.)*h2(g)*(1.-k);}}
   c+=sc*smoothstep(.99955,.9998,dot(n,sd))*14.*step(cl,.8);
   if(n.y<0.)c=mix(hor,gr,smoothstep(0.,-.12,n.y));gl_FragColor=vec4(c,1.);}`});
