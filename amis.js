@@ -2,7 +2,7 @@
 const AMAX=8,ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',AMI={id:'',code:'',L:new Map(),S:null,res:null,t0:0,w:0,sc:0,tP:0,tM:0,tS:0,tU:0,pub:new Map(),lob:null,cherche:0,prive:1,sig:''};
 const auHasard=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>ALPH[v%32]).join('');
 /* Liaison : « envoie » parle à tout le groupe, « recu » reçoit les autres. Ici entre fenêtres du même ordinateur, pour les essais ; le service en ligne prendra la même forme. */
-const LIAISON=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.BroadcastChannel?{ouvre(c,recu){const b=new BroadcastChannel('eny-'+c);b.onmessage=e=>recu(e.data);return{envoie:m=>b.postMessage(m),ferme:()=>b.close()}}}:null;
+const LOCALE=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.BroadcastChannel?{ouvre(c,recu){const b=new BroadcastChannel('eny-'+c);b.onmessage=e=>recu(e.data);return{envoie:m=>b.postMessage(m),ferme:()=>b.close()}},pret:async()=>({id:auHasard(10)})}:null,LIAISON=LOCALE&&!/[?&]enligne\b/.test(location.search)?LOCALE&&{pret:LOCALE.pret,ouvre:(F,c,r)=>LOCALE.ouvre(c,r)}:typeof ENLIGNE!='undefined'?ENLIGNE:null;
 $('nav').classList.toggle('sans',!LIAISON);
 /* tout ce qui arrive des autres est vérifié avant d'être utilisé */
 const nb_=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d,nomP=v=>String(v??'').replace(/[^\p{L}\d ]/gu,'').slice(0,9)||'PILOTE',cou_=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#2a2d31',estId=v=>typeof v=='string'&&/^[A-Z2-9]{10}$/.test(v),estCode=v=>/^[A-HJ-NP-Z2-9]{6}$/.test(v);
@@ -28,10 +28,12 @@ const reglages_=()=>({map:save.map,time:save.time,rain:!!save.rain,traf:avecV()?
 /* le lieu du groupe est prêté le temps de la partie, puis chacun retrouve le sien */
 function applique(){const s=AMI.S;if(!s)return;if(!save.avant)save.avant={map:save.map,time:save.time,rain:save.rain,traf:save.traf};Object.assign(save,{map:s.map,time:s.time,rain:s.rain,traf:s.traf});persist()}
 function rends(){if(save.avant){Object.assign(save,save.avant);delete save.avant;persist()}}rends();
-function ouvre(code,cree){quitte();AMI.id=auHasard(10);AMI.code=code;AMI.t0=Date.now();AMI.w=AMI.sc=0;AMI.cherche=cree?0:tt_()+3.5;AMI.S=null;AMI.res=LIAISON.ouvre(code,recu);if(cree){AMI.S=reglages_();applique()}ecoute(0);presente();majSalon()}
-function quitte(){if(!AMI.code)return;dire({k:'bye'});AMI.res.ferme();AMI.res=null;AMI.code='';for(const a of[...AMI.L.values()]){if(a.o)scene.remove(a.o);AMI.L.delete(a.i);libereMoule(a.cle)}AMI.S=null;AMI.cherche=0;rends();$('amis').hidden=true;if(mode!='home')home();majSalon()}
+let ouvN=0;const horsReseau=e=>{console.warn('amis',e);toast('Connexion impossible','vérifie ton réseau et réessaie')};
+async function ouvre(code,cree){quitte();const n=++ouvN;AMI.lien=0;AMI.id='';AMI.code=code;AMI.cherche=tt_()+20;AMI.S=null;majSalon();let F;try{F=await LIAISON.pret()}catch(e){if(n==ouvN){quitte();horsReseau(e)}return}if(n!=ouvN||AMI.code!=code)return;
+ AMI.id=F.id;AMI.t0=Date.now();AMI.w=AMI.sc=0;AMI.cherche=cree?0:tt_()+7;AMI.res=LIAISON.ouvre(F,code,recu);AMI.res.h=h=>{AMI.t0=h};AMI.res.plein=()=>{quitte();toast('Groupe complet','il y a déjà '+AMAX+' pilotes')};if(cree){AMI.S=reglages_();applique()}ecoute(0);presente();diffuse();majSalon()}
+function quitte(){if(!AMI.code)return;ouvN++;AMI.lob?.retire?.();if(AMI.res){dire({k:'bye'});AMI.res.ferme()}AMI.res=null;AMI.code='';for(const a of[...AMI.L.values()]){if(a.o)scene.remove(a.o);AMI.L.delete(a.i);libereMoule(a.cle)}AMI.S=null;AMI.cherche=0;rends();$('amis').hidden=true;if(mode!='home')home();majSalon()}
 /* la liste des groupes publics */
-function ecoute(on){if(!LIAISON)return;if(on&&!AMI.lob)AMI.lob=LIAISON.ouvre('public',m=>{if(!m||!estCode(m.c)||!by(MAPS,m.map))return;const g={c:m.c,n:nomP(m.n),nb:nb_(m.nb,1,AMAX,1)|0,map:m.map,e:m.e?1:0,t:tt_()},o=AMI.pub.get(m.c);if(AMI.pub.size>40&&!o)return;AMI.pub.set(m.c,g);if(!o||o.nb!=g.nb||o.e!=g.e||o.map!=g.map)majSalon()});else if(!on&&AMI.lob&&!(AMI.S&&AMI.S.pub)){AMI.lob.ferme();AMI.lob=null;AMI.pub.clear()}}
+let ecN=0;function ecoute(on){if(!LIAISON)return;if(on&&!AMI.lob&&!ecN){ecN=1;LIAISON.pret().then(F=>{ecN=0;if(AMI.lob||AMI.code&&!(AMI.S&&AMI.S.pub))return;AMI.lob=LIAISON.ouvre(F,'public',m=>{if(!m||!estCode(m.c)||!MAPS.some(q=>q.id==m.map))return;const g={c:m.c,n:nomP(m.n),nb:nb_(m.nb,1,AMAX,1)|0,map:m.map,e:m.e?1:0,t:tt_()},o=AMI.pub.get(m.c);if(AMI.pub.size>40&&!o)return;AMI.pub.set(m.c,g);if(!o||o.nb!=g.nb||o.e!=g.e||o.map!=g.map)majSalon()})}).catch(()=>{ecN=0})}else if(!on&&AMI.lob&&!(AMI.S&&AMI.S.pub)){AMI.lob.ferme();AMI.lob=null;AMI.pub.clear()}}
 function majSalon(){$('nav').classList.toggle('grp',!!AMI.code);if(sheet=='amis'&&!(document.activeElement&&document.activeElement.id=='gcode'))sheetUI()}
 function partir(){if(mode!='home'){release();mode='home'}play();amiPlace()}
 /* départ en ligne, côte à côte */
@@ -44,9 +46,9 @@ function habille(a){const cle='ami'+[a.b,a.p,a.no,...a.c].join('_');if(a.o&&a.cl
 const tourne=(a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
 /* à chaque image : envoyer ma position dix fois par seconde, placer les autres avec un léger retard pour qu'ils glissent sans à-coups */
 function amiTic(dt){if(!AMI.code){if(AMI.lob&&(AMI.tU-=dt)<0){AMI.tU=2;let c=0;for(const[k,g]of AMI.pub)if(tt_()-g.t>7){AMI.pub.delete(k);c=1}if(c)majSalon()}return}
- const t=tt_();if(AMI.cherche&&t>AMI.cherche){const seul=!AMI.L.size;quitte();toast(seul?'Groupe introuvable':'Groupe indisponible',seul?'vérifie le code, ou demande un nouveau lien':'réessaie dans un instant');return}
+ const t=tt_();if(AMI.cherche&&t>AMI.cherche){const seul=!AMI.L.size;if(seul&&AMI.lien&&AMI.res){AMI.cherche=0;AMI.S={...reglages_(),pub:0};applique();diffuse();majSalon();toast('Personne pour l’instant','tes amis entreront avec le code '+AMI.code);return}quitte();toast(seul?'Groupe introuvable':'Groupe indisponible',seul?'vérifie le code, ou demande un nouveau lien':'réessaie dans un instant');return}
  if(mode=='play'||mode=='crash'){AMI.w=max(AMI.w,R.wheel);AMI.sc=max(AMI.sc,Math.round(S.score))}
- if((AMI.tM-=dt)<0){AMI.tM=2;presente();diffuse();for(const a of[...AMI.L.values()])if(t-a.vu>9)part(a);if(jeSuisChef()&&AMI.S.pub){if(!AMI.lob)ecoute(1);AMI.lob.envoie({c:AMI.code,n:nomP(save.pseudo),nb:AMI.L.size+1,map:AMI.S.map,e:AMI.S.go?1:0})}}
+ if(AMI.res&&(AMI.tM-=dt)<0){AMI.tM=2;presente();diffuse();for(const a of[...AMI.L.values()])if(t-a.vu>9)part(a);if(jeSuisChef()&&AMI.S.pub){if(!AMI.lob)ecoute(1);AMI.lob?.envoie({c:AMI.code,n:nomP(save.pseudo),nb:AMI.L.size+1,map:AMI.S.map,e:AMI.S.go?1:0})}}
  if(enJeu()&&(AMI.tP-=dt)<0){AMI.tP=.1;const r=v=>Math.round(v*1000)/1000;dire({k:'p',x:r(P.x),y:r(P.y),z:r(P.z),h:r(P.h),l:r(mode=='crash'?1.35:roll.rotation.x),a:r(mode=='crash'?0:S.th),v:r(mode=='play'?S.v:0),s:r(S.s),r:r(S.lat)})}
  let mo=0;for(const a of AMI.L.values()){const vu=enJeu()&&mode!='revoir'&&a.e&&a.q.length>0&&t-a.q[a.q.length-1].t<4;if(vu&&!mo&&(!a.o||a.cle!='ami'+[a.b,a.p,a.no,...a.c].join('_')||a.nn!=a.n)){mo=1;habille(a)}if(!a.o)continue;a.o.visible=vu;if(!vu)continue;
   const q=a.q,T_=t-.22;let i=q.length-1;while(i>0&&q[i-1].t>T_)i--;const B=q[i],A=q[max(0,i-1)];let x,y,z,h,l,th,k;if(T_>=B.t||A==B){k=min(.35,max(0,T_-B.t));x=B.x+sin(B.h)*B.v*k;z=B.z-cos(B.h)*B.v*k;y=B.y;h=B.h;l=B.l;th=B.a}else{k=clamp((T_-A.t)/max(.001,B.t-A.t),0,1);if(Math.hypot(B.x-A.x,B.z-A.z)>30)k=1;x=lerp(A.x,B.x,k);y=lerp(A.y,B.y,k);z=lerp(A.z,B.z,k);h=tourne(A.h,B.h,k);l=lerp(A.l,B.l,k);th=lerp(A.a,B.a,k)}
@@ -71,10 +73,10 @@ SHEETS.amis=()=>{if(!AMI.code){ecoute(1);const g=[...AMI.pub.values()];return`<d
  ${s.traf?'<p>Chacun a ses propres voitures : elles ne sont pas les mêmes d’un écran à l’autre.</p>':''}${btn('gquit',1,'Quitter le groupe')}`};
 TITLES.amis='À plusieurs';
 const chg_=o=>{if(!jeSuisChef())return;Object.assign(AMI.S,o);applique();diffuse()};
-Object.assign(ACT,{gpriv(v){AMI.prive=+v},gcree(){ouvre(auHasard(6),1)},gva(v){if(estCode(v))ouvre(v)},gjoin(){const v=$('gcode').value.toUpperCase().replace(/[^A-Z2-9]/g,'');$('gcode').blur();estCode(v)?ouvre(v):toast('Code incomplet','il a 6 lettres ou chiffres')},
+Object.assign(ACT,{gpriv(v){AMI.prive=+v},gcree(){ouvre(auHasard(6),1)},gva(v){if(estCode(v))ouvre(v)},gjoin(){const v=$('gcode').value.toUpperCase().replace(/[^A-Z2-9]/g,'');$('gcode').blur();estCode(v)?(ouvre(v),AMI.lien=1):toast('Code incomplet','il a 6 lettres ou chiffres')},
  ginv(){const u=lienGroupe(),d={title:'En Y',text:'Viens rouler avec moi sur En Y, code '+AMI.code,url:u};if(TOUCH&&navigator.share)navigator.share(d).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Lien copié','envoie-le à tes amis')).catch(()=>toast('Code '+AMI.code,'donne-le à tes amis'))},
  gmap(v){if(by(MAPS,v))chg_({map:v})},gtime(v){chg_({time:v})},gtraf(v){chg_({traf:+v})},gpub(v){AMI.prive=+v?0:1;chg_({pub:+v});if(!+v&&AMI.lob){AMI.lob.ferme();AMI.lob=null}},gvire(v){if(jeSuisChef()&&AMI.L.has(v)){dire({k:'vire',q:v});part(AMI.L.get(v))}},
  go_(){if(!jeSuisChef())return;AMI.S.go++;diffuse();setTimeout(()=>{openSheet('');libere();partir()},0)},grej(){setTimeout(()=>{openSheet('');libere();partir()},0)},gquit(){quitte()}});
 $('bAmi').onclick=()=>{amiRejoint()};
 addEventListener('pagehide',()=>dire({k:'bye'}));
-{const m=/[?#&]groupe=([A-Za-z2-9]{6})\b/.exec(location.href);if(m&&LIAISON&&estCode(m[1].toUpperCase()))setTimeout(()=>{history.replaceState(null,'',location.pathname);openSheet('amis');ouvre(m[1].toUpperCase())},600)}
+{const m=/[?#&]groupe=([A-Za-z2-9]{6})\b/.exec(location.href);if(m&&LIAISON&&estCode(m[1].toUpperCase()))setTimeout(()=>{history.replaceState(null,'',location.pathname);openSheet('amis');ouvre(m[1].toUpperCase());AMI.lien=1},600)}
