@@ -10,22 +10,22 @@ const nb_=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d,nomP=v=>String(v??'').r
 const enJeu=()=>mode!='home',chef=()=>{let c={i:AMI.id,h:AMI.t0};for(const a of AMI.L.values())if(a.h<c.h||a.h==c.h&&a.i<c.i)c=a;return c.i},jeSuisChef=()=>!!AMI.code&&!AMI.cherche&&chef()==AMI.id;
 const mesCouleurs=()=>{const w=save.wear,q=BRANDS[w.eq=='auto'?BK().brand:w.eq],m=w.tenue=='doudoune'||w.tenue=='auto';return[m&&q?q.a:COL[w.suit]||'#1b6fc2',COL[w.pant]||'#15181c',COL[w.helm]||'#f4f4f4'].map(cou_)};
 const dire=m=>{if(AMI.res)AMI.res.envoie({...m,i:AMI.id})};
-const presente=()=>dire({k:'moi',h:AMI.t0,n:nomP(save.pseudo),b:owns('owned',save.bike)?save.bike:view,p:save.paint[save.bike]??0,o:save.num,c:mesCouleurs(),e:+enJeu(),w:AMI.w,s:AMI.sc});
+const presente=()=>dire({k:'moi',h:AMI.t0,n:nomP(save.pseudo),b:owns('owned',save.bike)?save.bike:view,p:save.paint[save.bike]??0,o:save.num,c:mesCouleurs(),e:+enJeu(),w:AMI.w,s:AMI.sc,...(ccOn()?{r:ccMoi()}:{})});
 const diffuse=()=>{if(jeSuisChef()&&AMI.S)dire({k:'salle',...AMI.S})};
 function recu(m){if(!m||typeof m!='object'||!estId(m.i)||m.i==AMI.id)return;let a=AMI.L.get(m.i);
  if(m.k=='bye'){if(a)part(a);return}
  if(m.k=='moi'){const nv=!a;if(nv){if(AMI.L.size>=AMAX-1)return;a={i:m.i,q:[],o:null,cle:''};AMI.L.set(m.i,a)}
-  const s0=a.n+a.b+a.e+a.h;a.vu=tt_();a.h=nb_(m.h,0,4e12,4e12);a.n=nomP(m.n);a.b=by(BIKES,m.b)?m.b:'yz125';a.p=PAINTS[m.p]?m.p|0:0;a.no=String(m.o??'').replace(/\D/g,'').slice(0,3)||'7';a.c=[0,1,2].map(k=>cou_(m.c?.[k]));a.e=m.e?1:0;a.w=nb_(m.w,0,1e5);a.s=nb_(m.s,0,1e9);
+  const s0=a.n+a.b+a.e+a.h;a.vu=tt_();a.h=nb_(m.h,0,4e12,4e12);a.n=nomP(m.n);a.b=by(BIKES,m.b)?m.b:'yz125';a.p=PAINTS[m.p]?m.p|0:0;a.no=String(m.o??'').replace(/\D/g,'').slice(0,3)||'7';a.c=[0,1,2].map(k=>cou_(m.c?.[k]));a.e=m.e?1:0;a.w=nb_(m.w,0,1e5);a.s=nb_(m.s,0,1e9);a.cr=Array.isArray(m.r)&&m.r.length==6?m.r.map((v,k)=>nb_(v,k?0:-1,k?300:1e6)):null;
   if(nv){presente();diffuse();if(!AMI.cherche){toast(a.n,'a rejoint le groupe');chime([660,880])}}if(nv||s0!=a.n+a.b+a.e+a.h)majSalon();return}
  if(!a)return;
  if(m.k=='p'){a.vu=tt_();const q=a.q;q.push({t:tt_(),x:nb_(m.x,-1e6,1e6),y:nb_(m.y,-500,2000),z:nb_(m.z,-1e6,1e6),h:nb_(m.h,-1e4,1e4),l:nb_(m.l,-2,2),a:nb_(m.a,-1,7),v:nb_(m.v,0,150),s:nb_(m.s,0,1e7),r:nb_(m.r,-30,30)});if(q.length>12)q.shift();return}
  /* seul le chef choisit le lieu, lance la partie et retire quelqu'un */
- if(m.k=='salle'){if(chef()!=m.i||!by(MAPS,m.map)||!by(TIMES,m.time))return;const d=!AMI.S||AMI.S.go!=m.go,n={map:m.map,time:m.time,rain:!!m.rain,traf:m.traf?1:0,pub:m.pub?1:0,go:nb_(m.go,0,1e6)},ch=JSON.stringify(n)!=JSON.stringify(AMI.S),pr=!AMI.S;AMI.S=n;AMI.cherche=0;if(ch){applique();if(d&&!pr&&n.go){openSheet('');partir()}else majSalon()}return}
+ if(m.k=='salle'){if(chef()!=m.i||!by(MAPS,m.map)||!by(TIMES,m.time))return;const d=!AMI.S||AMI.S.go!=m.go,n={map:m.map,time:m.time,rain:!!m.rain,traf:m.traf?1:0,pub:m.pub?1:0,go:nb_(m.go,0,1e6),cc:m.cc?1:0,m:nb_(m.m,0,6)|0},ch=JSON.stringify(n)!=JSON.stringify(AMI.S),pr=!AMI.S;AMI.S=n;AMI.cherche=0;if(ch){applique();if(d&&!pr&&n.go){openSheet('');partir()}else majSalon()}return}
  if(m.k=='vire'&&m.q==AMI.id&&chef()==m.i){quitte();toast('Groupe quitté','le chef du groupe t’a retiré')}}
 const tt_=()=>performance.now()/1000;
 function part(a){if(a.o){scene.remove(a.o);a.et&&(a.et.material.map.dispose(),a.et.material.dispose())}AMI.L.delete(a.i);libereMoule(a.cle);toast(a.n||'Un pilote','a quitté le groupe');if(jeSuisChef()&&!AMI.S)AMI.S=reglages_();diffuse();majSalon()}
 function libereMoule(c){if(!c||[...AMI.L.values()].some(a=>a.cle==c))return;const F=FANT[c];if(F){for(const k of['corps','ar','av'])F[k].dispose();delete FANT[c]}}
-const reglages_=()=>({map:save.map,time:save.time,rain:!!save.rain,traf:avecV()?1:0,pub:AMI.prive?0:1,go:0});
+const reglages_=()=>({map:save.map,time:save.time,rain:!!save.rain,traf:avecV()?1:0,pub:AMI.prive?0:1,go:0,cc:0,m:0});
 /* le lieu du groupe est prêté le temps de la partie, puis chacun retrouve le sien */
 function applique(){const s=AMI.S;if(!s)return;if(!save.avant)save.avant={map:save.map,time:save.time,rain:save.rain,traf:save.traf};Object.assign(save,{map:s.map,time:s.time,rain:s.rain,traf:s.traf});persist()}
 function rends(){if(save.avant){Object.assign(save,save.avant);delete save.avant;persist()}}rends();
@@ -46,7 +46,7 @@ function etiqAmi(n){const c=document.createElement('canvas');c.width=256;c.heigh
 function habille(a){const cle='ami'+[a.b,a.p,a.no,...a.c].join('_');if(a.o&&a.cle==cle&&a.nn==a.n)return;if(!REAL[a.b]){charge(a.b);return}const sp_=save.paint[a.b],sn=save.num;let F;try{save.paint[a.b]=a.p;save.num=a.no;F=moule(cle,a.b,habit(...a.c),TOUCH?.045:.03)}finally{sp_===undefined?delete save.paint[a.b]:save.paint[a.b]=sp_;save.num=sn}if(!F)return;if(a.o){scene.remove(a.o);a.et.material.map.dispose();a.et.material.dispose()}const v=a.cle;a.cle=cle;a.nn=a.n;if(v!=cle)libereMoule(v);a.o=motard(F);a.et=etiqAmi(a.n);a.o.add(a.et)}
 const tourne=(a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
 /* à chaque image : envoyer ma position dix fois par seconde, placer les autres avec un léger retard pour qu'ils glissent sans à-coups */
-function amiTic(dt){if(!AMI.code){if(AMI.lob&&(AMI.tU-=dt)<0){AMI.tU=2;let c=0;for(const[k,g]of AMI.pub)if(tt_()-g.t>7){AMI.pub.delete(k);c=1}if(c)majSalon()}return}
+function amiTic(dt){concTic(dt);if(!AMI.code){if(AMI.lob&&(AMI.tU-=dt)<0){AMI.tU=2;let c=0;for(const[k,g]of AMI.pub)if(tt_()-g.t>7){AMI.pub.delete(k);c=1}if(c)majSalon()}return}
  const t=tt_();if(AMI.cherche&&t>AMI.cherche){const seul=!AMI.L.size;if(seul&&AMI.lien&&AMI.res){AMI.cherche=0;AMI.S={...reglages_(),pub:0};applique();diffuse();majSalon();toast('Personne pour l’instant','tes amis entreront avec le code '+AMI.code);return}quitte();toast(seul?'Groupe introuvable':'Groupe indisponible',seul?'vérifie le code, ou demande un nouveau lien':'réessaie dans un instant');return}
  if(mode=='play'||mode=='crash'){AMI.w=max(AMI.w,R.wheel);AMI.sc=max(AMI.sc,Math.round(S.score))}
  if(AMI.res&&(AMI.tM-=dt)<0){AMI.tM=2;presente();diffuse();for(const a of[...AMI.L.values()])if(t-a.vu>9)part(a);if(jeSuisChef()&&AMI.S.pub){if(!AMI.lob)ecoute(1);AMI.lob?.envoie({c:AMI.code,n:nomP(save.pseudo),nb:AMI.L.size+1,map:AMI.S.map,e:AMI.S.go?1:0})}}
@@ -56,7 +56,7 @@ function amiTic(dt){if(!AMI.code){if(AMI.lob&&(AMI.tU-=dt)<0){AMI.tU=2;let c=0;f
   a.px=x;a.pz=z;const d=Math.hypot(x-cam.position.x,z-cam.position.z);a.o.met(x,y,z,h,l,th,B.v*dt);const e=max(1.1,d*.15);a.et.scale.set(e,e/4,1);a.et.position.set(0,2.05+e*.12,0);a.et.visible=d<600}
  if((AMI.tS-=dt)<0){AMI.tS=.5;amiHud()}}
 const classe=()=>[{n:nomP(save.pseudo),w:AMI.w,s:AMI.sc,moi:1},...AMI.L.values()].sort((a,b)=>b.w-a.w||b.s-a.s),sec=v=>v.toFixed(1).replace('.',',')+' s';
-function amiHud(){const e=$('amis'),on=!!AMI.code&&enJeu()&&$('pol').hidden;if(e.hidden==on)e.hidden=!on;if(!on)return;const l=classe(),k=l.findIndex(a=>a.moi),v=l.length>3&&k>2?[0,1,k]:[0,1,2].filter(i=>l[i]);const h=v.map(i=>`<div${l[i].moi?' class="moi"':''}><i>${i+1}</i><span>${l[i].n}</span><b>${sec(l[i].w)}</b></div>`).join('');if(h!=AMI.sig)e.innerHTML=AMI.sig=h}
+function amiHud(){const e=$('amis'),on=!!AMI.code&&enJeu()&&$('pol').hidden;if(e.hidden==on)e.hidden=!on;if(!on)return;const l=classe(),k=l.findIndex(a=>a.moi),v=l.length>3&&k>2?[0,1,k]:[0,1,2].filter(i=>l[i]);const h=ccOn()?ccHud():v.map(i=>`<div${l[i].moi?' class="moi"':''}><i>${i+1}</i><span>${l[i].n}</span><b>${sec(l[i].w)}</b></div>`).join('');if(h!=AMI.sig)e.innerHTML=AMI.sig=h}
 /* les amis sur le plan, ramenés au bord quand ils sont loin */
 function amiPlan(x){for(const a of AMI.L.values()){if(!a.o||!a.o.visible)continue;const dx=a.px-S.X,dz=a.pz-S.Z,d=Math.hypot(dx,dz),k=min(1,150/max(d,1));x.save();x.translate(S.X+dx*k,S.Z+dz*k);x.rotate(S.H);x.fillStyle='#fff';x.beginPath();x.arc(0,0,14,0,7);x.fill();x.fillStyle='#d6249f';x.beginPath();x.arc(0,0,10.5,0,7);x.fill();x.restore()}}
 /* ---------- le salon ---------- */
@@ -70,14 +70,14 @@ SHEETS.amis=()=>{if(!AMI.code){ecoute(1);const g=[...AMI.pub.values()];return`<d
  return`<div class="code"><small>Code du groupe ${s.pub?'public':'privé'}</small><b>${AMI.code}</b>${btn('ginv',1,'Inviter')}</div>
  ${moi?btn('go_',1,s.go?'Relancer pour tous':'Lancer la partie','big'):s.go?btn('grej',1,'Rejoindre la partie','big'):'<p>Le chef du groupe va lancer la partie.</p>'}
  <h3>Pilotes, ${l.length} sur ${AMAX}</h3>${l.map(a=>`<div class="li"><div><b>${a.n}${a.moi?' (toi)':''}</b><small>${a.i==c?'chef du groupe, ':''}${by(BIKES,a.b).name}${a.e?', en piste':''}${a.w?', meilleur wheeling '+sec(a.w):''}</small></div>${moi&&!a.moi?btn('gvire',a.i,'Retirer'):''}</div>`).join('')}
- ${moi?`<h3>Réglages du groupe</h3><div class="seg lx">${MAPS.filter(m=>owns('maps',m.id)||m.free).map(m=>`<button data-a="gmap" data-v="${m.id}" aria-pressed="${m.id==s.map}">${m.name}</button>`).join('')}</div>${seg('gtime',TIMES.map(t=>[t.id,t.name]),s.time)}${seg('gtraf',[[1,'Avec voitures'],[0,'Sans voitures']],s.traf)}${seg('gpub',[[0,'Privé'],[1,'Public']],s.pub)}`:`<p>${by(MAPS,s.map).name}, ${by(TIMES,s.time).name.toLowerCase()}, ${s.traf?'avec':'sans'} voitures.</p>`}
+ ${moi?`<h3>Partie</h3>${seg('gcc',[[0,'Roulage libre'],[1,'Concours']],s.cc)}${s.cc?'<p>Cinq manches de 30 secondes. Le plus long wheeling de chaque manche marque 5 points, puis 3, 2 et 1. Une chute annule l’essai en cours.</p>':''}<h3>Réglages du groupe</h3><div class="seg lx">${MAPS.filter(m=>owns('maps',m.id)||m.free).map(m=>`<button data-a="gmap" data-v="${m.id}" aria-pressed="${m.id==s.map}">${m.name}</button>`).join('')}</div>${seg('gtime',TIMES.map(t=>[t.id,t.name]),s.time)}${seg('gtraf',[[1,'Avec voitures'],[0,'Sans voitures']],s.traf)}${seg('gpub',[[0,'Privé'],[1,'Public']],s.pub)}`:`<p>${by(MAPS,s.map).name}, ${by(TIMES,s.time).name.toLowerCase()}, ${s.traf?'avec':'sans'} voitures${s.cc?', concours en 5 manches':''}.</p>`}
  ${s.traf?'<p>Chacun a ses propres voitures : elles ne sont pas les mêmes d’un écran à l’autre.</p>':''}${btn('gquit',1,'Quitter le groupe')}`};
 TITLES.amis='À plusieurs';
 const chg_=o=>{if(!jeSuisChef())return;Object.assign(AMI.S,o);applique();diffuse()};
 Object.assign(ACT,{gpriv(v){AMI.prive=+v},gcree(){ouvre(auHasard(6),1)},gva(v){if(estCode(v))ouvre(v)},gjoin(){const v=$('gcode').value.toUpperCase().replace(/[^A-Z2-9]/g,'');$('gcode').blur();estCode(v)?(ouvre(v),AMI.lien=1):toast('Code incomplet','il a 6 lettres ou chiffres')},
  ginv(){const u=lienGroupe(),d={title:'En Y',text:'Viens rouler avec moi sur En Y, code '+AMI.code,url:u};if(TOUCH&&navigator.share)navigator.share(d).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Lien copié','envoie-le à tes amis')).catch(()=>toast('Code '+AMI.code,'donne-le à tes amis'))},
- gmap(v){if(by(MAPS,v))chg_({map:v})},gtime(v){chg_({time:v})},gtraf(v){chg_({traf:+v})},gpub(v){AMI.prive=+v?0:1;chg_({pub:+v});if(!+v&&AMI.lob){AMI.lob.ferme();AMI.lob=null}},gvire(v){if(jeSuisChef()&&AMI.L.has(v)){dire({k:'vire',q:v});part(AMI.L.get(v))}},
- go_(){if(!jeSuisChef())return;AMI.S.go++;diffuse();setTimeout(()=>{openSheet('');libere();partir()},0)},grej(){setTimeout(()=>{openSheet('');libere();partir()},0)},gquit(){quitte()}});
+ gmap(v){if(by(MAPS,v))chg_({map:v})},gtime(v){chg_({time:v})},gtraf(v){chg_({traf:+v})},gcc(v){chg_({cc:+v?1:0,m:0})},gpub(v){AMI.prive=+v?0:1;chg_({pub:+v});if(!+v&&AMI.lob){AMI.lob.ferme();AMI.lob=null}},gvire(v){if(jeSuisChef()&&AMI.L.has(v)){dire({k:'vire',q:v});part(AMI.L.get(v))}},
+ go_(){if(!jeSuisChef())return;AMI.S.go++;AMI.S.m=AMI.S.cc?1:0;diffuse();setTimeout(()=>{openSheet('');libere();partir()},0)},grej(){setTimeout(()=>{openSheet('');libere();partir()},0)},gquit(){quitte()}});
 $('bAmi').onclick=()=>{amiRejoint()};
 addEventListener('pagehide',()=>dire({k:'bye'}));
 {const m=/[?#&]groupe=([A-Za-z2-9]{6})\b/.exec(location.href);if(m&&LIAISON&&estCode(m[1].toUpperCase()))setTimeout(()=>{history.replaceState(null,'',location.pathname);openSheet('amis');ouvre(m[1].toUpperCase());AMI.lien=1},600)}
