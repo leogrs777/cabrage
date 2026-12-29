@@ -33,6 +33,9 @@ const BIKES=[
  M('rm250','RM250','suzuki',250,47,8400,9200,104,1.465,115,5,2005,'acier',1),
  M('rmz450','RM-Z450','suzuki',450,52,8800,10800,112,1.481,130,5,2010,'alu',1),
  M('cr500','CR500R','honda',491,56.8,6000,7300,112,1.489,140,5,2001,'acier',0,{t4:false,price:26000,gain:2.9}),
+ // quads : fiche Yamaha pour le Raptor, puissance non publiée par la marque (ordre de grandeur des essais) ; Banshee d'après sa fiche d'époque
+ M('raptor','Raptor 700R','yamaha',686,46,6500,7900,191,1.28,125,5,2026,'acier',0,{route:1,quad:1,cx:.52,rat:[.36,.50,.66,.83,1],price:30000,gain:3}),
+ M('banshee','Banshee 350','yamaha',347,35,8500,9600,187,1.28,113,6,2006,'acier',0,{route:1,quad:1,cx:.52,price:18000,gain:2.5}),
  M('beta50','RR 50','beta',50,9,9000,10800,92,1.428,82,6,2026,'acier',1,{price:2500,gain:1.1}),
  // route : rapports réels de boîte, traînée d'une sportive couchée derrière la bulle
  M('s1000rr','S 1000 RR','bmw',1000,210,13750,14600,198,1.457,303,6,2026,'alu',0,{route:1,cyl:4,cx:.22,rat:[.476,.603,.730,.841,.927,1]}),

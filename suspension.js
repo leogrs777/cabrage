@@ -10,6 +10,8 @@ const SUSP={yz125_2026:{piv:[.54,.445],a:[.52,.775],b:[.405,.405],c:[.585,.452],
  smcr:{piv:[.614,.403],a:[.500,.71],b:[.464,.42],c:[.60,.385],r1:.1062,r2:.036,z:-.088,pas:.01588,h:.0062,av:.11,ar:.11},
  stunt:{piv:[.44,.30],a:[.1005,.590],b:[.075,.345],av:.07,ar:.06},
  booster:{piv:[.44,.295],a:[.0327,.543],b:[.050,.335],av:.06,ar:.06},
+ raptor:{piv:[.50,.335],a:[.56,.69],b:[.415,.35],c:[.590,.360],r1:.096,r2:.034,z:-.088,pas:.01588,h:.0062,av:.12,ar:.12},
+ banshee:{piv:[.50,.330],a:[.545,.66],b:[.405,.35],c:[.580,.350],r1:.096,r2:.034,z:-.088,pas:.01588,h:.0062,av:.11,ar:.11},
  zip:{piv:[.42,.275],a:[.0624,.4656],b:[.045,.315],av:.055,ar:.055}};
 const enchaine=(m,cle,f)=>{const old=m.onBeforeCompile,k=m.customProgramCacheKey?m.customProgramCacheKey():String(old);m.onBeforeCompile=function(s,r){old&&old.call(this,s,r);f(s)};m.customProgramCacheKey=()=>k+cle;return m};
 /* poids de coulissement des pièces de fourche : 1 = bas de fourche, 0 = haut, entre les deux = durites */
