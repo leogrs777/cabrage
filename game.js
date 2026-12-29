@@ -59,7 +59,9 @@ function moteurV(dt,bot){const s=S,b=BK(),q=b.lim/b.rpm,vw=s.v+s.slip,x=vw/ST.vm
  if(s.thr-s.pt>.5)s.kick=max(s.kick,.8);s.pt+=(s.thr-s.pt)*min(1,4*dt);if((s.ck-=dt)<0&&!bot&&save.level<3&&s.th<.06&&s.lean>.5&&s.thr>.7&&s.v>3){s.kick=1.3;s.ck=.75}s.kick=max(0,s.kick-(save.level<3&&s.lean>.4&&s.thr>.6&&s.th<.6?.7:3.2)*dt);
  const E=s.thr*ST.P*.80*clamp((s.rpm-.40)/.12,0,1)*clamp((1.004-x)/.05,0,1)/max(vw,3);if(s.burn||E>grip||s.slip>.15)s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,ST.vmax-s.v));else s.slip=0;
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
-function motor(dt,bot){if(BK().elec)return moteurE(dt);if(BK().scoot)return moteurV(dt,bot);const s=S,b=BK(),n=ST.rat.length,q=b.lim/b.rpm,vg=i=>ST.vmax*ST.rat[i]/q,auto=save.gear=='auto'||bot;s.cut-=dt;s.lim-=dt;if(s.stall>0){s.rpm=max(0,s.rpm-3*dt);s.slip=0;return 0}
+/* départ roue avant au sol : le pilote dose, la poussée est limitée comme sur un vrai chrono. Dès qu'on tire sur le guidon, tout passe */
+const pousseMax=()=>S.th>.03||S.lean>.2||S.burn||!ST.la?1e9:ST.m*9.81*ST.la;
+function motor(dt,bot){if(BK().elec)return moteurE(dt);if(BK().scoot)return moteurV(dt,bot);const s=S,b=BK(),n=ST.rat.length,q=b.lim/b.rpm,vg=i=>ST.vmax*1.018*ST.rat[i]/q,auto=save.gear=='auto'||bot;s.cut-=dt;s.lim-=dt;if(s.stall>0){s.rpm=max(0,s.rpm-3*dt);s.slip=0;return 0}
  const vw=s.v+s.slip;let x=vw/vg(s.gear);if(auto&&s.cut<0&&!s.burn){if((s.v+s.slip*.4)/vg(s.gear)>q*.965&&s.gear<n-1)shift(1);else if(s.gear>0&&(s.v+s.slip*.4)/vg(s.gear-1)<(s.thr>.5?.86:.62))shift(-1);x=vw/vg(s.gear)}
  // l'embrayage patine à basse vitesse ; relâché d'un coup, il donne une impulsion
  const cl=In.c||s.cut>0,sl=.3+.42*s.thr;if(s.cl>.12&&!In.c&&s.thr>.5&&s.v>1)s.kick=1.25;s.cl=In.c?s.cl+dt:0;if(s.thr-s.pt>.5)s.kick=max(s.kick,.8);s.pt+=(s.thr-s.pt)*min(1,4*dt);if((s.ck-=dt)<0&&!bot&&save.level<3&&s.th<.06&&s.lean>.5&&s.thr>.7&&s.v>5){s.kick=1.3;s.ck=.75;s.rpm=q*.98}s.kick=max(0,s.kick-(save.level<3&&s.lean>.4&&s.thr>.6&&s.th<.6?.7:3.2)*dt);
@@ -68,7 +70,7 @@ function motor(dt,bot){if(BK().elec)return moteurE(dt);if(BK().scoot)return mote
  if(!bot&&save.gear!='auto'&&save.level==3&&!In.c&&s.v<1.1&&s.thr<.12&&s.d>4){if((s.stt=(s.stt||0)+dt)>.45){s.stall=1;s.stt=0;say('Calé ! Donne un coup de kick',2);noise(300,.25,.5)}}else s.stt=0;
  // adhérence : au-delà, la roue patine et pousse moins
  const grip=gripAr();if(cl){s.slip=max(0,s.slip-22*dt);return 0}
- const e=max(x,sl),E=s.lim>.02?0:s.thr*ST.P*(b.route?b.cyl?.87:.8:1)*ST.co(min(e,q))/(vg(s.gear)*e);
+ const e=max(x,sl),E=min(s.lim>.02?0:s.thr*ST.P*(b.route?b.cyl?.87:.8:1)*ST.pe*ST.co(min(e,q))/(vg(s.gear)*e),pousseMax());
  if(s.burn||E>grip||s.slip>.15){s.slip=clamp(s.slip+(E-grip*.86)/(s.burn?30:26)*dt,0,max(0,vg(s.gear)*q*1.01-s.v))}else s.slip=0;
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
 function kick(){if(mode!='play'||!(S.stall>0)||S.kk)return;S.kk=1;noise(500,.22,.5);setTimeout(()=>{S.kk=0;if(S.stall>0&&rnd()<.75){S.stall=0;S.rpm=.55;S.pt=0;noise(900,.3,.4)}else noise(260,.2,.4)},260)}

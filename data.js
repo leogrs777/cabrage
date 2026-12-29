@@ -32,7 +32,7 @@ const BIKES=[
  M('rm125','RM125','suzuki',125,33.5,11600,12300,94,1.45,105,6,2005,'acier'),
  M('rm250','RM250','suzuki',250,47,8400,9200,104,1.465,115,5,2005,'acier',1),
  M('rmz450','RM-Z450','suzuki',450,52,8800,10800,112,1.481,130,5,2010,'alu',1),
- M('cr500','CR500R','honda',491,56.8,6000,7300,112,1.489,140,5,2001,'acier',0,{t4:false,price:26000,gain:2.9}),
+ M('cr500','CR500','honda',491,56.8,6000,7300,112,1.489,140,5,2001,'acier',0,{t4:false,price:26000,gain:2.9}),
  // quads : fiche Yamaha pour le Raptor, puissance non publiée par la marque (ordre de grandeur des essais) ; Banshee d'après sa fiche d'époque
  M('raptor','Raptor 700R','yamaha',686,46,6500,7900,191,1.28,125,5,2026,'acier',0,{route:1,quad:1,cx:.52,rat:[.36,.50,.66,.83,1],price:30000,gain:3}),
  M('banshee','Banshee 350','yamaha',347,35,8500,9600,187,1.28,113,6,2006,'acier',0,{route:1,quad:1,cx:.52,price:18000,gain:2.5}),
@@ -132,15 +132,20 @@ const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>[...(save.up[b.
 const LV=()=>LEVELS[save.level]||LEVELS[0];
 /* caractéristiques réelles : moto + améliorations + météo. P en watts, m avec un pilote de 72 kg */
 const usee=b=>(save.casse&&save.casse[b.id])||0;function abime(q){save.casse=save.casse||{};const i=save.bike;save.casse[i]=min(1,(save.casse[i]||0)+q);persist()}
+/* calage sur les chronos des vraies motos : vitesse maxi (km/h), limite de poussée au départ (en g), rendement, traînée. Mesuré en jeu, gaz en grand, moto d'origine, sur bitume */
+const CAL={s1000rr:[303,.954,.901,.192],r1:[299,.955,.959,.201],h2:[299,.984,1.023,.204],panigale:[299,.953,.884,.191],tenere:[188,.740,1,.258],tracer:[186,.862,1,.271],mt07:[207,.893,1.033,.192],smcr:[187,.807,1,.281],gs1250:[219,.855,.933,.267],z900:[240,.928,1.088,.248],xt500:[150,.543,1,.208],grom:[94,0,1.05,.214],dt50:[78,0,1.05,.140]};
+for(const b of BIKES)if(CAL[b.id])[b.v,b.la,b.pe,b.cx]=CAL[b.id];
+/* la fiche annonce le temps mesuré en jeu : écart entre le calcul rapide et le vrai départ */
+const KCH={s1000rr:1.03,r1:1.03,h2:1.03,panigale:1.03,cr500:1.12,yz125:1,raptor:1.19,z900:1.06,gs1250:1.06};
 const stats=(b=BK())=>reglee(b,statsBrut(b));
 function statsBrut(b){const u=ups(b),r=save.rain,sm=1.45/b.wb;if(b.elec){const B=EL.bat[u[6]],c=EL.ctl[u[7]],m=EL.mot[u[0]],t=EL.dents[u[5]],kW=(3/(B[2]**-4+c[0]**-4+m**-4))**.25,kg=b.kg*(1-.03*u[4])+B[3];
   return{bal:47*D,vmax:b.v/3.6*B[0]/72*(1+c[1])*48/t,P:kW*1000*(1-.12*usee(b)),FT:b.nm/b.rr*(kW/10)**.75*t/48,kwh:B[0]*B[1]/1000,volt:B[0],ah:B[1],dents:t,kg,m:kg+72,cx:b.cx,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,rat:b.rat}}
  if(b.scoot){const c=SC.cyl[u[0]],ch=(3/(c[2]**-2+SC.pot[u[6]][1]**-2+SC.carb[u[7]][1]**-2))**.5*b.ch/3.67,P=ch*735.5*(1-.12*usee(b)),kg=b.kg*(1-.025*u[4]);
   return{bal:47*D,P,cc:c[1],lim:c[4],pot:u[6],vmax:min(SC.vario[u[5]][1]/3.6,(P*.80/b.cx)**(1/3)),kg,m:kg+72,cx:b.cx,mu:1+.04*u[3],brake:1.25*(1+.14*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.90+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,rat:b.rat}}
- return{bal:47*D,vmax:b.v/3.6*(1+.012*u[0]+.03*u[5]),P:b.ch*735.5*(1+.08*u[0])*(1-.12*usee(b)),kg:b.kg*(1-.03*u[4]),m:b.kg*(1-.03*u[4])+72,cx:b.cx||.42,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,
+ return{bal:47*D,vmax:b.v/3.6*(1+.012*u[0]+.03*u[5]),P:b.ch*735.5*(1+.08*u[0])*(1-.12*usee(b)),kg:b.kg*(1-.03*u[4]),m:b.kg*(1-.03*u[4])+72,cx:b.cx||.42,pe:b.pe||1,la:b.la?b.la*(1+.05*u[0]):0,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,
  rat:b.rat||(b.gears==6?[.36,.47,.59,.72,.86,1]:[.42,.55,.7,.85,1])}}
 /* départ arrêté : temps pour atteindre une vitesse, avec la puissance, le poids, l'adhérence et l'air */
-function chrono(b,s,kmh){let v=0,t=0;const T=kmh/3.6;while(v<T&&t<60){const F=min(s.FT||1e9,s.P*(s.FT?.9:.8)/max(v,3),s.m*9.81*min(1.02,SOL().mu*s.mu));v+=(F-s.cx*v*v-.2*s.m*.1)/s.m*.01;t+=.01}return t}
+function chrono(b,s,kmh){let v=0,t=0;const T=kmh/3.6;while(v<T&&t<60){const F=min(s.FT||1e9,s.P*(s.FT?.9:.8*(s.pe||1))/max(v,3),s.la?s.m*9.81*s.la:1e9,s.m*9.81*min(1.02,SOL().mu*s.mu));v+=(F-s.cx*v*v-.2*s.m*.1)/s.m*.01;t+=.01}return b.elec||b.scoot?t:t*(KCH[b.id]||1.08)}
 /* part de la puissance maxi disponible selon le régime (x = régime / régime de puissance maxi) */
 function curve(b,x){if(x>b.lim/b.rpm)return 0;if(b.t4)return x<1?clamp(x*(1.72-.72*x),0,1):1-(x-1)*1.1;const p=b.cc>=250?.45:.6;return x<p?.42*x/p:x<.84?.42+.5*(x-p)/(.84-p):x<1?.92+.08*(x-.84)/.16:1-(x-1)*3}
 
