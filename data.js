@@ -84,7 +84,7 @@ const MISSIONS=[
  {t:'Rejoins 3 points lumineux en ville',k:'liv',n:3,r:900},{t:'Saute 25 m sur le terrain de cross',k:'jump',n:25,r:1200},{t:'Boucle 2 tours du terrain de cross',k:'tours',n:2,r:1500},{t:'Réussis un salto',k:'salto',n:1,r:2500}];
 
 /* ---------- sauvegarde ---------- */
-const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,cpt:1,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},num:'7',pseudo:'LEO',v:3};
+const NEW={coins:0,bike:'yz125',owned:['yz125'],up:{},paint:{},paints:[],wear:{},wears:[],tricks:['knee','stand'],map:'mer',maps:['parking','cross','mer'],time:'soir',rain:false,mis:{done:[],on:[0,1,2],p:{}},tuto:false,music:false,vib:true,fov:0,best:store.get('best',[0,0,0]),level:store.get('level',0),cam:store.get('cam',0),mute:store.get('mute',false),free:false,gfx:1,cpt:1,gear:'auto',mask:true,pol:true,vis:0,bav:true,souris:true,km:{},boue:{},casse:{},num:'7',pseudo:'LEO',v:3};
 const raw=store.get('save',{}),save=Object.assign({},NEW,raw);
 /* anciennes motos de la version 2 : équivalentes ou remboursées */
 if(raw.owned&&!raw.v){const eq={cabri:'yz125',puce:'kx60',garrigue:'yz450f'},pay={volt:6000,mistral:28000,foudre:55000};save.owned=[...new Set(['yz125',...raw.owned.map(i=>eq[i]).filter(Boolean)])];for(const i of raw.owned)save.coins+=pay[i]||0;save.bike=eq[raw.bike]||'yz125';save.up={};save.paint={};save.paints=[];save.maps=[...new Set([...raw.maps,'cross'])];save.v=3}
@@ -97,9 +97,10 @@ for(const m of MAPS)if(!m.price&&!save.maps.includes(m.id))save.maps.push(m.id);
 const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>[...(save.up[b.id]||[]),0,0,0,0,0,0,0,0].slice(0,8),owns=(l,id)=>save.free||save[l].includes(id);
 const LV=()=>LEVELS[save.level]||LEVELS[0];
 /* caractéristiques réelles : moto + améliorations + météo. P en watts, m avec un pilote de 72 kg */
+const usee=b=>(save.casse&&save.casse[b.id])||0;function abime(q){save.casse=save.casse||{};const i=save.bike;save.casse[i]=min(1,(save.casse[i]||0)+q);persist()}
 function stats(b=BK()){const u=ups(b),r=save.rain,sm=1.45/b.wb;if(b.elec){const B=EL.bat[u[6]],c=EL.ctl[u[7]],m=EL.mot[u[0]],t=EL.dents[u[5]],kW=(3/(B[2]**-4+c[0]**-4+m**-4))**.25,kg=b.kg*(1-.03*u[4])+B[3];
-  return{bal:47*D,vmax:b.v/3.6*B[0]/72*(1+c[1])*48/t,P:kW*1000,FT:b.nm/b.rr*(kW/10)**.75*t/48,kwh:B[0]*B[1]/1000,volt:B[0],ah:B[1],dents:t,kg,m:kg+72,cx:b.cx,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,rat:b.rat}}
- return{bal:47*D,vmax:b.v/3.6*(1+.012*u[0]+.03*u[5]),P:b.ch*735.5*(1+.08*u[0]),kg:b.kg*(1-.03*u[4]),m:b.kg*(1-.03*u[4])+72,cx:b.cx||.42,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,
+  return{bal:47*D,vmax:b.v/3.6*B[0]/72*(1+c[1])*48/t,P:kW*1000*(1-.12*usee(b)),FT:b.nm/b.rr*(kW/10)**.75*t/48,kwh:B[0]*B[1]/1000,volt:B[0],ah:B[1],dents:t,kg,m:kg+72,cx:b.cx,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,rat:b.rat}}
+ return{bal:47*D,vmax:b.v/3.6*(1+.012*u[0]+.03*u[5]),P:b.ch*735.5*(1+.08*u[0])*(1-.12*usee(b)),kg:b.kg*(1-.03*u[4]),m:b.kg*(1-.03*u[4])+72,cx:b.cx||.42,mu:1+.04*u[3],brake:1.5*(1+.12*u[1])*(r?.8:1),g:sqrt(sm),damp:1+.12*u[2],help:.3*u[2],steer:(.85+.35*(sm-.95))*(1+.08*u[3])*(r?.8:1),gain:b.gain,
  rat:b.rat||(b.gears==6?[.36,.47,.59,.72,.86,1]:[.42,.55,.7,.85,1])}}
 /* départ arrêté : temps pour atteindre une vitesse, avec la puissance, le poids, l'adhérence et l'air */
 function chrono(b,s,kmh){let v=0,t=0;const T=kmh/3.6;while(v<T&&t<60){const F=min(s.FT||1e9,s.P*(s.FT?.9:.8)/max(v,3),s.m*9.81*min(1.02,SOL().mu*s.mu));v+=(F-s.cx*v*v-.2*s.m*.1)/s.m*.01;t+=.01}return t}
