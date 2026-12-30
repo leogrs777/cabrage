@@ -26,5 +26,5 @@ function pasPas(dt){const p=PAS,s=S;if(!pasOn()){p.p=p.v=p.la=p.env=0;return 0}
  p.lv+=((-(s.ph||0)*.35+(p.cote||0)-p.la)*30-p.lv*7)*dt;p.la=clamp(p.la+p.lv*dt,-.4,.4);
  if((p.nx-=dt)<0){p.nx=3.5+rnd()*5;const r=rnd();if(s.th>.3&&r<.75){p.env=r<.4?.13:-.12;p.cote=(rnd()-.5)*.3;if(!(p.dit>tt)){p.dit=tt+7;say(p.env>0?'Ton passager se penche en arrière !':'Ton passager se colle à toi',1.3,1)}}else p.env=p.cote=0}else if(p.nx<2.4)p.env*=1-min(1,3*dt),p.cote=(p.cote||0)*(1-min(1,3*dt));
  return s.th>.02?p.p*2.6:0}
-function pasDraw(){const on=pasOn()&&mode!='crash'&&(!!MODELS.pilote);if(!on){if(PAS.g)PAS.g.visible=false;return}pasFait();if(PAS.g.parent!=pitch)pitch.add(PAS.g);const g=PAS.g,home=mode=='home',fpv=save.cam==2&&!home&&mode!='revoir'&&mode!='photo';g.visible=!fpv&&rider.visible;
+function pasDraw(){const on=pasOn()&&mode!='crash'&&(!!MODELS.pilote);if(!on||ANI.pil||mode=='home'&&ANI.tourne){if(PAS.g)PAS.g.visible=false;return}pasFait();if(PAS.g.parent!=pitch)pitch.add(PAS.g);const g=PAS.g,home=mode=='home',fpv=save.cam==2&&!home&&mode!='revoir'&&mode!='photo';g.visible=!fpv&&rider.visible;
  const p=home?0:PAS.p;g.rotation.set(home?0:PAS.la*.6,0,p*.75-S.th*.20);g.position.y=PAS.y0+(home?0:(CO.y||0)*1.2);PAS.tete.rotation.z=PAS.tz-p*.6-S.th*.35;PAS.tete.rotation.y=home?.35:.28*sin(tt*.7)}

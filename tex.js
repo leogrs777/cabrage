@@ -151,7 +151,7 @@ function targets(){if(RT)for(const k in RT)RT[k].dispose();RT=null;if(!GQ||!half
  const R_=(d)=>new T.WebGLRenderTarget(max(8,w>>d),max(8,h>>d),{...o,depthBuffer:false});RT={m,a:R_(2),b:R_(2),c:R_(4),d:R_(4)}}
 const blit=(m,to)=>{QM.material=m;gl.setRenderTarget(to);gl.render(QS,QC)};
 /* téléphone arrêté ou au garage : les ombres ne bougent presque pas, on les recalcule trois fois moins */
-let ombN=0;function ombreOu(){gl.shadowMap.autoUpdate=!TOUCH||S.v>.4||mode=='crash'||mode=='revoir'||ombN<20||ombN%3==0;ombN=S.v>.4?0:ombN+1}
+let ombN=0;function ombreOu(){gl.shadowMap.autoUpdate=!TOUCH||ANI.L||S.v>.4||mode=='crash'||mode=='revoir'||ombN<20||ombN%3==0;ombN=S.v>.4?0:ombN+1}
 function present(speed=0){if(!RT){ombreOu();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=EXPO.value*1.05;gl.setRenderTarget(null);gl.render(scene,cam);return}
  ombreOu();gl.toneMapping=T.NoToneMapping;gl.setRenderTarget(RT.m);gl.render(scene,cam);const inf=[gl.info.render.calls,gl.info.render.triangles];gl.shadowMap.autoUpdate=false;const{m,a,b,c,d}=RT;
  pBright.uniforms.t.value=m.texture;pBright.uniforms.px.value.set(1/m.width,1/m.height);blit(pBright,a);const bl=(s,t,x,y)=>{pBlur.uniforms.t.value=s.texture;pBlur.uniforms.d.value.set(x/s.width,y/s.height);blit(pBlur,t)};

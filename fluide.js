@@ -19,7 +19,7 @@ function quMesure(raw){if(raw>.25||document.hidden){QU.m=QU.N=0;return}QU.m+=raw
  QU.bad=0;if(++QU.ok>5)QU.essai=0;if(QU.ok>14&&QU.k<min(1,QU.plaf+.15)){QU.ok=0;QU.k=min(1,QU.k+.08);QU.at=1;quTaille()}}
 /* cadence voulue selon ce qui se passe : jamais plus de 60 sur téléphone (les écrans à 120 doublaient le travail), beaucoup moins dans les menus et en pause */
 let quVu=0;for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>quVu=performance.now(),{passive:true,capture:true});
-function quRythme(t){if(mode=='pause')return 10;if(mode=='play'||mode=='crash'||mode=='revoir')return frais()?30:TOUCH?60:0;if(!TOUCH)return frais()?30:t-quVu>6e4?30:0;return t-quVu>12e3?12:sheet&&sheet!='pilote'?20:30}
+function quRythme(t){if(ANI.L||ANI.F.length)return TOUCH?60:0;if(mode=='pause')return 10;if(mode=='play'||mode=='crash'||mode=='revoir')return frais()?30:TOUCH?60:0;if(!TOUCH)return frais()?30:t-quVu>6e4?30:0;return t-quVu>12e3?12:sheet&&sheet!='pilote'?20:30}
 function quPasse(t){const f=quRythme(t);if(f&&t-QU.li<1000/f-4)return true;QU.li=t;return false}
 /* sur téléphone, les toutes petites pièces ne portent pas d'ombre : on ne la verrait pas */
 function quOmbres(){if(!TOUCH)return;const s=V(0,0,0);root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.castShadow||!o.geometry)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*o.getWorldScale(s).x<.085)o.castShadow=false})}

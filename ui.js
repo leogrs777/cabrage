@@ -66,7 +66,7 @@ const SHEETS={
 SHEETS.visite=()=>vitUI();const TITLES={visite:'Garage visité',garage:'Garage',pilote:'Pilote',lieux:'Lieux',defis:'Défis et bande',reglages:'Réglages'};
 function openSheet(id){if(VIS&&id!='visite')visFin();const was=sheet;if(sheet=='garage'&&id!='garage'&&!owns('owned',save.bike)){save.bike=view;setBike()}if(id=='garage'&&sheet!='garage')view=save.bike;sheet=id;$('sheet').hidden=!id;$('hm').hidden=$('ht').hidden=$('prv').hidden=$('nxb').hidden=!!id;if(id){$('sb').scrollTop=0;sheetUI()}else homeUI();if(mode=='home'&&(id=='lieux')!=(was=='lieux')){id=='lieux'?relocate():(S.th=S.v=0)}stage();snap=true}
 function sheetUI(){homeUI();$('st').textContent=TITLES[sheet];$('sw').innerHTML=coin+sousT();$('sb').innerHTML=SHEETS[sheet]();const l=$('bl');if(l){const c=l.querySelector('[aria-pressed=true]');l.scrollLeft=c.offsetLeft-(l.clientWidth-c.offsetWidth)/2}}
-const pay=n=>{if(sous()<n){$('sw').classList.remove('shk');void $('sw').offsetWidth;$('sw').classList.add('shk');return false}if(!save.inf)save.coins-=n;if(n)chime([740,1110]);return true};
+const pay=n=>{if(sous()<n){$('sw').classList.remove('shk');void $('sw').offsetWidth;$('sw').classList.add('shk');return false}if(!save.inf)save.coins-=n;if(n){chime([740,1110]);aniSous(-n)}return true};
 const ACT={
  inf(v){save.inf=!!+v;if(save.inf)chime([660,880,1320])},souris(v){save.souris=!!+v},vis(v){save.vis=+v},repare(){if(!pay(Math.round(40+usee(BK())*260)))return;save.casse[save.bike]=0;clack();setTimeout(clack,160);setTimeout(clack,300)},laver(){save.boue[save.bike]=0;whoosh()},
  cpt(v){save.cpt=+v},ess(v){save.ess=+v;if(MP().free&&MP().free!='mx')relocate()},bande(v){save.bande=+v;VIE.mo.length=0;for(const k in VIE.g)VIE.g[k].visible=false},
@@ -98,7 +98,7 @@ function aide(){if(TOUCH)return;const man=save.gear!='auto'&&!BK().elec&&!BK().s
 function ccMin(){save.cc=save.cc===0?1:0;persist();aide()}
 function ccKey(c,on){if(TOUCH)return;c=CCA[c]||c;$('cc').querySelector(`[data-k="${c}"]`)?.classList.toggle('on',!!on)}
 function ccUI(){if(TOUCH||!$('ccg'))return;$('ccg').style.transform=`scaleX(${In.g})`;$('ccb').style.transform=`scaleX(${In.b})`;if(save.souris){if(!keys.g)ccKey('KeyW',mouse.g);if(!keys.b)ccKey('KeyS',mouse.b)}}
-$('bCam').onclick=()=>{save.cam=(save.cam+1)%3;snap=save.cam!=2;persist();say(['Caméra arrière','Caméra de côté','Vue pilote'][save.cam],.9)};
+$('bCam').onclick=()=>{save.cam=[3,2,0,1][save.cam]??0;snap=true;persist();say(['Caméra arrière','Caméra de côté','Vue pilote','Vue plongeante'][save.cam],.9)};
 const snd=()=>$('wav').style.display=save.mute?'none':'';$('wal').onclick=()=>{audio();openSheet('reglages')};$('bSnd').onclick=()=>{save.mute=!save.mute;persist();vol();snd()};snd();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();persist();ac?.suspend?.()}else ac?.resume?.()});addEventListener('blur',release);addEventListener('pagehide',()=>{if(owns('owned',save.bike))persist()});
 
