@@ -41,8 +41,22 @@ const JOUE={
   if(s==0||s==6)c.forEach((k,i)=>note(t+i*.012,hz(k),s?.9:1.5,.05,'triangle',1500));if(s==0||s==8||s==11)note(t,hz(c[0]-12),.42,.20,'sine',500);
   if(m%8>3&&[2,5,9,14].includes(s))note(t,hz(c[(s+m)%5]+12),.6,.045,'sine',2200);if(rnd()<.35)iBruit(t+rnd()*.1,3000,.008,.03)}};
 const iRoule=()=>mode=='play'||mode=='crash',iPerso=()=>INT.i>=MORC.length&&INT.fich[INT.i-MORC.length];
+/* musique de fond du joueur : un fichier de son appareil, en boucle, au menu comme en roulant ; l'intercom passe devant quand il est allumé */
+const FON={f:null,el:null,g:null,u:'',G:-1,att:0},FONV=[.22,.42,.75];
+const fonBase=()=>new Promise((ok,ko)=>{const r=indexedDB.open('eny-fond',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function fonLis(){try{const d=await fonBase(),q=d.transaction('f').objectStore('f').get('fond');const f=await new Promise((ok,ko)=>{q.onsuccess=()=>ok(q.result);q.onerror=ko});if(f&&!FON.f)FON.f=f}catch{}}
+async function fonMet(f){if(!f)return;if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name))return toast('Aucun fichier audio reconnu');audio();FON.f=f;save.music=true;persist();vol();if(sheet=='reglages')sheetUI();toast('Musique de fond',f.name.replace(/\.[^.]+$/,'').slice(0,34));try{const d=await fonBase(),t=d.transaction('f','readwrite');t.objectStore('f').put(f,'fond');await new Promise((ok,ko)=>{t.oncomplete=ok;t.onerror=t.onabort=ko})}catch{toast('Musique gardée jusqu’à la fermeture du jeu')}}
+async function fonVide(){FON.f=null;if(FON.el)FON.el.pause();try{const d=await fonBase();d.transaction('f','readwrite').objectStore('f').delete('fond')}catch{}}
+function fonJoue(r){const o=!!(FON.f&&ac&&save.music&&!save.mute&&mode!='revoir'&&!(r&&save.int));
+ if(!o){if(FON.el&&!FON.el.paused)FON.el.pause();FON.G=-1;return false}
+ if(!FON.el){FON.el=new Audio();FON.el.loop=true;FON.g=ac.createGain();FON.g.gain.value=0;ac.createMediaElementSource(FON.el).connect(FON.g).connect(ac.destination);FON.el.onerror=()=>{if(!FON.f)return;fonVide();toast('Ce fichier ne se lit pas','essaie un MP3 ou un M4A');if(sheet=='reglages')sheetUI()}}
+ if(FON.cur!=FON.f){if(FON.u)URL.revokeObjectURL(FON.u);FON.cur=FON.f;FON.el.src=FON.u=URL.createObjectURL(FON.f)}
+ if(FON.el.paused&&!FON.att&&!document.hidden){FON.att=1;FON.el.play().catch(()=>{}).finally(()=>setTimeout(()=>FON.att=0,300))}
+ const G=FONV[save.fonv??1]*(mode=='pause'||mode=='photo'?.45:1);if(FON.G!=G){FON.G=G;FON.g.gain.setTargetAtTime(G,ac.currentTime,.12)}return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&FON.el)FON.el.pause()});
+const fonUI=()=>`<div class="li"><div><b>Musique de fond</b><small>${FON.f?'la tienne, au menu et en roulant':'celle du jeu, dans les menus'}</small></div>${seg('music',[[1,'Oui'],[0,'Non']],+save.music)}</div><div class="li"><div><b>${FON.f?esc(FON.f.name.replace(/\.[^.]+$/,'')):'Mettre ta musique'}</b><small>un fichier audio de ton appareil, joué en boucle. Il reste chez toi</small></div><label class="fic">${FON.f?'Changer':'Choisir'}<input id="fonF" type="file" accept="audio/*"></label></div>${FON.f?`<div class="li"><div><b>Volume de ta musique</b></div>${seg('fonv',[[0,'Bas'],[1,'Moyen'],[2,'Fort']],save.fonv??1)}</div><div class="li"><div><b>Reprendre la musique du jeu</b></div>${btn('fonx',1,'Retirer','no')}</div>`:''}`;
 /* remplace la boucle de fond : dans les menus c'est le réglage Musique, en roulant c'est le bouton intercom */
-function music(){const r=iRoule(),on=!save.mute&&(r?save.int:mode!='pause'&&mode!='revoir'&&save.music),p=r&&on&&iPerso();
+function music(){const r=iRoule(),fo=fonJoue(r),on=!fo&&!save.mute&&(r?save.int:mode!='pause'&&mode!='revoir'&&save.music),p=r&&on&&iPerso();
  if(INT.el){if(p){if(INT.el.paused&&!INT.att){INT.att=1;INT.el.play().catch(()=>{}).finally(()=>INT.att=0)}}else if(!INT.el.paused)INT.el.pause()}
  if(on){const G=r?p?.8:.3*(MORC[INT.i]||MORC[0]).v:.3;if(INT.G!=G){INT.G=G;eng.mus.gain.setTargetAtTime(G,ac.currentTime,.08)}}else INT.G=0;
  if(!on||p){eng.nt=ac.currentTime+.05;return}if(eng.nt<ac.currentTime-.3)eng.nt=ac.currentTime+.05;
@@ -67,5 +81,5 @@ addEventListener('keydown',e=>{if(e.repeat||mode!='play'||/INPUT|TEXTAREA/.test(
 TITLES.musique='Intercom';
 SHEETS.musique=()=>`<div class="li"><div><b>Musique en roulant</b><small>${TOUCH?'le bouton casque, en haut de l’écran':'touche J, puis L pour le morceau suivant'}</small></div>${seg('inton',[[1,'Oui'],[0,'Non']],+!!save.int)}</div>${iListe().map((n,i)=>`<div class="li"><div><b>${esc(n)}</b><small>${i<MORC.length?'écrit pour le jeu':'à toi'}</small></div>${btn('intp',i,i==INT.i?'Choisi':'Choisir',i==INT.i?'':'no')}</div>`).join('')}<div class="li"><div><b>Ta playlist${INT.fich.length?' : '+INT.fich.length+(INT.fich.length>1?' morceaux':' morceau'):''}</b><small>choisis jusqu’à 40 fichiers d’un coup, ils s’enchaînent. Ils restent sur ton appareil</small></div><label class="fic">Ajouter<input id="intF" type="file" accept="audio/*" multiple></label></div>${INT.fich.length?`<div class="li"><div><b>Retirer mes morceaux</b></div>${btn('intv',1,'Retirer','no')}</div>`:''}`;
 Object.assign(ACT,{intou(){openSheet('musique')},inton(v){intercom(!!+v)},intp(v){iPiste(+v)},intv(){iVide()}});
-$('sb').addEventListener('change',e=>{if(e.target.id=='intF')iAjoute(e.target.files)});
+$('sb').addEventListener('change',e=>{if(e.target.id=='intF')iAjoute(e.target.files);else if(e.target.id=='fonF')fonMet(e.target.files[0])});Object.assign(ACT,{fonv(v){save.fonv=+v},fonx(){fonVide()}});fonLis();
 iVue();iLis();
