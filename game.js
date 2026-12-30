@@ -6,7 +6,7 @@ const beam=(()=>{const m=new Mesher();m.halo(10,.06,0,8.500,2.4,'#665d3e');const
 /* ombre de contact sous chaque roue */
 const csh=[0,1,2].map(i=>{const o=new T.Mesh(new T.PlaneGeometry(i==2?1.7:.62,i==2?.55:.26),new T.MeshBasicMaterial({map:cshT,transparent:true,depthWrite:false,opacity:i==2?.55:1}));o.rotation.x=-PI/2;o.position.y=.045;o.renderOrder=1;slopeG.add(o);return o});
 let bikeKey='';
-function setBike(){charge(BK().id);const b=BK(),k=b.id+paintOf(b)+clefAt(b)+save.num+bloquee()+(b.scoot?'p'+(ups(b)[6]>0)+(ups(b)[7]>0):'');regleSC(b);ST=statsJeu();L=LV();if(k!=bikeKey){bikeKey=k;if(RIG){pitch.remove(RIG.g);if(!aniSort(RIG)){RIG.g.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose()});for(const m of RIG.own){m.map.dispose();m.dispose()}}}RIG=buildBike(b);if(bloquee())voile(RIG.g);pitch.add(RIG.g);quOmbres();inStudio()&&expose();FLIP=RIG.scrape+14.4*D;dial()}dress()}
+function setBike(){charge(BK().id);const b=BK(),k=b.id+paintOf(b)+clefAt(b)+save.num+bloquee()+(b.scoot?'p'+(ups(b)[6]>0)+(ups(b)[7]>0):'')+(aFM(b)?'fm':'');regleSC(b);ST=statsJeu();L=LV();if(k!=bikeKey){bikeKey=k;if(RIG){pitch.remove(RIG.g);if(!aniSort(RIG)){RIG.g.traverse(o=>{if(o.geometry&&!o.geometry.keep)o.geometry.dispose()});for(const m of RIG.own){m.map.dispose();m.dispose()}}}RIG=buildBike(b);leverFM(b);if(bloquee())voile(RIG.g);pitch.add(RIG.g);quOmbres();inStudio()&&expose();FLIP=RIG.scrape+14.4*D;dial()}dress()}
 
 /* ---------- particules : étincelles, poussière, fumée, eau ---------- */
 const NP=TOUCH?340:900,sp=[...Array(NP)].map(()=>({t:0,T:1,p:V(0,-99,0),v:V(0,0,0),c:[1,1,1],a:0,s0:.1,s1:.1,ad:0,g:0})),sg=new T.BufferGeometry();for(const[k,n]of[['position',3],['col',4],['dat',2]])sg.setAttribute(k,new T.BufferAttribute(new Float32Array(NP*n),n));
@@ -75,7 +75,7 @@ function motor(dt,bot){if(BK().elec)return moteurE(dt);if(BK().scoot)return mote
  return s.slip>.15?min(E>0?grip*.86:0,grip*.86):min(E,grip)}
 function kick(){if(mode!='play'||!(S.stall>0)||S.kk)return;S.kk=1;noise(500,.22,.5);setTimeout(()=>{S.kk=0;if(S.stall>0&&rnd()<.75){S.stall=0;S.rpm=.55;S.pt=0;noise(900,.3,.4)}else noise(260,.2,.4)},260)}
 function modeE(){if(!BK().elec)return;save.eco=!save.eco;persist();$('bMod').textContent=save.eco?'ÉCO':'SPORT';say(save.eco?'Mode Éco':'Mode Sport',1);tone&&eng&&chime(save.eco?[880,660]:[660,990])}
-function shift(d){if(BK().elec||BK().scoot)return;const n=ST.rat.length,g=clamp(S.gear+d,0,n-1);if(g==S.gear)return;S.gear=g;S.cut=d>0?.09:.05;clack()}
+function shift(d){if(BK().elec||BK().scoot)return;const n=ST.rat.length,g=clamp(S.gear+d,0,n-1);if(g==S.gear||!boiteOk(d))return;S.gear=g;S.cut=d>0?.09:.05;clack()}
 
 /* ---------- physique, pas fixe de 1/120 s ---------- */
 function step(dt){
@@ -86,11 +86,11 @@ function step(dt){
  if(CRS.on&&save.level<3&&s.th>.03){g*=clamp(1-(s.th-.03)*2.8-s.w*1.1,.1,1);b=max(b,clamp((s.th-.62)*2,0,.7))}
  if(tu&&s.th>RIG.scrape-.12){g=0;b=max(b,.7)}
  const nm_=sansM();if(nm_>.12||SM_.some(k=>tk.has(k))){g=0;ix*=.6;s.st*=.98}
- s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);if(s.panne)s.thr=0;
+ if(!bot){b=freinPas(dt,b);equilibre(dt)}s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);if(s.panne)s.thr=0;
  const rt=BK().route,sl=slope(s.s),cb=clamp(s.th/.6,0,1); // cabrée, la moto garde mieux son élan
  s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*(s.burn||s.air?0:1-.85*(s.piv||0)),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
   eb=BK().elec?(1-.85*nm_)*off_*min(1,s.v/3)*(save.eco?1.6:1.1):BK().scoot?(1-.85*nm_)*off_*min(1,s.v/3)*1.1:In.c?0:(1-.85*nm_)*off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
- s.v=max(0,s.v+(ax*(1+(rt?0:.45)*cb)-(ST.cx*s.v*s.v/ST.m+.2*min(1,s.v))*(1-(rt?-.8:.75)*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)*(1-.22*(s.blq||0))-(s.piv>.15?s.v*7*s.piv:0)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
+ s.v=max(0,s.v+(ax*(1+(rt?0:.45)*cb)-(ST.cx*(bot?1:vent())*s.v*s.v/ST.m+.2*min(1,s.v))*(1-(rt?-.8:.75)*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)*(1-.22*(s.blq||0))-(s.piv>.15?s.v*7*s.piv:0)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
  figPas(dt);const tw=max(...Object.values(wt));
  // couple autour de la roue arrière
  const G=L.g*ST.g,arm=sin(clamp(s.th+sl+PI/2-BAL,.3,PI-.3)),en=ax/9.81*arm*(1+[.75,.45,.15,0][save.level]*clamp(1.2-s.th*1.5,0,1))*(save.level?1:clamp(1.1-(s.th-BAL)*3.5,.25,1))+s.kick*.75*clamp(1.3-s.th*1.4,0,1)*min(1,ST.P/ST.m/70);
@@ -146,7 +146,7 @@ function draw(dt){tt+=dt;aniPas(dt);figMenu(dt);{const v=mode=='crash'?1:0;NB+=(
  noseDraw();pasDraw();crsImage(dt);fantImage(dt);if(cr&&CHU)chuteMoto();else if(CHU){CHU=null;roll.rotation.set(roll.rotation.x,0,0);pitch.rotation.set(0,0,pitch.rotation.z)}
  quadMaj();csh[0].scale.y=csh[1].scale.y=RIG.quad?4.6:1;csh[2].scale.y=RIG.quad?1.7:1;csh[1].position.x=RIG.WB;csh[1].material.opacity=clamp(1-S.th*4,0,1);csh[2].position.x=RIG.WB/2*cos(min(S.th,1.4));csh[2].material.opacity=.5*clamp(1-S.th*.8,0,1);for(const o of csh)o.visible=!cr;
  beam.position.x=S.th*2;beam.scale.set(1,1,1);beam.visible=!cr&&S.th<.9;
- if(!cr){visorStep(dt);pilote(dt);corps(dt);posteVif(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1));aniPose()};
+ freinVue();if(!cr){visorStep(dt);pilote(dt);corps(dt);posteVif(dt);pose(clamp(S.lean+(S.thr-S.brk)*.15,-1,1),S.th,tt,RIG.fork.rotation.y,home?0:clamp(S.ph*1.6,-1,1));aniPose()};
  if(MAP.free){for(const c of cars)if(c.on){c.o.position.set(c.X,0,c.Z);c.o.rotation.set(0,-c.H,0,'YXZ')}}else for(const c of cars)if(c.on){const q=place(c.s,c.lat);c.o.position.set(q.x,q.y,q.z);c.o.rotation.set(slope(c.s)*c.dir,-q.h+(c.dir<0?PI:0),0,'YXZ')}
  const h=P.h,f=V(sin(h),0,-cos(h)),r=V(cos(h),0,sin(h));
  if(S.scr&&!cr&&rnd()<.8){const q=V(P.x,P.y+.05,P.z).addScaledVector(f,-.5);if(LOOSE())puff(q,f.clone().multiplyScalar(S.v*.3).setY(1),1,MAP.surf=='neige'?'snow':MAP.surf=='sable'?'sand':'dust',1.2);else{if(rnd()<.18)spark(q,f.clone().multiplyScalar(S.v),1);if(rnd()<.6)puff(q,f.clone().multiplyScalar(S.v*.35),1,'gomme',.8)}}

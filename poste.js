@@ -36,9 +36,9 @@ function posteVif(dt){const p=PV,s=S,jeu=mode=='play',app=(a,b,k)=>a+(b-a)*(1-Ma
  // les compteurs modernes se balaient à la mise du contact
  if(jeu&&p.mo!='play'&&p.mo!='pause'&&p.mo!='revoir'){TBS.t=1.5;$('bKla').style.display=aKlaxon()?'':'none'}p.mo=mode;TBS.t=max(0,TBS.t-dt);
  if(s.gear!==p.g){p.g=s.gear;if(jeu&&!BK().scoot&&!BK().elec)p.gt=.34}p.gt=max(0,p.gt-dt);
- const libre=jeu&&!tk.size,b=libre?clamp(s.brk||0,0,1):0,c=libre?max(In.c||0,p.gt>0?sin(p.gt/.34*PI):0,s.v<.6&&!s.thr&&!BK().scoot&&!BK().elec?.9:0,BK().scoot?b*.8:0):0;
- p.pD=app(p.pD,b,16);p.pG=app(p.pG,c,18);p.eD=app(p.eD,b>.02||libre&&s.thr<.04&&s.v>2?1:0,b>.02?18:5);p.eG=app(p.eG,c>.02?1:0,c>.02?20:6);
- if(v){uDg.value.set(p.eG,lerp(v.k0,v.k1,p.pG),p.eD,lerp(v.k0,v.k1,p.pD));for(const l of v.l)l.o.rotation.y=(l.s>0?-1:1)*.165*(l.s>0?p.pD:p.pG)}else uDg.value.set(0,12,0,12);
+ const libre=jeu&&!tk.size,b=libre?clamp(s.brk||0,0,1):0,c=libre?max(In.c||0,p.gt>0?sin(p.gt/.34*PI):0,s.v<.6&&!s.thr&&!BK().scoot&&!BK().elec?.9:0,BK().scoot?b*.8:0):0,h_=jeu&&tk.size&&CMD&&CMD.ar&&CMD.mg&&(MAIN_AR(BK())||!CMD.pd)?clamp(s.brk||0,0,1):0;
+ p.pD=app(p.pD,b,16);p.pG=app(p.pG,max(c,h_),18);p.eD=app(p.eD,b>.02||libre&&s.thr<.04&&s.v>2?1:0,b>.02?18:5);p.eG=app(p.eG,max(c,h_)>.02?1:0,max(c,h_)>.02?20:6);
+ if(v){uDg.value.set(p.eG,lerp(v.k0,v.k1,p.pG),p.eD,lerp(v.k0,v.k1,p.pD));for(const l of v.l)l.o.rotation.y=(l.s>0?-1:1)*.165*(l.s>0?p.pD:p.pG*(v.fm&&h_>.02?0:1));if(v.fm)v.fm.rotation.y=.20*h_}else uDg.value.set(0,12,0,12);
  // clignotants : ils partent avec le virage en ville et s'arrêtent une fois la moto redressée
  const x=jeu&&MAP.free&&MAP.free!='mx'&&s.v>1.5&&s.v<17&&!tk.size&&s.th<.1?In.x:0,d=abs(x)>.30?Math.sign(x):0;if(d&&d!=p.cl){p.ct+=dt;if(p.ct>.12){p.cl=d;p.t=0;p.n=0;p.ct=0}}else if(d==p.cl)p.ct=0;if(p.cl){p.t+=dt;p.n=d==p.cl?0:p.n+dt;if(p.n>1.5&&p.t>2||!jeu)p.cl=0}
  const on=p.cl&&p.t%.72<.40?1:0;uCl.value.set(p.cl<0?on:0,p.cl>0?on:0);if(on!=p.son){p.son=on;if(p.cl&&ac&&save.cam==2&&BK().route)tone(on?1900:1400,on?1500:1100,.012,.010)}}
