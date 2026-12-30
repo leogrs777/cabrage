@@ -6,7 +6,7 @@ const figOn=()=>figPack().filter(Boolean).map(k=>by(TRICKS,k));
 let figS=-1,figV='';/* case choisie, figure montrée par le pilote */
 function figMet(id){const p=figPack(),i=p.indexOf(id);figV=id;if(i>=0){if(figS>=0&&figS!=i){p[i]=p[figS];p[figS]=id;figS=-1}else p[i]=null}else{let c=figS>=0?figS:p.indexOf(null);if(c<0)return say('Touche d’abord la case à remplacer',1.6);p[c]=id;figS=-1}save.pack=p}
 function figAchat(id){const p=figPack(),c=p.indexOf(null);if(c>=0&&!p.includes(id))p[c]=id;save.pack=p;figV=id}
-const figBtns=()=>figOn().map((t,i)=>`<button data-t="${t.id}">${TOUCH?'':(i+1)+'  '}${t.name}</button>`).join('');
+const figBtns=()=>figOn().map((t,i)=>`<button data-t="${t.id}">${PAD.on?glyphe(padL('f'+i)):TOUCH?'':(i+1)+'  '}${t.name}</button>`).join('');
 /* enchaînements : à placer dans l'ordre, sans reposer la roue */
 const CHAINE=[{n:'La classique',l:['knee','stand','duo'],p:500},{n:'Du sol au ciel',l:['drag','stand'],p:700},{n:'La totale',l:['duo','knee','stand','drag'],p:1500},{n:'Le funambule',l:['un','stand','fla'],p:1200},{n:'Le patron',l:['cro','dos','cas'],p:1200},{n:'Le voyageur',l:['side','can','high'],p:1800},{n:'Le grand spectacle',l:['stand','chr','sup'],p:2200}];
 function figSuite(s,id,mul){const q=s.seq=s.seq||[];if(q[q.length-1]!=id)q.push(id);let b=null;for(const c of CHAINE)if(c.l.length<=q.length&&c.l.every((k,i)=>q[q.length-c.l.length+i]==k)&&(!b||c.p>b.p)&&!(s.faits||(s.faits=[])).includes(c.n))b=c;if(!b)return false;s.faits.push(b.n);const p=b.p*mul;s.pot+=p;(save.ench=save.ench||{})[b.n]=(save.ench[b.n]||0)+1;say(b.n+' !   + '+nf(p),1.8);chime([660,880,1100,1320,1760]);return true}

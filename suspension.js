@@ -1,6 +1,7 @@
 // Suspensions et chaîne : bras oscillant, amortisseur, fourche qui coulisse, chaîne maillon par maillon
 // cotes en mètres depuis le sol : piv = axe du bras, a/b = attaches de l'amortisseur, c = pignon, r1/r2 = couronne/pignon, z = côté, pas = pas de chaîne
 const SUSP={yz125_2026:{piv:[.54,.445],a:[.52,.775],b:[.405,.405],c:[.585,.452],r1:.0985,r2:.027,z:-.066,pas:.0127,h:.0045,col:'chaine',av:.17,ar:.12},
+ dragster:{piv:[.60,.342],a:[.56,.50],b:[.40,.42],c:[.65,.375],r1:.1112,r2:.042,z:.186,pas:.01588,h:.0070,av:.05,ar:.012},
  s1000rr:{piv:[.610,.421],a:[.442,.615],b:[.471,.431],c:[.590,.421],r1:.1137,r2:.036,z:-.088,pas:.01588,h:.0062,av:.06,ar:.05},
  r1:{piv:[.557,.405],a:[.500,.64],b:[.380,.385],c:[.557,.405],r1:.1036,r2:.036,z:-.088,pas:.01588,h:.0062,av:.06,ar:.05},
  xt500:{piv:[.365,.370],a:[.248,.618],b:[.0645,.384],c:[.4586,.370],r1:.1112,r2:.032,z:-.088,pas:.01588,h:.0060,av:.14,ar:.11},

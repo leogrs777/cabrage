@@ -18,7 +18,7 @@ function recu(m){if(!m||typeof m!='object'||!estId(m.i)||m.i==AMI.id)return;let 
   const s0=a.n+a.b+a.e+a.h;a.vu=tt_();a.h=nb_(m.h,0,4e12,4e12);a.n=nomP(m.n);a.b=by(BIKES,m.b)?m.b:'yz125';a.p=PAINTS[m.p]?m.p|0:0;a.no=String(m.o??'').replace(/\D/g,'').slice(0,3)||'7';a.c=[0,1,2].map(k=>cou_(m.c?.[k]));a.e=m.e?1:0;a.w=nb_(m.w,0,1e5);a.s=nb_(m.s,0,1e9);a.cr=Array.isArray(m.r)&&m.r.length==6?m.r.map((v,k)=>nb_(v,k?0:-1,k?300:1e6)):null;a.g=vitGr(m.v,a);chRecu(a,m.t);
   if(nv){presente();diffuse();if(!AMI.cherche){toast(a.n,'a rejoint le groupe');chime([660,880])}}if(nv||s0!=a.n+a.b+a.e+a.h)majSalon();return}
  if(!a)return;
- if(m.k=='p'){a.vu=tt_();const q=a.q;q.push({t:tt_(),x:nb_(m.x,-1e6,1e6),y:nb_(m.y,-500,2000),z:nb_(m.z,-1e6,1e6),h:nb_(m.h,-1e4,1e4),l:nb_(m.l,-2,2),a:nb_(m.a,-1,7),v:nb_(m.v,0,150),s:nb_(m.s,0,1e7),r:nb_(m.r,-30,30)});if(q.length>12)q.shift();return}
+ if(m.k=='p'){a.vu=tt_();const q=a.q;q.push({t:tt_(),x:nb_(m.x,-1e6,1e6),y:nb_(m.y,-500,2000),z:nb_(m.z,-1e6,1e6),h:nb_(m.h,-1e4,1e4),l:nb_(m.l,-2,2),a:nb_(m.a,-1,7),v:nb_(m.v,0,450),s:nb_(m.s,0,1e7),r:nb_(m.r,-30,30)});if(q.length>12)q.shift();return}
  /* seul le chef choisit le lieu, lance la partie et retire quelqu'un */
  if(m.k=='salle'){if(chef()!=m.i||!by(MAPS,m.map)||!by(TIMES,m.time))return;const d=!AMI.S||AMI.S.go!=m.go,n={map:m.map,time:m.time,rain:!!m.rain,traf:m.traf?1:0,pub:m.pub?1:0,go:nb_(m.go,0,1e6),cc:nb_(m.cc,0,2)|0,mt:METEO[m.mt]?m.mt:'',m:nb_(m.m,0,6)|0},ch=JSON.stringify(n)!=JSON.stringify(AMI.S),pr=!AMI.S;AMI.S=n;AMI.cherche=0;if(ch){applique();if(d&&!pr&&n.go){openSheet('');partir()}else majSalon()}return}
  if(m.k=='vire'&&m.q==AMI.id&&chef()==m.i){quitte();toast('Groupe quitté','le chef du groupe t’a retiré')}}

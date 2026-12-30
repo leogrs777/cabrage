@@ -4,15 +4,15 @@ const CHA={pn:.35,mo:.5,fw:0,id:'',ap:-1,am:-1,dl:0,vm:.02};
 /* moteurs refroidis par air : ni radiateur ni ventilateur */
 const AIR_=['xt500','stunt','booster','zip','m103','grom'];
 /* sur sol dur, un pneu froid accroche moins, un pneu brûlant devient gras */
-const muPneu=()=>{if(LOOSE()||mode=='home')return 1;const k=[0,.05,.10,.15][save.level],t=CHA.pn;return 1-k*clamp((.62-t)/.42,0,1)-k*.8*clamp((t-1.08)/.2,0,1)};
+const muPneu=()=>{if(LOOSE()||mode=='home'||ST.fus)return 1;const k=[0,.05,.10,.15][save.level],t=CHA.pn;return 1-k*clamp((.62-t)/.42,0,1)-k*.8*clamp((t-1.08)/.2,0,1)};
 /* moteur trop chaud : il perd un peu de force */
-const forceCh=()=>mode=='home'?1:1-[0,.04,.10,.16][save.level]*clamp((CHA.mo-1.02)/.2,0,1);
+const forceCh=()=>mode=='home'||ST.fus?1:1-[0,.04,.10,.16][save.level]*clamp((CHA.mo-1.02)/.2,0,1);
 /* disques mouillés : le premier instant de freinage mord moins, puis ils sèchent */
 function freinEau(u,dt){const c=CHA;if(!save.rain||FLOC()){c.fw=max(0,c.fw-dt*.5);return 1}c.fw=clamp(c.fw+(u>.08?-2.6*u:.22)*dt,0,1);return 1-[0,.15,.28,.40][save.level]*c.fw}
 /* vent dans le casque, seulement en vue pilote */
 const ventCasque=()=>mode=='play'&&save.cam==2?lerp(.6,1.9,visA):1;
 const avise=(t,c)=>{if(CHA.dl>0||TU.on)return;CHA.dl=5;say(t,1.8);if(c)buzz(25)};
-function realPas(dt){const c=CHA,s=S,b=BK();c.dl=max(0,c.dl-dt);if(c.id!=b.id){c.id=b.id;c.pn=.35;c.mo=.5;c.ap=c.am=-1;c.fw=0}
+function realPas(dt){fusPas(dt);const c=CHA,s=S,b=BK();if(ST.fus){c.mo=min(c.mo,.9);c.pn=.8;c.id=b.id;return}c.dl=max(0,c.dl-dt);if(c.id!=b.id){c.id=b.id;c.pn=.35;c.mo=.5;c.ap=c.am=-1;c.fw=0}
  const sol=!s.air,eau=save.rain?1.8:1;
  // pneu : il chauffe en roulant, surtout quand il patine ou glisse ; la pluie le refroidit
  c.pn=clamp(c.pn+(sol?.0012*min(25,s.v)+.008*min(15,s.slip)+.0035*s.v*abs(s.sly)+.003*(s.blq||0)*s.v:0)*dt/(save.rain?1.5:1)-.018*eau*(1+.03*s.v)*(c.pn-.15)*dt,.15,1.35);

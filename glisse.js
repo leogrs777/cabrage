@@ -4,7 +4,7 @@ const muSol=()=>SOL().mu*ST.mu*(save.rain?.72:1)*(LOOSE()&&MP().surf!='neige'?.8
 /* part d'adhérence déjà prise par le virage, 0 à 1 */
 const latUse=()=>{const s=S,om=MAP.free?s.om||0:9.81*Math.tan(s.ph)/max(s.v,7)*.9;return clamp(abs(s.v*om)/(muSol()*9.81),0,.95)};
 /* adhérence restante pour accélérer, en newtons */
-const gripAr=()=>{const s=S,l=latUse();return muSol()*ST.m*9.81*sqrt(1-l*l)*(s.burn?.3:1)*(1-.72*(s.piv||0))};
+const gripAr=()=>{const s=S,l=latUse();return fusAir()+muSol()*ST.m*9.81*sqrt(1-l*l)*(s.burn?.3:1)*(1-.72*(s.piv||0))};
 function glisse(dt,bot){const s=S,lv=save.level,mu=muSol(),dur=!LOOSE(),lat=latUse(),sol_=s.th<.05&&!s.air;if(bot){s.sly=s.slr=s.piv=s.blq=0;return}
  // pivot sur place : guidon braqué, gaz ouverts, sans tirer vers l'arrière
  const veut=sol_&&s.v<3.4&&abs(s.st)>.38&&s.thr>.5&&s.lean<.35&&!(s.stall>0)&&s.cut<=0&&!TU.on?1:0;s.piv=(s.piv||0)+clamp(veut-(s.piv||0),-3.5*dt,5*dt);
