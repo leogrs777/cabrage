@@ -62,7 +62,7 @@ const BIKES=[
  // électrique : 10 kW en pointe, 295 N·m à la roue, 72 V 35 Ah, 0 à 50 en 2,5 s (fiche officielle 2026)
  M('surron','Light Bee X','surron',0,13.6,6000,6000,59,1.255,80,1,2026,'alu',0,{route:1,elec:1,cx:.30,rat:[1],nm:295,rr:.309}),
  // scooters 50 cm³ deux-temps à variateur : fiches d'origine, 45 km/h de série ; les préparations sont des ordres de grandeur
- M('stunt','Stunt Naked','mbk',49,3.67,6800,7600,87,1.202,45,1,2008,'acier',1,{route:1,scoot:1,cx:.30,rat:[1],price:1200,gain:1.1}),
+ M('stunt','Stunt phase 2','mbk',49,3.67,6800,7600,87,1.202,45,1,2016,'acier',1,{route:1,scoot:1,cx:.30,rat:[1],price:1200,gain:1.1}),
  M('booster','Booster Spirit','mbk',49,3.26,6500,7400,82,1.172,45,1,2010,'acier',1,{route:1,scoot:1,cx:.30,rat:[1],price:1300,gain:1.1}),
  M('zip','Zip 50','piaggio',49,3.4,6500,7400,84,1.20,45,1,2010,'acier',1,{route:1,scoot:1,cx:.29,rat:[1],price:1000,gain:1.1})];
 /* pièces d'un scooter : cylindre, pot, carburateur et variateur. Une pièce restée d'origine freine toutes les autres */
