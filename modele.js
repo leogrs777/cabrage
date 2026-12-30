@@ -27,49 +27,54 @@ const ARG={jante:{col:'#c9cdd0',metal:.85,rough:.3},garde:{col:'#f3f4f4'},plaque
  crf450:{bleu:{col:'#e0141a'},kit:{col:'#e0141a'},garde:{col:'#e0141a'},plaque:{col:'#e0141a'},cote:{col:'#0d1fb0'},jante:{col:'#151618',metal:.5,rough:.35},selle:{col:'#d21820'},selle_c:{col:'#d21820'},chaine:{col:'#6d6f70'}},
  kx450f:{bleu:{col:'#4ac814'},kit:{col:'#4ac814'},garde:{col:'#4ac814'},plaque:{col:'#4ac814'},cote:{col:'#4ac814'},jante:{col:'#151618',metal:.5,rough:.35},selle:{col:'#44b813'},selle_c:{col:'#44b813'},chaine:{col:'#6d6f70'}},
  rmz450:{bleu:{col:'#ffe000'},kit:{col:'#ffe000'},garde:{col:'#141517'},plaque:{col:'#ffe000'},cote:{col:'#ffe000'},jante:{col:'#151618',metal:.5,rough:.35},selle:{col:'#1c56b0'},selle_c:{col:'#17181a'},chaine:{col:'#6d6f70'}},
- yz85:{kit:{col:'#0a22c8'},cote:{col:'#f3f4f4'},garde:{col:'#f3f4f4'},plaque:{col:'#f3f4f4'},cadre:{col:'#1d1f22',metal:.3,rough:.45},selle:{col:'#0a1ea6'},selle_c:{col:'#17181a'},chaine:{col:'#9a8648'}},
- yz65:{kit:{col:'#0a22c8'},cote:{col:'#f3f4f4'},garde:{col:'#f3f4f4'},plaque:{col:'#f3f4f4'},cadre:{col:'#1d1f22',metal:.3,rough:.45},selle:{col:'#0a1ea6'},selle_c:{col:'#17181a'},chaine:{col:'#9a8648'}},
- kx85:{...ARG,bleu:{col:'#5fc81e'},kit:{col:'#5fc81e'},garde:{col:'#17191b'},jante:{col:'#17181a',metal:.5,rough:.35},cadre:{col:'#33363a',metal:.35,rough:.45},selle:{col:'#5fc81e'},selle_c:{col:'#26282d'}},
- kx60:{...ARG,bleu:{col:'#5fd01c'},kit:{col:'#5fd01c'},garde:{col:'#c3c7ca',metal:.6},cadre:{col:'#52b818',metal:.1,rough:.4},selle:{col:'#17191c'},selle_c:{col:'#1d2024'},bronze:{col:'#c6cacd',metal:.9,rough:.3},pot:{col:'#2a2a2c'}},
- cr85:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},cadre:{col:'#b4b8ba',metal:.6,rough:.4},selle:{col:'#2b2d31'},selle_c:{col:'#c4121b'}},
- rm85:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},cadre:{col:'#3a4a63',metal:.35,rough:.42},selle:{col:'#1a3f9c'},selle_c:{col:'#1b1d21'},bronze:{col:'#c6cacd',metal:.9,rough:.3}},
- rm60:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},garde:{col:'#c3c7ca',metal:.6},cadre:{col:'#8f979f',metal:.4,rough:.42},selle:{col:'#17191c'},selle_c:{col:'#1d2024'},bronze:{col:'#c6cacd',metal:.9,rough:.3},pot:{col:'#2a2a2c'}},
+ yz85:{kit:{col:'#0a22c8'},cote:{col:'#0a22c8'},garde:{col:'#141b45'},plaque:{col:'#0a22c8'},cadre:{col:'#1a1b1e',metal:.3,rough:.45},selle:{col:'#0a1fb4'},selle_c:{col:'#0a1fb4'},chaine:{col:'#9a8648'}},
+ yz65:{kit:{col:'#0a22c8'},cote:{col:'#0a22c8'},garde:{col:'#141b45'},plaque:{col:'#0a22c8'},cadre:{col:'#1a1b1e',metal:.3,rough:.45},selle:{col:'#0a1fb4'},selle_c:{col:'#0a1fb4'},chaine:{col:'#9a8648'}},
+ kx85:{...ARG,bleu:{col:'#43b81a'},kit:{col:'#43b81a'},cote:{col:'#43b81a'},plaque:{col:'#43b81a'},garde:{col:'#17191b'},jante:{col:'#17181a',metal:.5,rough:.35},cadre:{col:'#1d1f22',metal:.35,rough:.45},selle:{col:'#43b81a'},selle_c:{col:'#1b1c1f'}},
+ kx60:{...ARG,bleu:{col:'#5fd01c'},kit:{col:'#5fd01c'},cadre:{col:'#b9bfc4',metal:.6,rough:.36},selle:{col:'#17191c'},selle_c:{col:'#17191c'},pot:{col:'#2a2a2c'}},
+ cr85:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},cadre:{col:'#b4b8ba',metal:.6,rough:.4},selle:{col:'#1b1c1f'},selle_c:{col:'#cc131c'}},
+ rm85:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},garde:{col:'#17181a'},cadre:{col:'#343c4a',metal:.4,rough:.42},selle:{col:'#2450b4'},selle_c:{col:'#17181a'},bronze:{col:'#c6cacd',metal:.9,rough:.3}},
+ rm60:{...ARG,bleu:{col:'#ffe000'},kit:{col:'#ffe000'},cadre:{col:'#59636f',metal:.45,rough:.42},selle:{col:'#17191c'},selle_c:{col:'#17191c'},pot:{col:'#2a2a2c'}},
  rm125:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},selle:{col:'#24262b'},selle_c:{col:'#1a3a86'},cadre:{col:'#3a4a63',metal:.35,rough:.42},fonte:{col:'#7d8082'}}};
 /* petites cylindrées : k échelle, sy hauteur, j jantes et r roues (arrière, avant) en mètres réels */
 const PET={yz85:{k:.87,sy:1.05,j:[.189,.227],r:[.262,.281]},kx85:{k:.87,sy:1.02,j:[.189,.227],r:[.262,.281]},cr85:{k:.87,sy:1.03,j:[.189,.227],r:[.264,.283]},rm85:{k:.87,sy:1.03,j:[.189,.227],r:[.262,.281]},yz65:{k:.79,sy:1.07,j:[.163,.189],r:[.233,.241]},kx60:{k:.74,sy:1.04,j:[.163,.189],r:[.233,.241]},rm60:{k:.74,sy:1.04,j:[.163,.189],r:[.233,.241]}};
 /* la roue d'une 125 ramenée à un plus petit diamètre : moyeu et disque intacts, rayons raccourcis, pneu décalé */
 function roue(p,J,R1,R0){geoOf(p);const g=p.geo.clone(),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),r=Math.hypot(x,y);if(r<.137)continue;const a=.2105,b=J-.042,q=r<a?.137+(r-.137)*(b-.137)/(a-.137):r<.2525?r-.2525+J:J+(r-.2525)*(R1-J)/(R0-.2525);P.setXY(i,x*q/r,y*q/r)}g.keep=1;return{...p,geo:g}}
 const cc250=id=>by(BIKES,id).cc==250&&MODELS.moteur250;
-const MIX={},modelOf=id=>{if(by(BIKES,id).route)return MODELS[REAL[id]];if(MODELS[REAL[id]].seul)return MIX[id]||(MIX[id]={...MODELS[REAL[id]],WB:by(BIKES,id).wb});const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;const pr=n=='cr500'||n=='beta50';if(n=='beta50')m.mats.cote.role='a';if(/^(crf450|kx450f|yz450f|rmz450)$/.test(n))for(const k of['cote','garde'])m.mats[k].role='a';m.parts=[...y.parts.filter(p=>(!p.s||p.s==2&&!t4&&!gros&&!pr)&&!(SANS[n]&&SANS[n](p))).map(p=>n=='beta50'&&p.g=='bras'&&p.m=='alu'?{...p,m:'cadre'}:p),...(gros?gros.parts:[]),...m.parts];if(n=='crf450')m.parts=m.parts.map(p=>p.g=='chassis'&&p.m=='bleu'?{...p,m:'cote'}:p)}
+const MIX={},modelOf=id=>{if(by(BIKES,id).route)return MODELS[REAL[id]];if(MODELS[REAL[id]].seul)return MIX[id]||(MIX[id]={...MODELS[REAL[id]],WB:by(BIKES,id).wb});const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;const pr=n=='cr500'||n=='beta50';if(n=='beta50')m.mats.cote.role='a';if(/^(crf450|kx450f|yz450f|rmz450)$/.test(n))for(const k of['cote','garde'])m.mats[k].role='a';const ow=m.own;m.parts=[...y.parts.filter(p=>ow?!p.s&&!ow.includes(p.g):(!p.s||p.s==2&&!t4&&!gros&&!pr)&&!(SANS[n]&&SANS[n](p))).map(p=>n=='beta50'&&p.g=='bras'&&p.m=='alu'?{...p,m:'cadre'}:p),...(gros?gros.parts:[]),...m.parts];if(n=='crf450')m.parts=m.parts.map(p=>p.g=='chassis'&&p.m=='bleu'?{...p,m:'cote'}:p)}
  if(o){const R=o.r[0]/o.k,RF=o.r[1]/o.k;Object.assign(m,{k:o.k,sy:o.sy,R,RF,dy:RF-R-.007});m.parts=m.parts.map(p=>p.g=='arriere'?roue(p,o.j[0]/o.k,R,.332):p.g=='avant'?roue(p,o.j[1]/o.k,RF,.339):p)}return m};
 /* kits d'origine : x de .38 à 1.18 m, z de .57 à 1.04 m */
 function kitDe(id,base){const K=1280,cc=id.slice(2);id=REAL[id];if(id=='beta50')return kitBeta(base);return tex(2048,602,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
- for(const sd of[0,1]){const X=v=>sd?W-(v-.38)*K:(v-.38)*K,Y=z=>(1.04-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
+ for(const sd of[0,1]){const X=v=>sd?W-(v-.38)*K:(v-.38)*K,Y=z=>((PET[id]?1.09:1.04)-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
   t=(s,a,b,h,c,o={})=>{x.save();x.translate(X(a),Y(b));x.rotate((o.r||0)*(sd?1:-1));x.transform(1,0,o.k??-.3,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`${o.w||900} ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(o.s||1,1);if(o.b){x.lineWidth=h*K*.22;x.lineJoin='round';x.strokeStyle=o.b;x.strokeText(s,0,0)}x.fillStyle=c;x.fillText(s,0,0);x.restore()};
   const sz=(c,u)=>{const S=[[1,.42],[.25,1],[-1,.18],[.18,-.30],[-.30,-.55],[-1,-.12],[-1,-.42],[-.25,-1],[1,-.18],[-.18,.30],[.30,.55],[1,.12]];poly('#e0141c',...S.map(([a,b])=>[c[0]+(sd?-a:a)*u,c[1]+b*u]))},BK_='#0c0d0f',W_='#f6f7f8';
   // petites : tracé directement en pixels de la photo de profil
   const PH=(rx,ry,fx,wb,k,sy)=>{const s=wb/(fx-rx)/k;return{P:(c,...p)=>poly(c,...p.map(([a,b])=>[(a-rx)*s,.332+(ry-b)*s/sy])),T:(w,a,b,h,c,o)=>t(w,(a-rx)*s,.332+(ry-b)*s/sy,h*s,c,o),S:(a,b,u)=>sz([(a-rx)*s,.332+(ry-b)*s/sy],u*s)}};
-  if(id=='yz85'){const q=PH(161,419,652,1.258,.87,1.05),G='#4a5162';
-   q.P(G,[391,201],[414,197],[408,207],[384,207]);q.P(W_,[402,191],[507,198],[506,200],[400,193.5]);q.P(W_,[418,197],[505,201],[501,211],[414,206],[409,205]);
-   q.T('YZ',463,203,14,base,{s:2.1,b:W_});q.T(cc,397,202.5,6,W_,{s:1.2});q.P(G,[416,213],[484,217],[482,221],[425,219]);q.P(W_,[396,215],[478,224],[474,232],[440,230],[416,225],[430,225]);q.T('YAMAHA',458,227,7,base,{k:0});q.P('#1d2233',[400,237],[462,240],[457,246],[424,245]);q.T('GYTR',447,242.5,4.5,'#aab',{k:0})}
-  if(id=='yz65'){const q=PH(157,424,652,1.14,.79,1.07);
-   q.P('#101216',[350,224],[400,205],[446,226],[446,242],[415,240],[352,236]);q.P(W_,[404,197],[432,191],[446,196],[472,196],[466,204],[440,199],[420,203]);q.P('#2b93e6',[440,203],[517,208],[492,222],[470,214]);q.P(W_,[418,206],[438,203],[466,213],[505,212],[519,209],[504,230],[490,238],[446,236],[446,226]);
-   q.T('YZ',470,230,13,base,{s:1.7});q.T(cc,478,241,8,W_);q.P('#0b1230',[461,244],[492,241],[489,262],[470,259]);q.T('YAMAHA',474,249,5,W_,{k:0})}
-  if(id=='kx85'){const q=PH(152,404,636,1.265,.87,1.02);
-   q.P('#0f1110',[360,239],[397,230],[440,221],[512,225],[507,236],[492,262],[489,300],[470,302],[456,284],[442,262],[407,247]);q.P('#101312',[330,220],[377,197],[405,197],[420,199],[350,223]);q.T('Kawasaki',471,204.5,15,'#0f1110',{r:-.13,k:-.1,s:.95});
-   q.P(W_,[452,227],[474,236],[487,251],[484,252],[470,240]);q.P('#2f49b8',[462,230],[491,240],[488,250],[474,239]);q.T('KX',480,229,8,W_,{s:1.3,r:-.12});q.T(cc,484,237,6,W_,{s:1.2,r:-.12})}
+  if(id=='yz85'||id=='yz65'){const N='#0b1026',c2='#2f86e0';
+   poly(N,[.788,.916],[.804,.886],[.838,.870],[.932,.868],[.906,.889],[.868,.914]);poly('#4b4f58',[.800,.908],[.812,.889],[.842,.876],[.915,.874],[.896,.888],[.862,.906]);
+   poly(N,[.772,.800],[.88,.818],[.930,.814],[.945,.806],[.90,.799],[.80,.786]);
+   const g=x.createLinearGradient(0,Y(.795),0,Y(.68));g.addColorStop(0,'rgba(8,12,36,0)');g.addColorStop(.35,'rgba(8,12,36,.92)');g.addColorStop(1,'rgba(8,12,36,.95)');poly(g,[.80,.785],[.95,.798],[1.075,.790],[1.05,.735],[1.012,.692],[.958,.684],[.935,.704],[.905,.732],[.85,.746],[.80,.752]);
+   for(let k=0;k<5;k++)poly('#0a22c8',[.84,.785-k*.0055],[1.07,.795-k*.0055],[1.07,.7935-k*.0055],[.84,.7835-k*.0055]);
+   t('YZ',.965,.846,.034,N,{s:2.9,k:-.7,b:c2});t('YZ',.965,.846,.034,N,{s:2.9,k:-.7});t(cc,.780,.833,.013,N,{s:1.5,b:c2});t(cc,.780,.833,.013,N,{s:1.5});poly(W_,[1.035,.810],[1.052,.815],[1.066,.806],[1.056,.801],[1.053,.808]);
+   t('YAMAHA',.985,.757,.017,'#4a72ff',{k:0,s:.9});t('GYTR',.985,.738,.012,'#4a72ff',{s:1.2});t('MOTUL',.985,.722,.009,'#4a72ff',{k:0})}
+  if(id=='kx85'){const G='#0f1110',V_='#9be86a';
+   poly(G,[.725,.915],[.80,.926],[.93,.921],[1.02,.905],[.90,.899],[.80,.888]);poly(W_,[.718,.913],[.742,.913],[.806,.884],[.794,.884]);
+   t('KX',.925,.932,.040,G,{s:2.1,k:-.75,b:V_});t('KX',.925,.932,.040,G,{s:2.1,k:-.75});
+   poly(W_,[.845,.850],[.915,.884],[1.035,.778],[1.028,.774]);poly(G,[.858,.850],[.922,.884],[1.0,.884],[1.096,.866],[1.032,.782]);t(cc,1.005,.858,.024,base,{s:1.7,k:-.45,r:.12})}
   if(id=='cr500'){const q=PH(222,653,985,1.489,1,1),B_='#0d0e10';
    q.P(B_,[650,322],[690,313],[722,323],[742,341],[778,351],[776,378],[694,362],[688,338],[652,333]);q.P(B_,[692,367],[769,381],[773,392],[767,406],[712,399]);q.P(B_,[696,403],[767,410],[759,429],[718,426]);q.P(B_,[719,432],[757,434],[747,455],[735,459]);
    q.T('HONDA',733,349,17,'#f2c21a',{r:-.15,k:0,s:1.05,b:'#0d0e10'});q.T('500R',741,372,11.5,W_,{r:-.15,k:0,s:1.1})}
-  if(id=='cr85'){const q=PH(109,297,522,1.248,.87,1.08),B_='#0c0d0f';
-   q.P(B_,[314,100],[340,103],[372,113],[404,127],[431,131],[414,143],[392,143],[372,133],[350,124],[336,113]);q.P('#8d9298',[340,106],[372,117],[400,131],[424,133],[396,137],[372,128],[350,118]);q.P(B_,[228,150],[262,146],[318,150],[372,176],[355,173],[318,163],[270,154]);q.T('CR',372,122,17,'#fff',{b:B_,s:1.4,r:-.18});q.T(cc+'R',386,150,8,'#fff',{b:B_});q.T('HONDA',300,128,11,'#fff',{k:0,s:1.1,r:.28})}
-  if(id=='rm85'){
-   poly('#1b46ad',[.62,.872],[.80,.955],[.90,.985],[.97,.965],[.90,.845],[.80,.835]);poly('#fff',[.90,.985],[.945,.996],[1.0,.945],[.945,.845],[.90,.845],[.97,.955]);poly('#0f2c74',[.62,.868],[.80,.94],[.86,.90],[.78,.842]);
-   sz([.875,.895],.040);t('RM'+cc,.985,.80,.020,'#15357f',{k:-.2});t('SUZUKI',1.0,.70,.017,'#121315',{k:0,r:1.45})}
-  if(id=='kx60'){const q=PH(110,282,513,1.08,.74,1.13),B_='#0f1110';
-   q.P(W_,[270,134],[300,108],[352,112],[356,124],[330,138],[285,141]);q.P(B_,[290,118],[312,100],[320,112],[338,102],[332,116],[354,110],[340,124],[356,128],[318,130],[304,138],[300,124]);q.T('KX',325,123,13,W_,{b:B_,s:1.25});q.T(cc,346,134,9,B_);q.T('Kawasaki',384,162,11,B_,{k:0,r:1.5,s:.9});q.P(B_,[366,190],[400,192],[400,196],[366,194])}
-  if(id=='rm60'){const q=PH(110,282,513,1.08,.74,1.13),B_='#121315';
-   q.P(W_,[266,134],[300,110],[356,116],[348,140],[280,141]);q.P(B_,[262,134],[298,107],[356,113],[356,116],[300,111],[270,134]);q.P('#8d9298',[290,124],[330,120],[326,128],[284,130]);q.T('SUZUKI',335,95,12,B_,{k:0,r:-.1,s:1.05});q.S(336,117,9);q.T('RM'+cc,300,134,8,B_);q.T('SUZUKI',384,162,10,B_,{k:0,r:1.5})}
+  if(id=='cr85'){const B_='#0c0d0f',G='#c9cdd0';
+   poly(B_,[.755,1.0],[.835,.968],[.875,.930],[.93,.905],[1.0,.892],[1.045,.856],[1.075,.862],[1.126,.900],[1.06,.912],[.965,.922],[1.05,.930],[.945,.960],[1.0,.968],[.87,.995]);poly('#d6101a',[.86,.978],[.93,.962],[.985,.965],[.90,.985]);poly('#d6101a',[.90,.938],[.96,.924],[1.02,.930],[.93,.950]);
+   t('CR',.945,.852,.028,G,{b:B_,s:2.0,k:-.6,r:.10});t(cc+'R',1.012,.822,.019,G,{b:B_,s:1.4,k:-.5,r:.14})}
+  if(id=='rm85'){const R='#d3202a',B_='#121315';
+   poly(B_,[.655,.862],[.735,.882],[.80,.872],[.745,.930],[.845,.902],[.825,.965],[.885,.905],[.955,.925],[.865,.868],[.905,.848],[.80,.850]);poly(R,[.665,.870],[.74,.892],[.815,.884],[.76,.938],[.855,.912],[.842,.972],[.90,.918],[.945,.930],[.855,.880],[.89,.860],[.80,.862]);
+   sz([.905,.900],.026);t('RM'+cc,.880,.838,.019,B_,{s:1.2,k:-.4})}
+  if(id=='kx60'){const B_='#0f1110';
+   poly(W_,[.706,.972],[.752,1.012],[.905,.968],[.885,.915]);poly(B_,[.655,.950],[.700,.968],[.80,.940],[.885,.918],[.76,.930]);poly('#c9ccd0',[.61,.898],[.70,.905],[.85,.902],[.70,.880]);poly(B_,[.64,.892],[.72,.866],[.885,.907],[.80,.908],[.70,.897]);
+   t('Kawasaki',.812,.968,.031,B_,{k:-.05,r:.13,s:.92})}
+  if(id=='rm60'){const B_='#121315';
+   poly(W_,[.655,.945],[.735,.965],[.90,.935],[.86,.885],[.70,.880],[.60,.890]);poly('#b9bdc2',[.62,.905],[.72,.925],[.88,.910],[.85,.890],[.68,.885]);poly(B_,[.645,.952],[.735,.973],[.905,.943],[.735,.963]);poly(B_,[.60,.884],[.70,.873],[.86,.880],[.70,.866]);
+   t('SUZUKI',.835,1.005,.028,B_,{k:0,r:.05});sz([.835,.935],.031);t('RM',.735,.915,.021,B_,{s:1.4})}
   if(id=='yz450f'){
    poly('#1d49e6',[.62,.905],[.90,.935],[.90,.925],[.62,.899]);poly('#5fb6f0',[.60,.885],[.84,.905],[.84,.897],[.60,.880]);
    poly('#2f86e6',[.86,.845],[1.19,.838],[1.13,.800],[.95,.800]);poly('#58bdf0',[.93,.872],[1.16,.866],[1.175,.846],[.90,.850]);poly('#e6f2fc',[.945,.940],[1.03,.930],[1.13,.872],[1.02,.868],[.965,.885]);
@@ -246,7 +251,7 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
   else if(n=='feu_ar'){m=mk(d);m.emissive=C('#ff1414');m.emissiveIntensity=1.1;own.feu=m}
   else if(n=='kit'){m=mk(d,{color:0xffffff,map:uni?tex(64,64,x=>{x.fillStyle=A||d.col;x.fillRect(0,0,64,64)}):REAL[b.id]=='yz125_2026'?kitYZ(A||d.col,b.cc):kitDe(b.id,A||d.col)});own.push(m)}
   else if(n=='plaque'){m=mk(d,{color:0xffffff,map:tex(256,256,(x,W,H)=>{x.fillStyle=A||d.col;x.fillRect(0,0,W,H);x.save();x.translate(W*.5,H*.5);x.rotate(-PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=lum(A||d.col)>.35?'#101316':'#fff';x.font=`italic 800 118px ${FN}`;x.scale(1,.95);x.fillText(save.num||'',0,4);x.restore()})});own.push(m)}
-  else if(n=='selle_c'&&['cr125','crf450','cr85','cr500','kx450f','rmz450'].includes(REAL[b.id])){m=mk(d,{color:0xffffff,map:bandeau(b.id=='cr500'?'CR':b.id=='kx450f'?'Kawasaki':b.id=='rmz450'?'SUZUKI':'HONDA',A?shade(A):d.col,b.id!='kx450f'&&(b.t4||b.id=='cr500')?'#ffffff':'#101113',1024,128,60)});own.push(m)}
+  else if(n=='selle_c'&&['cr125','crf450','cr85','cr500','kx450f','rmz450','kx85','rm85'].includes(REAL[b.id])){m=mk(d,{color:0xffffff,map:bandeau(b.id=='cr500'?'CR':b.id=='kx450f'||b.id=='kx85'?'Kawasaki':b.id=='rmz450'||b.id=='rm85'?'SUZUKI':'HONDA',A?shade(A):d.col,b.id!='kx450f'&&(b.t4||b.id=='cr500'||b.id=='kx85'||b.id=='rm85')?'#ffffff':'#101113',1024,128,60)});own.push(m)}
   else if(n=='garde'&&REAL[b.id]=='rm125'){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
   else m=mk(A&&d.role?{...d,col:d.role=='a2'?shade(A):A}:A&&n=='jante'?{...d,col:c.rim&&c.rim!='#c9ced2'?A:A}:d);
   if(n=='selle'||n=='selle_c'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[ck]=habiller(m,b,z,!z&&(d.role||/^(kit|kit_rr|garde|plaque)$/.test(n)))};

@@ -21,6 +21,6 @@ function details(b,D_,g,F,rearW,frontW){const rt=!!b.route,k=rt?b.id:'cross',M=n
  if(rt){const vis=[];for(const[x,y]of VISR[b.id]||[])for(const s of[-1,1]){const H=toucher(Gc,x,y,s);if(!H)continue;const nz=H.face.normal.clone();if(nz.z*s<0)nz.negate();vis.push([H.point.clone(),nz])}
   if(vis.length){const A=new T.InstancedMesh(visG_,std({color:'#8d9296',roughness:.3,metalness:.9}),vis.length),B=new T.InstancedMesh(visC,std({color:'#0c0d0e',roughness:.8}),vis.length),q=new T.Quaternion(),m=new T.Matrix4(),u=V(1,1,1);vis.forEach(([p,n],i)=>{q.setFromUnitVectors(UP,n);m.compose(p,q,u);A.setMatrixAt(i,m);m.compose(p.clone().addScaledVector(n,.0017),q,u);B.setMatrixAt(i,m)});g.add(A,B)}}
  else{const an=.4594,t=b.brand=='yamaha'||b.brand=='kawasaki'?'KYB':'SHOWA';F.updateMatrixWorld(true);for(const s of b.id=='beta50'?[]:[-1,1]){for(const l of[.235,.25,.22]){const x=1.409-.4435*l+.0,y=.339+.8963*l-.332;if(pose_(F,Gf,x,y,s,.062,.023,ETQ.fourche(t),PI/2+an))break}}
-  for(const s of[1])for(const[x,y]of[[.93,.62],[.95,.60],[.90,.64]])if(pose_(g,Gc,x,y,s,.036,.018,ETQ.chassis()))break}}
+  for(const s of D_.own?[]:[1])for(const[x,y]of[[.93,.62],[.95,.60],[.90,.64]])if(pose_(g,Gc,x,y,s,.036,.018,ETQ.chassis()))break}}
 /* vis de carénage relevées sur les vues de profil (avant, hauteur) */
 const VISR={varg:[],xadv:[],tmax:[],m103:[],dt50:[],yfz450r:[],z900:[],xt500:[],grom:[],h2:[],panigale:[],r1:[],smcr:[],mt07:[],s1000rr:[],tenere:[],tracer:[],gs1250:[],surron:[[.62,.32],[.72,.42],[.54,.26],[.66,.56]]};
