@@ -1,5 +1,5 @@
 // Pilote vivant : visage et regard, plis des vêtements, tenue de cross de marque, gestes et enchaînements en douceur
-const PIL={yaw:0,yT:0,sal:0,salT:0,poi:0,poiT:0,pG:0,pD:0,cli:1.5,ferme:0,oeil:[],pau:[],sc:0,rep:0,arr:0};
+const PIL={vis:0,yaw:0,yT:0,sal:0,salT:0,poi:0,poiT:0,pG:0,pD:0,cli:1.5,ferme:0,oeil:[],pau:[],sc:0,rep:0,arr:0};
 /* ---------- plis : creusés là où le tissu se casse vraiment (hanche, genou, cheville, coude, taille) ---------- */
 const bosse=(x,c,l)=>Math.exp(-(((x-c)/l)**2)),pli=(x,w)=>{const q=x+w,f=q-Math.floor(q);return 1-abs(f*2-1)**1.7};
 const PLIP=surf(1024,4.2,(u,v)=>{const L=u>=.5?1:0,s=(u-L*.5)*1.12,t=v,a=2*PI*s,w=fb(u,v,6,9,4),w2=fb(u+.37,v*.6,11,7,3),g=vn(u*400,v*400,400,3)*.012;

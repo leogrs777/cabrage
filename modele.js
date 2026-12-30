@@ -401,7 +401,7 @@ function dress(){const w=save.wear,c1=COL[w.suit],c2=DARK(w.suit),pn=COL[w.pant]
  if(dou)tenueEquipe(EQ());else if(tenu()=='piste')pisteEquipe(EQ());else if(w.kit=='equipe')crossEquipe(EQ());
  RM.coque.map=RM.casque.map=hm;for(const n of['maillot','doudoune','pantalon','coque','casque']){RM[n].color.set(0xffffff);RM[n].needsUpdate=true}}
 
-function visorToggle(){save.vis=save.vis?0:1;persist();noise(save.vis?1800:1200,.05,.3)}
+function visorToggle(){const v=VISM.t<1.05?VISM.but:save.vis;if(mode=='play'){if(VISM.t<.5)return;Object.assign(VISM,{t:0,but:v?0:1,fait:0});return}save.vis=v?0:1;persist();noise(save.vis?1800:1200,.05,.3)}
 
 /* les 450 arrivent après l'accueil, pour que le jeu s'ouvre aussi vite qu'avant */
 /* une moto pèse 1 à 2 Mo : on ne charge que celle qu'on conduit ou qu'on regarde */

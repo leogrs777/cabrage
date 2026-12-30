@@ -19,7 +19,7 @@ function cadran(){const c=$('dc'),x=c.getContext('2d'),seul=save.cam==2&&!BK().s
 let msgT=0,msgP=false,toT=0;
 function say(t,d=1.2,soft){if(soft&&msgT>0&&!msgP)return;$('msg').textContent=t;$('msg').style.opacity=1;msgT=d;msgP=!!soft}
 function toast(a,b){$('toast').replaceChildren(a,Object.assign(document.createElement('b'),{textContent:b}));$('toast').classList.add('on');toT=3.2}
-function hud(dt){$('dial').hidden=!save.cpt;if(save.cpt)cadran();$('hud').classList.toggle('up',S.th>.22||tk.size>0);$('sc').textContent=nf(S.score);$('odo').textContent=((save.km[save.bike]||0)/1000).toFixed(1).replace('.',',')+' km au compteur'+(essOn()&&libre()&&MAP.free!='mx'?`, essence ${Math.round(plein_()*100)} %`:'');$('bKick').hidden=!(S.stall>0);$('hc').textContent=sousT();
+function hud(dt){$('dial').hidden=!save.cpt;if(save.cpt)cadran();$('hud').classList.toggle('up',mode=='play'||S.th>.22||tk.size>0);$('sc').textContent=nf(S.score);$('odo').textContent=((save.km[save.bike]||0)/1000).toFixed(1).replace('.',',')+' km au compteur'+(essOn()&&libre()&&MAP.free!='mx'?`, essence ${Math.round(plein_()*100)} %`:'');$('bKick').hidden=!(S.stall>0);$('hc').textContent=sousT();
  $('pot').style.opacity=S.wt>.3||S.nt>.15?1:0;if(S.nt>.15&&!S.wt){$('pt').textContent=nf(S.np);$('mul').textContent='stoppie'}if(S.wt){$('pt').textContent=nf(S.pot);$('mul').textContent='x'+S.mult+(S.bonus>1.05?' x'+S.bonus.toFixed(1).replace('.',','):'')}
  for(const b of $('trk').children)b.setAttribute('aria-pressed',tk.has(b.dataset.t));
  if(!TU.on&&mode=='play'&&S.th<.1&&S.thr>.8&&S.v>ST.vmax*.55)say(TOUCH?'Tire le joystick vers le bas en redonnant un coup de gaz':'Garde E enfoncé en redonnant un coup de gaz',.3,1);if((msgT-=dt)<0)$('msg').style.opacity=0}
