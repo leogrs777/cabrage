@@ -88,7 +88,7 @@ function step(dt){
  const nm_=sansM();if(nm_>.12||SM_.some(k=>tk.has(k))){g=0;ix*=.6;s.st*=.98}
  if(!bot){b=freinPas(dt,b);equilibre(dt)}s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);if(s.panne)s.thr=0;
  const rt=BK().route,sl=slope(s.s),cb=clamp(s.th/.6,0,1); // cabrée, la moto garde mieux son élan
- s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*(s.burn||s.air?0:1-.85*(s.piv||0)),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
+ s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*forceCh()*(s.burn||s.air?0:1-.85*(s.piv||0)),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
   eb=BK().elec?(1-.85*nm_)*off_*min(1,s.v/3)*(save.eco?1.6:1.1):BK().scoot?(1-.85*nm_)*off_*min(1,s.v/3)*1.1:In.c?0:(1-.85*nm_)*off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
  s.v=max(0,s.v+(ax*(1+(rt?0:.45)*cb)-(ST.cx*(bot?1:vent())*s.v*s.v/ST.m+.2*min(1,s.v))*(1-(rt?-.8:.75)*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)*(1-.22*(s.blq||0))-(s.piv>.15?s.v*7*s.piv:0)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
  figPas(dt);const tw=max(...Object.values(wt));
@@ -105,7 +105,7 @@ function step(dt){
  const ps=s.s;if(MAP.free){if(deplace(dt,bot,tw))return}else{s.lat+=s.lv*dt;s.s+=s.v*dt;s.d+=s.v*dt}const ed=MAP.edge;
  if(abs(s.lat)>ed){s.lat=clamp(s.lat,-ed,ed);s.yaw*=-.25;if(s.v>3)s.v=max(3,s.v-5*dt);if(!bot&&s.v>4)shake=max(shake,.08)}
  if(bot)return;
- essence(dt);const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE()){(save.boueT||={})[id_]=MAP.surf=='neige'?1:MAP.surf=='sable'?2:0;save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/2600)}else if(save.rain||(save.boueT||{})[id_]==1&&save.boue[id_]>0)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
+ realPas(dt);essence(dt);const dd=s.v*dt,id_=save.bike;save.km[id_]=(save.km[id_]||0)+dd;if(LOOSE()){(save.boueT||={})[id_]=MAP.surf=='neige'?1:MAP.surf=='sable'?2:0;save.boue[id_]=min(1,(save.boue[id_]||0)+dd*(1+s.slip*.25)/2600)}else if(save.rain||(save.boueT||{})[id_]==1&&save.boue[id_]>0)save.boue[id_]=max(0,(save.boue[id_]||0)-dd/900);cumul('dist',dd);if(TM=='nuit')cumul('night',dd);if(save.rain)cumul('rain',dd);
  // la cagnotte n'est acquise qu'une fois la roue reposée
  if(s.th>12*D&&s.v>1.5&&!s.air){s.wt+=dt;s.wd+=dd;s.mult=min(10,1+floor(s.wt/3));
   const T_=TRICKS.reduce((q,t)=>q+wt[t.id]*t.bonus*(t.id=='drag'&&s.th<RIG.scrape-.14?0:1),0);s.bonus=(1+T_)*(pasOn()?1.4:1)*(DUO.on?2:1)*(s.scr?2:1)*(1+.15*min(8,max(0,s.combo-1)));s.pot+=s.v*(.4+s.th/BAL)*s.mult*L.pts*s.bonus*dt;

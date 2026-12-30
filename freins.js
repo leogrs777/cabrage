@@ -16,7 +16,7 @@ function freinPas(dt,b){const s=S,m=BK(),c=CMD=commandes(m);dirT=max(0,dirT-dt);
  if(b>.3&&s.v>.5&&!k)dit(MAIN_AR(m)?'Main gauche lâchée : pas de frein arrière':!c.pd&&!c.mg&&aFM(m)?'Ni pied ni main : pas de frein arrière':'Pied droit levé : pas de frein arrière');
  // le frein arrière chauffe quand on le traîne, et mord moins une fois brûlant
  const u=b*k,h0=s.fch||0;s.fch=clamp(h0+(u*s.v*(leve?.0062:.0022)-.045*(1+s.v/22)*h0)*dt,0,1.2);if(h0<.8&&s.fch>=.8)dit('Frein arrière brûlant : il mord moins',1.6);
- return u*(1-.45*clamp((s.fch-.7)/.35,0,1))}
+ return u*freinEau(u,dt)*(1-.45*clamp((s.fch-.7)/.35,0,1))}
 /* debout, on prend le vent ; allongé, moins */
 const vent=()=>1+.42*(wt.stand+wt.fla)+.18*(wt.gen+wt.un+wt.knee)+.25*(wt.duo+wt.chr)-.16*wt.sup-.10*wt.cer;
 /* équilibre : trop lent sans les mains, ou debout sur une selle mouillée */
