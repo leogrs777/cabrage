@@ -17,7 +17,7 @@ const TINTS={paris:{jour:{dp:[-.38,.86,-.34],si:3.3,ex:1.1,gr:'#8a8375'}},newyor
  neige:{jour:{top:'#2f6cb8',mid:'#8fb8dc',hor:'#e3edf6',gr:'#c9d6e6',si:2.5,ex:.80,cl:.42},soir:{hor:'#f2b8a0',gr:'#a9b2cc',fog:'#cbbcc6',ex:.90},nuit:{gr:'#28324a',ex:1.5,sun:'#b9ccff',si:.75}},
  desert:{jour:{top:'#2d6fb8',mid:'#86b6d6',hor:'#f0dcc0',gr:'#a8764c',sun:'#fff0d2',si:3.7,cl:.08,ex:.92},soir:{hor:'#ff9a52',mid:'#c98a86',gr:'#7c4a30',fog:'#e09a68',cl:.18},nuit:{hor:'#3a2f3e',gr:'#1c1512',cl:.05}},
  foret:{jour:{mid:'#7fa6a8',hor:'#d3e0c4',gr:'#3c4a2a',sun:'#fff3cf',si:3.4,ex:1.12,cl:.3},soir:{gr:'#4a3f28',fog:'#c79f72',ex:1.18},nuit:{gr:'#0c120c'}}};
-const pal=()=>{const t=TINTS[MAP.id]?.[TM];return t?{...PAL[TM],...(MAP.fog&&TM=='jour'?{fog:MAP.fog}:{}),...t}:PAL[TM]};
+const pal=()=>metPal(pal0()),pal0=()=>{const t=TINTS[MAP.id]?.[TM];return t?{...PAL[TM],...(MAP.fog&&TM=='jour'?{fog:MAP.fog}:{}),...t}:PAL[TM]};
 const hemi=new T.HemisphereLight(0xffffff,0xffffff,.05),sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1536:2048,TOUCH?1536:2048);
 Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:160});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=2.2;scene.add(hemi,sun,sun.target);scene.fog=new T.Fog(0xffffff,40,430);
 const far=new T.Group();scene.add(far);
@@ -41,7 +41,7 @@ const pm=new T.PMREMGenerator(gl);let er=null,envW=null,envS=null;
 function ambience(){const P=pal(),r=save.rain,n=TM=='nuit',g=n?'#0c111c':'#767f88',k=r?.8:0,q=h=>mixc(h,g,k);uWet.value=r&&!FLOC()?1:0;
  skyU.top.value.copy(q(P.top));skyU.mid.value.copy(q(P.mid));skyU.hor.value.copy(q(P.hor));skyU.gr.value.copy(C(P.gr));skyU.sc.value.copy(C(P.sun)).multiplyScalar(P.sc*(r?.12:1));skyU.sd.value.set(...P.dp).normalize();skyU.cl.value=r?.85:P.cl;skyU.st.value=n&&!r?1:0;skyU.nu.value=n?1:0;
  skyC.update(gl,skyS);const old=er;er=pm.fromCubemap(skyRT.texture);old?.dispose();envW=er.texture;
- const F=r?mixc(P.fog,g,.7):C(P.fog);scene.fog.color.copy(F);scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1);
+ const F=r?mixc(P.fog,g,.7):C(P.fog);scene.fog.color.copy(F);scene.fog.near=(r?15:35)*min(1,metF()*.9);scene.fog.far=metF()*(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1);
  facInt();
  {const w=['mer','miami','dunes'].includes(MAP.id);plane.material=w?seaMat:landMat;seaMat.color.copy(C(n?'#04101c':MAP.id=='miami'?'#0e6a78':'#0d3a47'))}landMat.color.copy(C({mont:'#4c5f38',auto:'#7d7446',cross:'#51652f',ville:'#5d5f62',parking:'#5a5c5f',mer:'#fff'}[MAP.id]||MAP.land));
  haloMat.color.setScalar(n?1.1:r?.4:0);haloMat.visible=n||r;glowMat.color.setScalar(n?3:TM=='soir'?1.6:.9);rain.visible=r&&!FLOC();flakes.visible=FLOC();skyline();stage(true)}
@@ -57,7 +57,7 @@ const studio=new T.Group();studio.visible=false;scene.add(studio);
 let onStage=null;const inStudio=()=>mode=='home'&&sheet!='lieux';
 /* bascule entre le garage et le monde */
 function stage(force){const s=inStudio();if(s==onStage&&!force)return;onStage=s;if(s&&typeof garage=='function'){garage();expose()}const P=pal(),r=save.rain;studio.visible=s;far.visible=!s;for(const o of chunks.values())o.visible=!s;scene.environment=s?envS:envW;scene.background=s?C('#050607'):skyRT.texture;
- if(s){sun.color.copy(C('#fff4e6'));sun.intensity=1.7;sun.shadow.radius=4;EXPO.value=1.12;hemi.intensity=0;scene.fog.near=1e4;scene.fog.far=2e4}else{sun.color.copy(C(P.sun));sun.intensity=P.si*(r?.22:1);sun.shadow.radius=2.2;EXPO.value=P.ex*(r?1.15:1);hemi.color.copy(C(P.mid));hemi.groundColor.copy(C(P.gr));hemi.intensity=TM=='nuit'?.4:.3;scene.fog.near=r?15:35;scene.fog.far=(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1)}rain.visible=r&&!s&&!FLOC();flakes.visible=!s&&FLOC();snap=true}
+ if(s){sun.color.copy(C('#fff4e6'));sun.intensity=1.7;sun.shadow.radius=4;EXPO.value=1.12;hemi.intensity=0;scene.fog.near=1e4;scene.fog.far=2e4}else{sun.color.copy(C(P.sun));sun.intensity=P.si*(r?.22:1);sun.shadow.radius=2.2;EXPO.value=P.ex*(r?1.15:1);hemi.color.copy(C(P.mid));hemi.groundColor.copy(C(P.gr));hemi.intensity=TM=='nuit'?.4:.3;scene.fog.near=(r?15:35)*min(1,metF()*.9);scene.fog.far=metF()*(r?280:470)*(MAP.free&&MAP.free!='mx'?(TOUCH?.46:.62):1)}rain.visible=r&&!s&&!FLOC();flakes.visible=!s&&FLOC();snap=true}
 
 /* pluie : des traits qui suivent la caméra */
 const NR=700,rp=new Float32Array(NR*6),rq=[...Array(NR)].map(()=>[(rnd()-.5)*26,rnd()*13,(rnd()-.5)*30]),rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3));
@@ -241,7 +241,7 @@ function world(s,all){if(MAP.free)return mondeLibre(all);const a=floor(s/CL)-1,b
  for(const[k,o]of chunks){o.visible=!inStudio()&&k*CL+CL>s-34;const nr=k*CL<s+34&&k*CL+CL>s-28,tf=k*CL<s+95,vc=k*CL<s+42;if(o.nr!=nr||o.tf!=tf||o.vc!=vc){o.nr=nr;o.tf=tf;o.vc=vc;for(const c of o.children){if(c.userData.pres)c.visible=vc;if(c.userData.loin)c.visible=!vc;c.castShadow=nr&&!!c.userData.cs;if(c.userData.tf)c.visible=tf}}}}
 let built='';
 /* applique lieu, heure et météo ; ne reconstruit que si quelque chose a changé */
-function setWorld(s){const k=save.map+save.time+save.rain+avecV()+CRS.on;if(k!=built){built=k;MAP=MP();TM=save.time;for(const[i,o]of[...chunks])drop(i,o);monument();ambience();for(const c of cars)c.o.halo.visible=haloMat.visible}world(s,true)}
+function setWorld(s){const k=save.map+save.time+save.rain+avecV()+CRS.on+met();if(k!=built){built=k;MAP=MP();TM=save.time;for(const[i,o]of[...chunks])drop(i,o);monument();ambience();for(const c of cars)c.o.halo.visible=haloMat.visible}world(s,true)}
 
 /* ---------- trafic ---------- */
 const cars=[...Array(16)].map((_,i)=>{const type=i%8==7?'truck':['car','suv','van','citadine'][i%4],o=carMesh(CARC[i%8==7?1+i%3:i%8],type);return{o,on:false,len:o.len,truck:type=='truck'}});

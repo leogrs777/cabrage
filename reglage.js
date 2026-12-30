@@ -19,7 +19,7 @@ function reglee(b,s){const a=atel(b),d=(a.de|0);if(b.elec){const k=accord(b,1);s
  s.at=TPOT(b)?a.pt|0:0;return s}
 /* ---------- habillage ---------- */
 const FINI={brillant:'Brillant',mat:'Mat',nacre:'Nacré',chrome:'Chromé',carbone:'Carbone'},FPOT={o:'D’origine',titane:'Titane',bleui:'Titane bleui',noir:'Noir',carbone:'Carbone',or:'Doré'};
-const perso=b=>{const a=save.at&&save.at[b.id];return a&&!(POL.peint&&POL.peint.id==b.id)?a:null},clefAt=b=>{const a=perso(b);return a?[a.a,a.j,a.c,a.s,a.r,a.f,a.pf,a.uni,changeSil(b)?a.pt|0:0,a.jm|0,a.dm|0].join():''};
+const perso=b=>{if(VIS)return VIS.at;const a=save.at&&save.at[b.id];return a&&!(POL.peint&&POL.peint.id==b.id)?a:null},clefAt=b=>{const a=perso(b);return a?[a.a,a.j,a.c,a.s,a.r,a.f,a.pf,a.uni,changeSil(b)?a.pt|0:0,a.jm|0,a.dm|0].join():''};
 const zoneAt=(n,g)=>/^jante/.test(n)?'j':/^cadre/.test(n)?'c':/^selle/.test(n)?'s':g=='ressort'&&!/acier|gris_rr/.test(n)?'r':(g=='chassis'||g=='pot0'||g=='pot1')&&/^(pot|sil|titane|inox|titane_rr|silencieux_gs|carbone)$/.test(n)?'p':'';
 let TRESSE=null;const tresse=()=>TRESSE||(TRESSE=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,16);x.fillStyle='#8d9094';for(const[i,j]of[[0,0],[4,4],[8,8],[12,12]]){x.fillRect(i,j,8,4);x.fillRect(i-16,j,8,4)}return c})());
 function habiller(m,b,z,coque){const a=perso(b);if(!a)return m;const col=z&&z!='p'&&a[z];if(col)m.color.copy(C(col));

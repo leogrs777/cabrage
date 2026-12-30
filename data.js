@@ -133,7 +133,7 @@ if(save.tricks.includes('leg')){save.tricks=save.tricks.filter(k=>k!='leg');save
 const persist=()=>store.set('save',save);
 const by=(a,id)=>a.find(x=>x.id==id)||a[0];
 for(const m of MAPS)if(!m.price&&!save.maps.includes(m.id))save.maps.push(m.id);
-const BK=()=>by(BIKES,save.bike),MP=()=>by(MAPS,save.map),ups=b=>[...(save.up[b.id]||[]),0,0,0,0,0,0,0,0].slice(0,8),owns=(l,id)=>save.free||save[l].includes(id);
+let VIS=null;const BK=()=>by(BIKES,VIS?VIS.b:save.bike),MP=()=>by(MAPS,save.map),ups=b=>[...(save.up[b.id]||[]),0,0,0,0,0,0,0,0].slice(0,8),owns=(l,id)=>save.free||save[l].includes(id);
 const LV=()=>LEVELS[save.level]||LEVELS[0];
 /* caractéristiques réelles : moto + améliorations + météo. P en watts, m avec un pilote de 72 kg */
 const usee=b=>(save.casse&&save.casse[b.id])||0;function abime(q){save.casse=save.casse||{};const i=save.bike;save.casse[i]=min(1,(save.casse[i]||0)+q);persist()}

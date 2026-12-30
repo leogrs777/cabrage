@@ -150,7 +150,9 @@ let LENS=0,NB=0;let RT=null,GQ=save.gfx;const EXPO={value:1};
 function targets(){if(RT)for(const k in RT)RT[k].dispose();RT=null;if(!GQ||!half)return;const s=gl.getDrawingBufferSize(new T.Vector2()),w=s.x,h=s.y,o={type:HF,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,stencilBuffer:false},m=new T.WebGLMultisampleRenderTarget(w,h,{...o,stencilBuffer:true});m.samples=QL[QU.n].s||2;
  const R_=(d)=>new T.WebGLRenderTarget(max(8,w>>d),max(8,h>>d),{...o,depthBuffer:false});RT={m,a:R_(2),b:R_(2),c:R_(4),d:R_(4)}}
 const blit=(m,to)=>{QM.material=m;gl.setRenderTarget(to);gl.render(QS,QC)};
-function present(speed=0){if(!RT){gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=EXPO.value*1.05;gl.setRenderTarget(null);gl.render(scene,cam);return}
- gl.toneMapping=T.NoToneMapping;gl.setRenderTarget(RT.m);gl.render(scene,cam);const inf=[gl.info.render.calls,gl.info.render.triangles];gl.shadowMap.autoUpdate=false;const{m,a,b,c,d}=RT;
+/* téléphone arrêté ou au garage : les ombres ne bougent presque pas, on les recalcule trois fois moins */
+let ombN=0;function ombreOu(){gl.shadowMap.autoUpdate=!TOUCH||S.v>.4||mode=='crash'||mode=='revoir'||ombN<20||ombN%3==0;ombN=S.v>.4?0:ombN+1}
+function present(speed=0){if(!RT){ombreOu();gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=EXPO.value*1.05;gl.setRenderTarget(null);gl.render(scene,cam);return}
+ ombreOu();gl.toneMapping=T.NoToneMapping;gl.setRenderTarget(RT.m);gl.render(scene,cam);const inf=[gl.info.render.calls,gl.info.render.triangles];gl.shadowMap.autoUpdate=false;const{m,a,b,c,d}=RT;
  pBright.uniforms.t.value=m.texture;pBright.uniforms.px.value.set(1/m.width,1/m.height);blit(pBright,a);const bl=(s,t,x,y)=>{pBlur.uniforms.t.value=s.texture;pBlur.uniforms.d.value.set(x/s.width,y/s.height);blit(pBlur,t)};
  bl(a,b,1,0);bl(b,a,0,1);bl(a,c,1,0);bl(c,d,0,1);bl(d,c,1.6,0);bl(c,d,0,1.6);const u=pOut.uniforms;u.t.value=m.texture;u.b1.value=a.texture;u.b2.value=d.texture;u.ex.value=EXPO.value;u.sp.value=speed;u.tm.value=uT.value%1;u.fe.value=LENS;u.nb.value=NB;blit(pOut,null);gl.shadowMap.autoUpdate=true;present.info=inf}

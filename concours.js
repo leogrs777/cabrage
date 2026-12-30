@@ -1,6 +1,6 @@
 // Concours de wheeling entre amis : cinq manches de trente secondes, tout le monde en même temps, le plus long wheeling marque le plus de points
 const CCR={m:0,go:-1,t:0,best:0,cur:0,r:[0,0,0,0,0],k:-1,fin:0,sig:''},CCN=5,CCAV=4,CCD=30,CCP=7,CCPT=[5,3,2,1,1,1,1,1];
-const ccOn=()=>!!(AMI.code&&AMI.S&&AMI.S.cc&&AMI.S.m>0),ccMoi=()=>[CCR.go,...CCR.r.map(v=>Math.round(v*10))];
+const ccOn=()=>!!(AMI.code&&AMI.S&&AMI.S.cc==1&&AMI.S.m>0),ccMoi=()=>[CCR.go,...CCR.r.map(v=>Math.round(v*10))];
 /* tout le monde calcule les mêmes points à partir des mêmes temps */
 function ccClasse(){const L=[{n:nomP(save.pseudo),moi:1,i:AMI.id,r:CCR.r.map(v=>Math.round(v*10)/10)},...[...AMI.L.values()].map(a=>({n:a.n,i:a.i,r:a.cr&&a.cr[0]==CCR.go?a.cr.slice(1).map(v=>v/10):[0,0,0,0,0]}))];for(const a of L)a.pt=0;
  for(let m=0;m<CCN;m++){if(m+1>CCR.m||m+1==CCR.m&&CCR.t<CCAV+CCD)continue;for(const a of L)if(a.r[m]>0)a.pt+=CCPT[L.filter(b=>b.r[m]>a.r[m]).length]||0}

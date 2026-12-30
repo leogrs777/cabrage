@@ -1,6 +1,6 @@
 // Dérapages : l'adhérence du pneu arrière se partage entre pousser, freiner et tourner
 // s.sly = angle entre la moto et sa trajectoire (positif : l'avant pointe à droite) ; s.slr sa vitesse ; s.piv = pivot sur place ; s.blq = roue arrière bloquée
-const muSol=()=>SOL().mu*ST.mu*(save.rain?.72:1)*(LOOSE()&&MP().surf!='neige'?.86:1);
+const muSol=()=>SOL().mu*ST.mu*(save.rain?.72:1)*(LOOSE()&&MP().surf!='neige'?.86:1)*metMu();
 /* part d'adhérence déjà prise par le virage, 0 à 1 */
 const latUse=()=>{const s=S,om=MAP.free?s.om||0:9.81*Math.tan(s.ph)/max(s.v,7)*.9;return clamp(abs(s.v*om)/(muSol()*9.81),0,.95)};
 /* adhérence restante pour accélérer, en newtons */

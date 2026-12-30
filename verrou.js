@@ -1,5 +1,5 @@
 // Motos à débloquer : silhouette noire et floue, cadenas, nom caché ; tout se révèle à l'achat. Et le mode sans voitures.
-const bloquee=id=>!owns('owned',id||save.bike),nomDe=b=>b.name;
+const bloquee=id=>!VIS&&!owns('owned',id||save.bike),nomDe=b=>b.name;
 const SILM=new T.MeshBasicMaterial({color:0x040506,side:T.DoubleSide}),SILV=new T.MeshBasicMaterial({visible:false});
 /* on ne garde que la forme : ni couleur, ni logo, ni écran */
 function voile(g){g.traverse(o=>{if(!o.isMesh)return;const m=Array.isArray(o.material)?o.material[0]:o.material;o.material=m&&m.transparent&&m.opacity<.4?SILV:SILM;o.castShadow=true;o.receiveShadow=false})}
