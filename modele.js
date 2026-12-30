@@ -276,46 +276,6 @@ var STK;function autocoll(){const mk_=()=>{const c=document.createElement('canva
  for(const p of platA){const s=p.position.z<0?-1:1;const g=p.geometry;pose_(g,V(-.004,-.004,0),V(0,0,s),.074,.074,s*-.62,STK.b,p)}}
 let stkK='';function colle(id){if(id==stkK)return;stkK=id;if(id=='non')return;const im=new Image();im.onload=()=>{if(stkK!=id)return;for(const[m,y,h]of[[STK.a,0,256],[STK.b,256,512]]){const c=m.map.image;c.height=h;c.getContext('2d').drawImage(im,0,y,512,h,0,0,512,h);m.map.dispose();m.map.needsUpdate=true}};im.src='stickers/'+id+'.webp'}
 function ik(a,b,l1,l2,bend,o=ve){vd.subVectors(b,a);let d=vd.length()||.001;const x=clamp((d*d+l1*l1-l2*l2)/(2*d),0,min(d,l1*.9995));vd.multiplyScalar(1/d);const h=sqrt(max(1e-5,l1*l1-x*x));bend.addScaledVector(vd,-bend.dot(vd)).normalize();pol.copy(bend);return o.copy(a).addScaledVector(vd,x).addScaledVector(bend,h)}
-let RIG,wt={stand:0,knee:0,hand:0,duo:0,self:0,mill:0,high:0,side:0,sup:0,drag:0},footD=0,hipS=V(0,0,0);const mR=new T.Matrix4(),eu=new T.Euler(),be=V(0,0,0);
-/* back : -1 (avant) à 1 (arrière) ; th : angle de la moto ; sr : angle du guidon ; ln : regard et déhanché dans les virages */
-const tw_=new T.Matrix4();
-function pose(back,th,t,sr=0,ln=0){const wt=doux(),k=RIG,s=wt.stand,kn=wt.knee*(1-s),du=wt.duo,c=back*.5+.5,sy=k.seat.y,pk=k.k,HT=CO.T,IH=1/HT,cw=CO.W;ln*=CO.ln;rider.scale.setScalar(HT);
- let hx=lerp(k.hip.x-.19*max(0,back)*pk+.07*max(0,-back),k.seat.x-.04-.10*c+.76*sin(th*.55),s),hy=lerp(k.hip.y+.045-.03*back,sy+.12+lerp(.78,.72,c)*HT*cos(th*.55),s)-.12*wt.drag,hz=-.16*wt.drag+ln*.05;const hi=wt.high,am=wt.side,su=wt.sup,lib=1-min(1,hi+am+su);
- if(hi){hx=lerp(hx,k.grip.x-.36,hi);hy=lerp(hy,max(sy+.15,k.grip.y-.20),hi)}if(am){hx=lerp(hx,k.seat.x+.02,am);hy=lerp(hy,sy+.13,am);hz-=.06*am}if(su){hx=lerp(hx,k.seat.x-.30,su);hy=lerp(hy,sy+.20,su)}
- 
- if(kn){hx=lerp(hx,k.seat.x+.02-.05*back,kn);hy=lerp(hy,min(sy+.36,k.peg.y+.79),kn);hz+=.085*kn}
- hx+=CO.x-.05*CO.deb;hy+=CO.y+.15*CO.deb+(HT-1)*.12;
- rider.position.set(hx,hy,hz);
- let a=-lerp(.80,.14,c)-th*.26-(1-pk)*.5;a=lerp(a,-.62-th*.2,s);a=lerp(a,-.45-th*.35,kn);a=lerp(a,-.02-th*.3,hi);a=lerp(a,-.35-th*.3,am);a=lerp(a,-1.32,su);a=lerp(a,-.1,max(wt.hand,wt.self)*.35*(1-s)*(1-kn)*lib);if(k.route)a-=.10*(1-s)*(1-kn)+.42*clamp((S.v-28)/35,0,1)*clamp(1-S.th*3,0,1)*(mode=='play'?1:0)*(1-s)*(1-kn)*(1-du);a+=CO.a-.26*CO.deb;const br=sin(t*2.1)*.008*(S.v<1?1.8:1),a0=a,X0=rider.position.x,Y0=rider.position.y;
- // le buste s'incline, puis le bassin avance, jusqu'à ce que les mains tiennent le guidon : l'épaule ne quitte jamais le corps
- const gx=k.grip.x-.075+k.grip.z*sin(abs(sr)),gy=k.grip.y+.02,zz=(k.grip.z-.185)**2,al=-1.05-.42*max(s,su);for(let i=0;i<60;i++){const sx=rider.position.x+HT*(.03*cos(a)-.455*sin(a)),sy=rider.position.y+HT*(.03*sin(a)+.455*cos(a));if((gx-sx)**2+(gy-sy)**2+zz<.297*HT*HT)break;if(a>al)a-=.03;else{rider.position.x+=.012;if(s)rider.position.y-=.004*s}}
- // sans les mains : le buste se redresse à la verticale et cherche l'équilibre
- if(du){const w=clamp(-th*.93-.05+(ST.bal-S.th)*-.5+sin(t*1.7)*.05,-1.35,.1);a=lerp(a,w,du);rider.position.x=lerp(rider.position.x,X0,du);rider.position.y=lerp(rider.position.y,Y0,du)}
- torso.rotation.set(-.55*wt.drag+ln*.16-.10*kn+.10*am+(du?sin(t*1.3)*.05*du:0),-PIL.yaw*.20,a+br);torso.updateMatrix();headG.rotation.set(-ln*.12,clamp(-ln*.45-PIL.yaw*.72,-1.3,1.3),clamp(-a-th*.80-.04,-.75,.80));
- {const N=MODELS.pilote.nuque,K=MODELS.pilote.crane;headG.position.set(K[0],K[1],0).applyEuler(headG.rotation);headG.position.x+=N[0];headG.position.y+=N[1]}
- BONES.torse.matrix.copy(torso.matrix).scale(be.set(1+(cw-1)*1.1,1,1+(cw-1)*.75));BONES.bassin.matrix.makeRotationFromEuler(eu.set(-.25*wt.drag+ln*.06-.12*kn,.75*am,a*lerp(.42,.95,su))).scale(be.set(1+(cw-1)*1.1,1,1+(cw-1)*.8));
- for(const q of[-1,1]){const n=q<0?'G':'D';va.set(.03,.455,q*.185).applyMatrix4(torso.matrix);
-  vb.copy(k.grip);vb.z*=q;const pv=k.piv||1.055;vb.x+=vb.z*sin(sr);vb.z=vb.z*cos(sr);vb.sub(rider.position).multiplyScalar(IH);let off=0,rz=0,rx=0;
-  if(q<0){off=max(wt.hand,wt.drag,wt.self,wt.mill);if(wt.self){goal.set(.44,.62+sin(t*1.9)*.03,-.40);goal.x+=.25*sin(-a);vb.lerp(goal,wt.self)}if(wt.mill){const u=t*6.5;goal.set(.05+cos(u)*.50,.47-sin(u)*.50,-.36);vb.lerp(goal,wt.mill)}goal.set(-.12+sin(t*5)*.06,.98,-.42);vb.lerp(goal,wt.hand);const wx=-.62,wy=-k.R+.05,ct=cos(-th),st=sin(-th);goal.set(wx*ct-wy*st,wx*st+wy*ct,-.52).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,wt.drag);rz=lerp(0,-1.1,off);if(wt.self)rz=lerp(rz,.9,wt.self)}
-  if(q<0&&!du){const w=max(PIL.sal,PIL.poi);if(w>.004){if(PIL.sal>=PIL.poi)goal.set(.10,-.30+.03*sin(t*9),-.38);else goal.set(.10,.40+.05*sin(t*11),-.20);goal.add(va);vb.lerp(goal,w);vb.z-=sin(PI*w)*.06;off=max(off,w);rz=lerp(rz,PIL.sal>=PIL.poi?-1.2:1.2,w)}}
-  if(du){ // bras écartés, à l'horizontale du monde, qui corrigent l'équilibre
-   const w=sin(t*2.3+q)*.07+S.w*.25,x_=.05-w*.4,y_=.02+q*S.ph*.3+w;goal.set(x_*cos(th)+y_*sin(th),-x_*sin(th)+y_*cos(th),q*.50).add(va);vb.lerp(goal,du);off=max(off,du);rz=lerp(rz,-th*.9,du);rx=-q*.25*du}
-  mR.makeRotationFromEuler(eu.set(rx,sr*(1-du),rz+(1-off)*(-a-.52)*.25));if(q>0){tw_.makeRotationFromEuler(eu.set(0,0,(k.quad?.05:-.12+.95*S.thr)*(1-du)));mR.multiply(tw_)}if(k.vif&&k.vif.lv>.01){tw_.makeRotationFromEuler(eu.set(0,0,k.vif.lv*(q<0?PV.eG*(1-off):PV.eD+.12)*(1-du)));mR.multiply(tw_)}goal.set(-.078,.022,q*.004).applyMatrix4(mR).add(vb);
-  const L=va.distanceTo(goal);if(L>.572){ // bras trop court : la main reste sur la poignée, l'épaule avance
-   be.subVectors(goal,va).multiplyScalar((L-.572)/L);if(off>.5){goal.sub(be);vb.sub(be)}else va.add(be)}
-  const e=ik(va,goal,.30,.275,be.set(-.22,-.62-.25*th,q*.85)).clone();boneM(BONES['bras'+n].matrix,va,e,pol).scale(be.set(1,cw,cw));boneM(BONES['avant'+n].matrix,e,goal,pol).scale(be.set(1,1+(cw-1)*.7,1+(cw-1)*.7));BONES['main'+n].matrix.copy(mR).setPosition(vb);if(q<0){if(wt.self>.05||telM){tw_.makeRotationFromEuler(eu.set(0,-PI/2-.5,-.2)).setPosition(vb.x+.05,vb.y+.09,vb.z+.02);telephone(wt.self,tw_)}}}
- for(const q of[-1,1]){const n=q<0?'G':'D';va.set(0,-.02,q*.09);vb.copy(k.peg);vb.z*=q;goal.set(k.seat.x+(q<0?.13:-.03),sy+.115,q*.085);vb.lerp(goal,s);vb.y+=sin(PI*s)*.10;vb.z+=q*sin(PI*s)*.08;let fr=0;be.set(1,.45,q*.30);
-  // genou gauche posé sur la selle, tibia vers l'arrière ; le pied droit reste sur le frein
-  if(q<0&&kn){goal.set(rider.position.x-.17,sy+.13,-.10);vb.lerp(goal,kn);vb.y+=sin(PI*kn)*.05;vb.z-=sin(PI*kn)*.12;fr=-1.75*kn;be.lerp(goal.set(1,-.55,-.10),kn)}if(q>0&&kn){vb.x+=.02*kn;fr+=-.10*kn}
-  vb.sub(rider.position).multiplyScalar(IH);
-  if(hi){goal.set(k.grip.x+.20,k.grip.y+.03,q*.17).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,hi);vb.y+=sin(PI*hi)*.16;fr=lerp(fr,.75,hi);be.lerp(goal.set(.3,1,q*.25),hi)}
-  if(am){goal.set(k.peg.x+(q<0?.02:.20),k.peg.y+(q<0?.02:.13),q<0?-.30:-.33).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,am);if(q>0)vb.y+=sin(PI*am)*.45;be.lerp(goal.set(1,.7,-.55),am)}
-  if(su){{const u=max(0,th-.42)*.95;goal.set(-.80*cos(u),-.02+.80*sin(u)+.03*sin(t*2+q),q*.13)}vb.lerp(goal,su);vb.y+=sin(PI*su)*.12;vb.z+=q*sin(PI*su)*.18;fr=lerp(fr,-1.35,su);be.lerp(goal.set(.1,-1,q*.2),su)}
-  if(q<0&&footD>.01){goal.set(.36,-k.R+.105,-.40).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,footD);fr=-.12*footD}
-  {const w=q<0?PIL.pG:PIL.pD;if(w>.004){goal.set(.62,-k.R+.24,q*.40).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,w);fr=lerp(fr,.35,w)}}
-  const L=va.distanceTo(vb);if(L>.846)vb.sub(va).multiplyScalar(.846/L).add(va);
-  const pole=be.clone(),e=ik(va,vb,.43,.42,pole).clone();boneM(BONES['cuisse'+n].matrix,va,e,pol).scale(be.set(1,cw,cw));boneM(BONES['tibia'+n].matrix,e,vb,pol).scale(be.set(1,1+(cw-1)*.6,1+(cw-1)*.6));BONES['pied'+n].matrix.makeRotationFromEuler(eu.set(0,0,fr)).setPosition(vb)}
- for(const n in BONES)BONES[n].matrixWorldNeedsUpdate=true}
 /* visière : tourne autour de l'axe des platines, qui suivent */
 function visorStep(dt){const g=save.vis?1:0;visA+=(g-visA)*min(1,7*dt);if(abs(g-visA)<.002)visA=g;const e=visA*visA*(3-2*visA);visG.rotation.z=e*1.08;}
 

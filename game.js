@@ -85,17 +85,17 @@ function step(dt){
  if(bot||s.bot){const e=s.th+s.w*.42-BAL*.96;g=e<0?clamp(-e*5,0,1):0;b=e>.05?clamp(e*4,0,1):0;ix=clamp((s.botLat??(MAP.lanes.filter(l=>l[1]>0).pop()||[0])[0])-s.lat,-1,1)*(MAP.free?0:.6);iy=.1}
  if(CRS.on&&save.level<3&&s.th>.03){g*=clamp(1-(s.th-.03)*2.8-s.w*1.1,.1,1);b=max(b,clamp((s.th-.62)*2,0,.7))}
  if(tu&&s.th>RIG.scrape-.12){g=0;b=max(b,.7)}
- if(wt.duo>.12||tk.has('duo')){g=0;ix*=.6;s.st*=.98}
+ const nm_=sansM();if(nm_>.12||SM_.some(k=>tk.has(k))){g=0;ix*=.6;s.st*=.98}
  s.thr+=clamp(g-s.thr,-8*dt,5*dt);s.brk+=clamp(b-s.brk,-12*dt,9*dt);s.st+=(ix-s.st)*min(1,9*dt);s.lean+=(iy-s.lean)*min(1,7*dt);if(s.panne)s.thr=0;
  const rt=BK().route,sl=slope(s.s),cb=clamp(s.th/.6,0,1); // cabrée, la moto garde mieux son élan
  s.burn=!bot&&s.brk>.45&&s.thr>.55&&s.v<2.2&&s.th<.05&&!(s.stall>0)?1:0;const F=motor(dt,bot)*(s.burn||s.air?0:1-.85*(s.piv||0)),ax=F/ST.m,off_=clamp(1-s.thr*3.2,0,1), // gaz coupés : le frein moteur retient la roue arrière
-  eb=BK().elec?(1-.85*wt.duo)*off_*min(1,s.v/3)*(save.eco?1.6:1.1):BK().scoot?(1-.85*wt.duo)*off_*min(1,s.v/3)*1.1:In.c?0:(1-.85*wt.duo)*off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
+  eb=BK().elec?(1-.85*nm_)*off_*min(1,s.v/3)*(save.eco?1.6:1.1):BK().scoot?(1-.85*nm_)*off_*min(1,s.v/3)*1.1:In.c?0:(1-.85*nm_)*off_*min(1,s.v/3)*(BK().t4?2.7:1.9)*(.75+.5*s.rpm)*(1+.12*(3-min(3,s.gear)));
  s.v=max(0,s.v+(ax*(1+(rt?0:.45)*cb)-(ST.cx*s.v*s.v/ST.m+.2*min(1,s.v))*(1-(rt?-.8:.75)*cb*(1-off_))-eb-5*ST.brake*s.brk*(1-.8*cb)*(1-.22*(s.blq||0))-(s.piv>.15?s.v*7*s.piv:0)-(s.scr?1.5:0)-SOL().dr*min(1,s.v/4)-(s.burn?6:0)-(s.v>1?5*sin(sl):0))*dt);if(s.v>ST.vmax*1.01)s.v=ST.vmax*1.01;
- for(const k in wt)wt[k]+=clamp((tk.has(k)?1:0)-wt[k],-3.4*dt,(TK(k).s==1?2.1:2.8)*dt);const tw=max(...Object.values(wt));
+ figPas(dt);const tw=max(...Object.values(wt));
  // couple autour de la roue arrière
  const G=L.g*ST.g,arm=sin(clamp(s.th+sl+PI/2-BAL,.3,PI-.3)),en=ax/9.81*arm*(1+[.75,.45,.15,0][save.level]*clamp(1.2-s.th*1.5,0,1))*(save.level?1:clamp(1.1-(s.th-BAL)*3.5,.25,1))+s.kick*.75*clamp(1.3-s.th*1.4,0,1)*min(1,ST.P/ST.m/70);
- let a=s.air?airP(s):G*(-cos(s.th+sl+PI/2-BAL)+en+(s.lean>0?.34*(1-.8*off_*(1-wt.duo)):.26+.34*clamp(1-s.th*2.2,0,1))*s.lean-eb/9.81*max(arm,.75)*[2.7,2.3,1.9,1.5][save.level]-ST.brake*s.brk*min(1,s.v/2+.3))-L.damp*ST.damp*(1-.3*tw)*s.w+(bot||s.air?0:pasPas(dt)+metTh());
- if(s.piv>.05&&s.th<.1)a-=s.piv*14;const off=BAL-s.th-sl;if(!s.air&&s.th>.35&&abs(off)<.3)a+=(L.help+ST.help)*(1-off_*(1-.8*wt.duo))*(1-.55*tw*(1-.6*wt.duo))*off*(1-abs(off)/.3)*1.6;
+ let a=s.air?airP(s):G*(-cos(s.th+sl+PI/2-BAL)+en+(s.lean>0?.34*(1-.8*off_*(1-nm_)):.26+.34*clamp(1-s.th*2.2,0,1))*s.lean-eb/9.81*max(arm,.75)*[2.7,2.3,1.9,1.5][save.level]-ST.brake*s.brk*min(1,s.v/2+.3))-L.damp*ST.damp*(1-.3*tw)*s.w+(bot||s.air?0:pasPas(dt)+metTh());
+ if(s.piv>.05&&s.th<.1)a-=s.piv*14;const off=BAL-s.th-sl;if(!s.air&&s.th>.35&&abs(off)<.3)a+=(L.help+ST.help)*(1-off_*(1-.8*nm_))*(1-.55*tw*(1-.6*nm_))*off*(1-abs(off)/.3)*1.6;
  if(!s.air&&s.th>RIG.scrape)a-=11*(s.th-RIG.scrape)+1.2*s.w;
  const air=s.th>.02;s.w+=a*dt;s.th+=s.w*dt;
  if(s.th<=0&&!s.air){if(air&&s.w<-.5){s.dipv=s.w*.35;if(!bot){s.puf=min(1.6,-s.w*.5);thud(-s.w);buzz(20);if(tw>.5&&s.pot>20){s.pot*=.5;shake=.4;s.v*=.85;say('Figure mal rentrée, moitié perdue',1.6);s.hold=1}else if(s.w<-2.4)shake=.35}}s.th=0;s.w=max(0,s.w);tk.clear()}
@@ -111,9 +111,9 @@ function step(dt){
   const T_=TRICKS.reduce((q,t)=>q+wt[t.id]*t.bonus*(t.id=='drag'&&s.th<RIG.scrape-.14?0:1),0);s.bonus=(1+T_)*(pasOn()?1.4:1)*(DUO.on?2:1)*(s.scr?2:1)*(1+.15*min(8,max(0,s.combo-1)));s.pot+=s.v*(.4+s.th/BAL)*s.mult*L.pts*s.bonus*dt;
   R.wheel=max(R.wheel,s.wt);R.wdist=max(R.wdist,s.wd);R.wspeed=max(R.wspeed,s.v*3.6);s.scrT=s.scr?s.scrT+dt:0;R.scrape=max(R.scrape,s.scrT);
   // chaque figure tenue compte dans l'enchaînement, qui dure tant que la roue avant ne touche pas
-  for(const t of TRICKS){const h=s.hT[t.id]||0;if(tk.has(t.id)&&wt[t.id]>.8){s.hT[t.id]=h+dt;R.thold=max(R.thold,h);if(h<=.8&&h+dt>.8){R.tricks++;const same=s.last==t.id;s.last=t.id;if(!same){s.combo++;if(s.combo>1){const p=s.combo*60*L.pts;s.pot+=p;say('Enchaînement x'+s.combo+'   + '+nf(p),1.3);chime([660,880,1100,1320].slice(0,min(4,s.combo)))}else say(t.name+' !',.8)}}}else s.hT[t.id]=0}
+  for(const t of TRICKS){const h=s.hT[t.id]||0;if(tk.has(t.id)&&wt[t.id]>.8){s.hT[t.id]=h+dt;R.thold=max(R.thold,h);if(h<=.8&&h+dt>.8){R.tricks++;const same=s.last==t.id;s.last=t.id;if(!same){s.combo++;if(figSuite(s,t.id,L.pts));else if(s.combo>1){const p=s.combo*60*L.pts;s.pot+=p;say('Enchaînement x'+s.combo+'   + '+nf(p),1.3);chime([660,880,1100,1320].slice(0,min(4,s.combo)))}else say(t.name+' !',.8)}}}else s.hT[t.id]=0}
   if(s.scr&&tk.has('drag')&&wt.drag>.8&&rnd()<.2)s.sp=1}
- else if(s.wt&&s.th==0&&!s.air){pubFin();if(s.pot>=20)s.hold?(bank0()):bank();s.wt=s.wd=s.pot=s.scrT=0;s.mult=1;s.hold=0;s.combo=0;s.last=''}
+ else if(s.wt&&s.th==0&&!s.air){pubFin();if(s.pot>=20)s.hold?(bank0()):bank();s.wt=s.wd=s.pot=s.scrT=0;s.mult=1;s.hold=0;s.combo=0;s.last='';s.seq=[];s.faits=[]}
  if(MAP.id=='parking'&&!CRS.on){const n=floor(s.s/40);if(n>floor(ps/40)&&abs(gateLat(n)-s.lat)<1.35){const p=(s.wt?60*s.mult:30)*L.pts;s.wt?s.pot+=p:s.score+=p;if(s.wt)R.gates++;say('Porte + '+nf(p),.8);chime([880])}}
  if(MAP.free){if(MAP.free!='mx'&&trafic(dt,1))return}else for(const c of cars){if(!c.on)continue;const was=c.s-ps;const f=cars.find(k=>k.on&&k!=c&&k.l==c.l&&(k.s-c.s)*c.dir>0&&(k.s-c.s)*c.dir<13);c.s+=(f?min(f.v,c.v)*.95:c.v)*c.dir*dt;
   const ds=c.s-s.s,dl=abs(c.lat-s.lat),wd=c.truck?1.45:1.2;if(ds<-45||ds>470){c.on=false;c.o.visible=false;continue}
@@ -139,8 +139,8 @@ function crashStep(dt){const s=S,k=s.crash,e=dt;s.over+=dt/s.slow;s.slow=$('end'
 const P={},cp=V(0,3,0),ct=V(0,1,0),want=V(0,0,0),look=V(0,0,0),orb={y:0,p:0,t:0,on:false},vo=[0,0],calm=matchMedia('(prefers-reduced-motion:reduce)');let snap=true,tt=0;
 const gv=V(0,0,0);
 const ELB_=()=>BK().elec&&!BK().big;
-function draw(dt){tt+=dt;aniPas(dt);{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt);if(!GQ||NB_){const f=!GQ&&NB>.02?`grayscale(${NB.toFixed(2)}) contrast(${(1+NB*.25).toFixed(2)})`:'';if(f!=NB_)$('cv').style.filter=NB_=f}}tbMaj(dt);uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='crash'?S.crash:null,sl=slope(S.s),home=mode=='home',fpv=save.cam==2&&!home&&!cr&&mode!='revoir'&&mode!='photo';
- root.position.set(P.x,P.y,P.z);const lean=RIG.quad&&!cr?-clamp(S.ph,-.6,.6)*.05:clamp(S.ph+(MAP.free?S.ph*.3*min(1,S.v/8):atan(S.v*S.v*curv(S.s)/9.81)*.75),-.85,.85);root.rotation.y=PI/2-P.h-(cr?0:S.yaw+S.sly+(MAP.free?0:S.tour||0));aniRoot(dt);slopeG.rotation.z=home?0:sl;roll.rotation.x=lean-footD*.055+((RIG.quad?0:clamp(S.sly*.22,-.16,.16))+(RIG.quad?0:(S.piv||0)*S.st*.16));
+function draw(dt){tt+=dt;aniPas(dt);figMenu(dt);{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,(v?5:9)*dt);if(!GQ||NB_){const f=!GQ&&NB>.02?`grayscale(${NB.toFixed(2)}) contrast(${(1+NB*.25).toFixed(2)})`:'';if(f!=NB_)$('cv').style.filter=NB_=f}}tbMaj(dt);uT.value=tt;place(S.s,S.lat,P);stage();const cr=mode=='crash'?S.crash:null,sl=slope(S.s),home=mode=='home',fpv=save.cam==2&&!home&&!cr&&mode!='revoir'&&mode!='photo';
+ root.position.set(P.x,P.y,P.z);const lean=RIG.quad&&!cr?-clamp(S.ph,-.6,.6)*.05:clamp(S.ph+(MAP.free?S.ph*.3*min(1,S.v/8):atan(S.v*S.v*curv(S.s)/9.81)*.75),-.85,.85);root.rotation.y=PI/2-P.h-(cr?0:S.yaw+S.sly+(MAP.free?0:S.tour||0));aniRoot(dt);slopeG.rotation.z=home?0:sl;roll.rotation.x=lean-footD*.055-(cr?0:.16*doux().drag)+((RIG.quad?0:clamp(S.sly*.22,-.16,.16))+(RIG.quad?0:(S.piv||0)*S.st*.16));
  const rough=LOOSE()?.03:.005,hv=home||cr?0:rough*min(1,S.v/9)*((fb(S.s*.045,.3,16,3,3)-.5)*2);S.sqv+=(-190*(S.sq-(S.th<.05?clamp(-S.ax*.0035,-.03,.04):0))-15*S.sqv)*min(.02,dt);S.sq+=S.sqv*min(.02,dt);
  const lift=max(0,-RIG.R-RIG.tr*sin(RIG.ta+S.th));pitch.position.set(0,RIG.R+(S.th<PI/2+.3?lift:.35)+hv*.4,0);{const[sr,sa]=susp(dt,home,cr);pitch.position.x+=sin(S.th)*sr;pitch.position.y-=cos(S.th)*sr;pitch.rotation.z=S.th+sa+hv*.3+(home?ANI.nez:0)}if(RIG.sus&&RIG.sus.ch){const c=RIG.sus.ch;c.u.ph.value=(c.u.ph.value+(S.blq>.5&&!S.burn?0:S.v+S.slip)*dt/RIG.R*RIG.sus.s.r1/c.L)%1}RIG.rearW.rotation.z-=(BANC.v||(S.blq>.5&&!S.burn?0:S.v+S.slip))*dt/RIG.R;footD+=((mode=='play'&&!RIG.quad&&S.v<1.3&&S.th<.06?1:0)-footD)*min(1,7*dt);uMud.value=save.boue[save.bike]||0;uCas.value=usee(BK());uKm.value=min(1,Math.sqrt((save.km[save.bike]||0)/12e4));chaines(dt);trail.visible=!inStudio();uMudC.value.copy(MC[(save.boueT||{})[save.bike]|0]);RIG.frontW.rotation.z-=(S.th>.03?S.v*.8:S.v)*dt/RIG.R;RIG.fork.rotation.y=clamp(-S.st*(RIG.quad?lerp(.46,.12,clamp(S.v/22,0,1)):S.v<8?.16+.34*(S.piv||0):.05)+S.sly*.85+(home?.05:.035)*usee(BK()),-.62,.62);
  noseDraw();pasDraw();crsImage(dt);fantImage(dt);if(cr&&CHU)chuteMoto();else if(CHU){CHU=null;roll.rotation.set(roll.rotation.x,0,0);pitch.rotation.set(0,0,pitch.rotation.z)}
@@ -160,12 +160,12 @@ function draw(dt){tt+=dt;aniPas(dt);{const v=mode=='crash'?1:0;NB+=(v-NB)*min(1,
  pts.material.uniforms.h.value=gl.domElement.height/(2*Math.tan(cam.fov*D/2));{const[A,B,D_]=['position','col','dat'].map(k=>sg.attributes[k]);const dp=mode=='crash'?dt*S.slow:dt;for(let i=0;i<NP;i++){const q=sp[i];if(q.t>0){q.t-=dp;q.v.y-=q.g*dp;if(q.dr)q.v.multiplyScalar(max(0,1-q.dr*dp));q.p.addScaledVector(q.v,dp);const u=1-max(0,q.t)/q.T;if(q.g>5&&q.p.y<P.y+.03){q.p.y=P.y+.03;q.v.y*=-.4}A.setXYZ(i,q.p.x,q.p.y,q.p.z);B.setXYZW(i,q.c[0],q.c[1],q.c[2],q.a*(q.ad?1-u:(1-u)*min(1,u*8)));D_.setXY(i,lerp(q.s0,q.s1,sqrt(u)),q.ad)}else{B.setW(i,0);D_.setX(i,0)}}for(const a of[A,B,D_])a.needsUpdate=true}
  // caméra
  const tall=cam.aspect<.9;if(!orb.on){orb.t-=dt;if(orb.t<0&&!home){orb.y*=1-min(1,3*dt);orb.p*=1-min(1,3*dt)}}
- headG.visible=!fpv;rider.visible=!home||sheet=='pilote'||sheet=='lieux'||!!ANI.pil;$('visor').hidden=!(fpv&&save.mask);LENS=fpv?.62:0;uFP.value=fpv?lerp(.45,.93,doux().stand):0;shake=max(0,shake-dt*1.1);let fv;
+ headG.visible=!fpv;rider.visible=!home||sheet=='pilote'||sheet=='figures'||sheet=='lieux'||!!ANI.pil;$('visor').hidden=!(fpv&&save.mask);LENS=fpv?.62:0;uFP.value=fpv?lerp(.45,.93,doux().stand):0;shake=max(0,shake-dt*1.1);let fv;
  const tx=home&&!(ANI.L&&ANI.L.film)?(tall?0:sheet?.21:-.2):0,ty=home&&tall?(sheet?.25:.015):0;vo[0]+=(tx-vo[0])*min(1,7*dt);vo[1]+=(ty-vo[1])*min(1,7*dt);if(snap){vo[0]=tx;vo[1]=ty}
  const W=VW,H=VH;abs(vo[0])+abs(vo[1])>.002?cam.setViewOffset(W,H,vo[0]*W,vo[1]*H,W,H):cam.view&&cam.clearViewOffset();
  if(fpv){scene.updateMatrixWorld(true);headG.getWorldPosition(cp);const bb=LOOSE()?.014:.005;S.bb+=S.v*dt;const lv_=clamp(S.th/.7,0,1);cp.y+=lerp(ELB_()?-.045:0,.07,lv_)+bb*sin(S.bb*2.1)*min(1,S.v/8);{const d_=doux().stand;cp.y+=.05*d_;cp.addScaledVector(f,lerp(lerp(ELB_()?-.03:-.02,tall?-.22:-.17,lv_),.04,d_))}/* debout, le regard reste à la place de la tête, devant les épaules */fv=(tall?104:min(94,2*atan(1.95/cam.aspect)/D))+S.v*.12;pitch.localToWorld(gv.copy(RIG.grip).setZ(0));const eg=atan2(gv.y-cp.y,Math.hypot(gv.x-cp.x,gv.z-cp.z))+fv*D*.5*lerp(.88,.66,lv_)-orb.p,e=min(eg,S.th*.42-(S.nz||0)*.35+sl-orb.p-lerp(tall?.44:.34,tall?.1:.12,lv_)+S.dip*.1),y=orb.y+S.yaw*.9;want.copy(f).multiplyScalar(cos(y-0)).addScaledVector(r,sin(y));ct.copy(cp).addScaledVector(want,5*cos(e));ct.y+=5*sin(e);cam.up.set(0,1,0).addScaledVector(r,sin(roll.rotation.x)*.55);snap=true}
  else{cam.up.set(0,1,0);let back,side,up,ahead,ly;
-  if(home&&inStudio()){const a=(sheet=='pilote'?-2.2:-.95)+sin(tt*.22)*.3+orb.y+ANI.orb,m=(tall?5.6:4.7)*(sheet=='pilote'?.95:1);back=-cos(a)*m-RIG.WB*.45;side=sin(a)*m*-1;up=.92+orb.p*3;ahead=RIG.WB*.45;ly=sheet=='pilote'?.98:.70}
+  if(home&&inStudio()){const a=(sheet=='pilote'?-2.2:sheet=='figures'?-1.75:-.95)+sin(tt*.22)*.3+orb.y+ANI.orb,m=(tall?5.6:4.7)*(sheet=='pilote'?.95:sheet=='figures'?1.12:1);back=-cos(a)*m-RIG.WB*.45;side=sin(a)*m*-1;up=.92+orb.p*3;ahead=RIG.WB*.45;ly=sheet=='pilote'?.98:sheet=='figures'?1.02:.70}
   else if(home){back=tall?2.2:1.7;side=tall?-4.7:-3.7;up=1.05;ahead=.45;ly=tall?1:.85}
   else if(save.cam==3){const k=min(S.v,45)*(sousAbri()?0:1),h=sousAbri()?2.2:tall?5.4:4.5;back=(tall?5:4.5)+k*.02;side=0;up=h+k*.02;ahead=7+k*.16;ly=.1;cam.up.addScaledVector(r,sin(lean)*.12)}
   else if(save.cam==1){back=.4;side=tall?-5.8:-4.6;up=1.5;ahead=tall?.7:1.2;ly=tall?.75:1}
@@ -219,7 +219,7 @@ let padOn=false,padB=[];function pad(){let p=null;try{p=[...(navigator.getGamepa
 for(const[i,d]of[['gUp',1],['gDn',-1]])$(i).addEventListener('pointerdown',()=>mode=='play'&&shift(d));
 function doTrick(id){if(mode!='play')return;if(tk.has(id)){tk.delete(id);return}if(S.th<=20*D)return say('Lève d’abord la roue',.9);
  // une figure de corps et une figure de mains peuvent se combiner ; deux du même genre se remplacent
- const t=TK(id);for(const k of[...tk])if(TK(k).s==t.s||id=='drag'||k=='drag')tk.delete(k);tk.add(id);if(id=='drag'&&S.th<RIG.scrape-.14)say('Cabre plus pour toucher le sol',1.2);if(id=='duo')say('Gaz coupés : tiens l’équilibre au joystick',1.3)}
+ const t=TK(id);for(const k of[...tk])if(TK(k).s==t.s||t.s==3||TK(k).s==3||(k=='sup'&&SM_.includes(id))||(id=='sup'&&SM_.includes(k)))tk.delete(k);tk.add(id);if(id=='drag'&&S.th<RIG.scrape-.14)say('Cabre plus pour toucher le sol',1.2);if(SM_.includes(id))say('Gaz coupés : tiens l’équilibre au joystick',1.3)}
 for(const t of['contextmenu','selectstart','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest?.('.scr'))e.preventDefault()},{passive:false});
 /* sous un toit, la caméra plongeante reste sous le plafond */
