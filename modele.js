@@ -17,12 +17,12 @@ const muddy=(m,off=0)=>{m.onBeforeCompile=s=>{s.uniforms.uMud=uMud;s.uniforms.uC
 const mk=(d,o={})=>{const m=new T.MeshStandardMaterial({vertexColors:true,color:C(d.col),roughness:d.rough,metalness:d.metal,envMapIntensity:d.metal>.5?1.15:.7,...o});return d.verre?m:muddy(m)};
 
 /* ---------- YZ125 2026 ---------- */
-const REAL={yz125:'yz125_2026',yz250:'yz125_2026',cr125:'cr125',kx125:'kx125',rm125:'rm125',cr250:'cr125',kx250:'kx125',rm250:'rm125'};
+const REAL={yz125:'yz125_2026',yz250:'yz125_2026'},FAM={cr250:'cr125',kx250:'kx125',rm250:'rm125'};
 /* une marque = la mécanique commune de la YZ + ses pièces à elle + ses matières */
 const ARG={jante:{col:'#c9cdd0',metal:.85,rough:.3},garde:{col:'#f3f4f4'},plaque:{col:'#f3f4f4'},cote:{col:'#f3f4f4'}},SANS={},LOOK={
  cr500:{...ARG,bleu:{col:'#d8101a'},kit:{col:'#d8101a'},selle:{col:'#c8121c'},selle_c:{col:'#c8121c'},cadre:{col:'#b9bdc0',metal:.6,rough:.38},bronze:{col:'#c2c6c9',metal:.9,rough:.28},or:{col:'#aeb2b5'},chaine:{col:'#8d8f90'}},
- cr125:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},selle:{col:'#2b2d31'},selle_c:{col:'#c4121b'},chaine:{col:'#8d8f90'}},
- kx125:{...ARG,bleu:{col:'#43c800'},kit:{col:'#43c800'},selle:{col:'#202226'},selle_c:{col:'#1b1d20'},cadre:{col:'#a9adb0'},fonte:{col:'#77705f'}},
+ cr125:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},selle:{col:'#3a3c41'},selle_c:{col:'#d2141d'},chaine:{col:'#8d8f90'}},
+ kx125:{...ARG,bleu:{col:'#43b81a'},kit:{col:'#43b81a'},cote:{col:'#e6eaed'},selle:{col:'#2b2d31'},selle_c:{col:'#43b81a'},cadre:{col:'#a9adb0'},fonte:{col:'#77705f'}},
  yz450f:{bleu:{col:'#0a22c8'},kit:{col:'#0a22c8'},cote:{col:'#0a22c8'},garde:{col:'#0a22c8'},plaque:{col:'#0a22c8'},selle:{col:'#0a1ea6'},selle_c:{col:'#0a1ea6'},cache_cames:{col:'#1a46c8',metal:.4,rough:.4},jante:{col:'#1138c4',metal:.55,rough:.3},chaine:{col:'#8d8f90'}},
  crf450:{bleu:{col:'#e0141a'},kit:{col:'#e0141a'},garde:{col:'#e0141a'},plaque:{col:'#e0141a'},cote:{col:'#0d1fb0'},jante:{col:'#151618',metal:.5,rough:.35},selle:{col:'#d21820'},selle_c:{col:'#d21820'},chaine:{col:'#6d6f70'}},
  kx450f:{bleu:{col:'#4ac814'},kit:{col:'#4ac814'},garde:{col:'#4ac814'},plaque:{col:'#4ac814'},cote:{col:'#4ac814'},jante:{col:'#151618',metal:.5,rough:.35},selle:{col:'#44b813'},selle_c:{col:'#44b813'},chaine:{col:'#6d6f70'}},
@@ -34,17 +34,17 @@ const ARG={jante:{col:'#c9cdd0',metal:.85,rough:.3},garde:{col:'#f3f4f4'},plaque
  cr85:{...ARG,bleu:{col:'#d6101a'},kit:{col:'#d6101a'},cadre:{col:'#b4b8ba',metal:.6,rough:.4},selle:{col:'#1b1c1f'},selle_c:{col:'#cc131c'}},
  rm85:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},garde:{col:'#17181a'},cadre:{col:'#343c4a',metal:.4,rough:.42},selle:{col:'#2450b4'},selle_c:{col:'#17181a'},bronze:{col:'#c6cacd',metal:.9,rough:.3}},
  rm60:{...ARG,bleu:{col:'#ffe000'},kit:{col:'#ffe000'},cadre:{col:'#59636f',metal:.45,rough:.42},selle:{col:'#17191c'},selle_c:{col:'#17191c'},pot:{col:'#2a2a2c'}},
- rm125:{...ARG,bleu:{col:'#ffd800'},kit:{col:'#ffd800'},selle:{col:'#24262b'},selle_c:{col:'#1a3a86'},cadre:{col:'#3a4a63',metal:.35,rough:.42},fonte:{col:'#7d8082'}}};
+ rm125:{...ARG,bleu:{col:'#ffdc00'},kit:{col:'#ffdc00'},selle:{col:'#1a1b1e'},selle_c:{col:'#1a1b1e'},cadre:{col:'#2f3642',metal:.4,rough:.42},fonte:{col:'#7d8082'}}};
 /* petites cylindrées : k échelle, sy hauteur, j jantes et r roues (arrière, avant) en mètres réels */
 const PET={yz85:{k:.87,sy:1.05,j:[.189,.227],r:[.262,.281]},kx85:{k:.87,sy:1.02,j:[.189,.227],r:[.262,.281]},cr85:{k:.87,sy:1.03,j:[.189,.227],r:[.264,.283]},rm85:{k:.87,sy:1.03,j:[.189,.227],r:[.262,.281]},yz65:{k:.79,sy:1.07,j:[.163,.189],r:[.233,.241]},kx60:{k:.74,sy:1.04,j:[.163,.189],r:[.233,.241]},rm60:{k:.74,sy:1.04,j:[.163,.189],r:[.233,.241]}};
 /* la roue d'une 125 ramenée à un plus petit diamètre : moyeu et disque intacts, rayons raccourcis, pneu décalé */
 function roue(p,J,R1,R0){geoOf(p);const g=p.geo.clone(),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),r=Math.hypot(x,y);if(r<.137)continue;const a=.2105,b=J-.042,q=r<a?.137+(r-.137)*(b-.137)/(a-.137):r<.2525?r-.2525+J:J+(r-.2525)*(R1-J)/(R0-.2525);P.setXY(i,x*q/r,y*q/r)}g.keep=1;return{...p,geo:g}}
 const cc250=id=>by(BIKES,id).cc==250&&MODELS.moteur250;
-const MIX={},modelOf=id=>{if(by(BIKES,id).route)return MODELS[REAL[id]];if(MODELS[REAL[id]].seul)return MIX[id]||(MIX[id]={...MODELS[REAL[id]],WB:by(BIKES,id).wb});const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};for(const k in LOOK[n])m.mats[k]={...m.mats[k],...LOOK[n][k]};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;const pr=n=='cr500'||n=='beta50';if(n=='beta50')m.mats.cote.role='a';if(/^(crf450|kx450f|yz450f|rmz450)$/.test(n))for(const k of['cote','garde'])m.mats[k].role='a';const ow=m.own;m.parts=[...y.parts.filter(p=>ow?!p.s&&!ow.includes(p.g):(!p.s||p.s==2&&!t4&&!gros&&!pr)&&!(SANS[n]&&SANS[n](p))).map(p=>n=='beta50'&&p.g=='bras'&&p.m=='alu'?{...p,m:'cadre'}:p),...(gros?gros.parts:[]),...m.parts];if(n=='crf450')m.parts=m.parts.map(p=>p.g=='chassis'&&p.m=='bleu'?{...p,m:'cote'}:p)}
+const MIX={},modelOf=id=>{if(by(BIKES,id).route)return MODELS[REAL[id]];if(MODELS[REAL[id]].seul)return MIX[id]||(MIX[id]={...MODELS[REAL[id]],WB:by(BIKES,id).wb});const n=REAL[id],y=MODELS.yz125_2026,o=PET[id],gros=cc250(id);if(MODELS[n]==y&&!gros)return y;if(MIX[id]&&MIX[id].gros==gros)return MIX[id];const m=MIX[id]={...MODELS[n],gros,WB:by(BIKES,id).wb/(o?o.k:1)};if(MODELS[n]==y){m.mats=y.mats;m.parts=[...y.parts.filter(p=>p.s!=2),...gros.parts];return m}m.mats={...y.mats,...m.mats};{const lk=LOOK[FAM[n]||n];for(const k in lk)m.mats[k]={...m.mats[k],...lk[k]}};for(const k of['cote','garde','plaque'])m.mats[k]={...m.mats[k],role:0};{const t4=by(BIKES,id).t4;const pr=n=='cr500'||n=='beta50';if(n=='beta50')m.mats.cote.role='a';if(/^(crf450|kx450f|yz450f|rmz450)$/.test(n))for(const k of['cote','garde'])m.mats[k].role='a';const ow=m.own;m.parts=[...y.parts.filter(p=>ow?!p.s&&!ow.includes(p.g):(!p.s||p.s==2&&!t4&&!gros&&!pr)&&!(SANS[n]&&SANS[n](p))).map(p=>n=='beta50'&&p.g=='bras'&&p.m=='alu'?{...p,m:'cadre'}:p),...(gros&&!ow?gros.parts:[]),...m.parts];if(n=='crf450')m.parts=m.parts.map(p=>p.g=='chassis'&&p.m=='bleu'?{...p,m:'cote'}:p)}
  if(o){const R=o.r[0]/o.k,RF=o.r[1]/o.k;Object.assign(m,{k:o.k,sy:o.sy,R,RF,dy:RF-R-.007});m.parts=m.parts.map(p=>p.g=='arriere'?roue(p,o.j[0]/o.k,R,.332):p.g=='avant'?roue(p,o.j[1]/o.k,RF,.339):p)}return m};
 /* kits d'origine : x de .38 à 1.18 m, z de .57 à 1.04 m */
-function kitDe(id,base){const K=1280,cc=id.slice(2);id=REAL[id];if(id=='beta50')return kitBeta(base);return tex(2048,602,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
- for(const sd of[0,1]){const X=v=>sd?W-(v-.38)*K:(v-.38)*K,Y=z=>((PET[id]?1.09:1.04)-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
+function kitDe(id,base){const K=1280,cc=id.slice(2);id=FAM[id]||REAL[id];if(id=='beta50')return kitBeta(base);return tex(2048,602,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
+ for(const sd of[0,1]){const X=v=>sd?W-(v-.38)*K:(v-.38)*K,Y=z=>((PET[id]||/^(cr|kx|rm)125$/.test(id)?1.09:1.04)-z)*K,poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.fill()},
   t=(s,a,b,h,c,o={})=>{x.save();x.translate(X(a),Y(b));x.rotate((o.r||0)*(sd?1:-1));x.transform(1,0,o.k??-.3,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font=`${o.w||900} ${h*K}px "Arial Black",Arial,sans-serif`;x.scale(o.s||1,1);if(o.b){x.lineWidth=h*K*.22;x.lineJoin='round';x.strokeStyle=o.b;x.strokeText(s,0,0)}x.fillStyle=c;x.fillText(s,0,0);x.restore()};
   const sz=(c,u)=>{const S=[[1,.42],[.25,1],[-1,.18],[.18,-.30],[-.30,-.55],[-1,-.12],[-1,-.42],[-.25,-1],[1,-.18],[-.18,.30],[.30,.55],[1,.12]];poly('#e0141c',...S.map(([a,b])=>[c[0]+(sd?-a:a)*u,c[1]+b*u]))},BK_='#0c0d0f',W_='#f6f7f8';
   // petites : tracé directement en pixels de la photo de profil
@@ -87,18 +87,20 @@ function kitDe(id,base){const K=1280,cc=id.slice(2);id=REAL[id];if(id=='beta50')
   if(id=='rmz450'){const q=PH(268,548,1010,1.481,1,1),N='#121315';
    q.P(N,[596,300],[700,296],[745,287],[852,277],[838,302],[770,410],[690,345],[640,312]);q.P(N,[708,256],[806,256],[826,268],[812,278],[742,282]);q.P('#1c56b0',[722,235],[765,238],[800,262],[768,258]);q.P(N,[735,234],[768,238],[790,250],[758,246]);
    q.T('RM-Z',766,269,19,'#ffe000',{s:1.25,k:-.5,r:.04});q.T('450',772,294,13,W_,{s:1.4,k:-.4})}
-  if(id=='cr125'){
-   poly('#8d9298',[.735,.905],[.80,.9235],[.90,.908],[1.0,.868],[1.075,.868],[1.155,.823],[1.115,.797],[1.05,.829],[.985,.826],[.945,.862],[.89,.872],[.82,.884]);
-   poly('#0c0d0f',[.735,.915],[.80,.9385],[.905,.9205],[1.0,.8805],[1.085,.879],[1.166,.830],[1.127,.806],[1.055,.842],[.99,.839],[.95,.874],[.895,.885],[.82,.896]);
-   t('CR',.985,.795,.036,'#fff',{b:'#0c0d0f',s:1.25});t(cc+'R',1.0,.7615,.0165,'#fff',{b:'#0c0d0f'})}
-  if(id=='kx125'){
-   poly('#0c0f0c',[.62,.80],[.74,.8155],[.83,.832],[.905,.876],[.93,.852],[1.0,.902],[1.015,.872],[1.12,.8775],[1.05,.845],[1.075,.822],[.985,.820],[.965,.782],[.90,.8055],[.86,.782],[.80,.7955]);
-   poly('#f4f6f4',[.56,.802],[.70,.808],[.80,.8015],[.862,.787],[.905,.812],[.968,.789],[.978,.806],[.97,.768],[.905,.792],[.866,.769],[.80,.787],[.70,.797]);
-   t('Kawasaki',.80,.8985,.031,'#0c0f0c',{r:.30,k:-.12,s:.95});t('KX',.962,.845,.047,'#fff',{b:'#0c0f0c',s:1.2});t(cc,.985,.735,.021,'#0c0f0c')}
-  if(id=='rm125'){
-   poly('#15357f',[.70,.795],[.765,.873],[.80,.846],[.872,.927],[.908,.895],[.955,.985],[1.02,.957],[1.075,.925],[1.05,.86],[1.02,.79],[.985,.715],[.96,.66],[.935,.705],[.945,.79],[.905,.762],[.885,.826],[.835,.783],[.80,.823]);
-   poly('#fff',[.70,.795],[.765,.862],[.80,.834],[.872,.914],[.908,.882],[.955,.972],[.957,.955],[.913,.858],[.876,.893],[.803,.813],[.768,.843]);
-   sz([.995,.862],.034);t('RM'+cc,.985,.782,.0185,'#ffd800',{r:0});t('SUZUKI',.735,.892,.024,'#15357f',{r:.38,k:-.1,s:.95})}}})}
+  if(id=='cr125'){const G='#5a5f66',B_='#141518';
+   poly(G,[.755,.942],[.83,.915],[.885,.888],[.99,.888],[.945,.872],[.86,.888],[.83,.900]);poly(G,[.822,.985],[.90,.915],[.96,.905],[1.05,.905],[1.09,.885],[1.045,.862],[.965,.868],[.90,.900]);
+   poly(B_,[.90,.860],[1.02,.862],[1.10,.878],[1.160,.845],[1.10,.822],[1.05,.785],[1.045,.800],[.94,.802],[1.02,.812],[1.07,.822],[.98,.845]);poly(B_,[.925,.985],[.975,.945],[1.0,.935],[.97,.930]);poly(W_,[.935,.800],[.96,.799],[1.04,.788],[1.045,.799]);
+   t('CR',1.000,.892,.036,W_,{b:B_,s:1.8,k:-.55,r:.13});t(cc+'R',.925,.866,.014,W_,{b:B_,s:1.3,k:-.4,r:.1})}
+  if(id=='kx125'){const B_='#0f1210',G='#c3c8cc';
+   poly(G,[.80,.800],[.92,.800],[1.02,.812],[1.07,.850],[.95,.893],[1.09,.830],[1.12,.795],[1.085,.757],[1.0,.750],[.92,.738],[.905,.752],[.88,.778]);
+   poly(B_,[.70,.790],[.78,.802],[.90,.802],[.98,.810],[1.02,.812],[.965,.840],[.955,.868],[.93,.895],[.945,.852],[.90,.820],[.94,.812],[.80,.795]);poly(B_,[.925,.880],[1.03,.858],[1.12,.810],[1.105,.792],[1.02,.835]);poly(B_,[.912,.722],[.96,.745],[1.03,.755],[1.075,.757],[1.02,.742],[.95,.725]);
+   t('Kawasaki',.968,.898,.034,B_,{r:.27,k:-.05,s:.74});t('KX'+cc,.985,.712,.018,B_,{s:1.2,k:-.4})}
+  if(id=='rm125'){const B_='#121315',G='#dfe3e6',R='#d3202a';
+   poly(B_,[.605,.846],[.68,.872],[.78,.922],[.875,.862],[.955,.835],[.84,.806],[.74,.818]);poly(G,[.615,.848],[.70,.878],[.775,.912],[.87,.853],[.93,.836],[.84,.816],[.74,.828]);
+   poly(B_,[.80,.860],[.90,.842],[1.0,.822],[1.0,.790],[.90,.815],[.84,.805],[.888,.785],[.868,.780],[.815,.812]);poly(G,[.815,.855],[.90,.836],[.99,.815],[.99,.800],[.89,.825],[.83,.826]);
+   poly(B_,[.878,.955],[.96,.895],[1.02,.892],[1.135,.838],[1.045,.742],[1.0,.790],[.965,.830]);poly('#b9bec4',[.893,.940],[.965,.886],[1.02,.882],[1.115,.835],[1.045,.760],[1.01,.800],[.975,.838]);
+   sz([1.022,.815],.041);poly(B_,[.86,.900],[.94,.850],[.90,.853],[.875,.875]);poly(B_,[.89,.793],[.93,.783],[.905,.768]);
+   t('SUZUKI',1.018,.905,.029,B_,{k:0,r:.33,s:.74});t('RM',.982,.747,.024,B_,{s:1.7,k:-.7,r:.08,b:W_});t('RM',.982,.747,.024,B_,{s:1.7,k:-.7,r:.08});t(cc,.842,.700,.018,B_,{s:1.2})}}})}
 /* Beta RR 50 Race : une seule planche de décos, mêmes zones que REG dans blender/beta.py */
 function kitBeta(base){const R_='#ff2c1a',W_='#f7f8f8',D_='#1238a6',N_='#0f1114',F_=(w,h,i=1)=>`${i?'italic ':''}900 ${h}px "Arial Black",Arial,sans-serif`;return tex(2048,2048,(x,W,H)=>{x.fillStyle=base;x.fillRect(0,0,W,H);
  const zone=(X0,Y0,w,h,f)=>{x.save();x.beginPath();x.rect(X0,Y0,w,h);x.clip();x.translate(X0,Y0);f(w,h);x.restore()},P=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()},L=(c,l,...p)=>{x.strokeStyle=c;x.lineWidth=l;x.lineJoin='miter';x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()},
@@ -251,12 +253,12 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
   else if(n=='feu_ar'){m=mk(d);m.emissive=C('#ff1414');m.emissiveIntensity=1.1;own.feu=m}
   else if(n=='kit'){m=mk(d,{color:0xffffff,map:uni?tex(64,64,x=>{x.fillStyle=A||d.col;x.fillRect(0,0,64,64)}):REAL[b.id]=='yz125_2026'?kitYZ(A||d.col,b.cc):kitDe(b.id,A||d.col)});own.push(m)}
   else if(n=='plaque'){m=mk(d,{color:0xffffff,map:tex(256,256,(x,W,H)=>{x.fillStyle=A||d.col;x.fillRect(0,0,W,H);x.save();x.translate(W*.5,H*.5);x.rotate(-PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=lum(A||d.col)>.35?'#101316':'#fff';x.font=`italic 800 118px ${FN}`;x.scale(1,.95);x.fillText(save.num||'',0,4);x.restore()})});own.push(m)}
-  else if(n=='selle_c'&&['cr125','crf450','cr85','cr500','kx450f','rmz450','kx85','rm85'].includes(REAL[b.id])){m=mk(d,{color:0xffffff,map:bandeau(b.id=='cr500'?'CR':b.id=='kx450f'||b.id=='kx85'?'Kawasaki':b.id=='rmz450'||b.id=='rm85'?'SUZUKI':'HONDA',A?shade(A):d.col,b.id!='kx450f'&&(b.t4||b.id=='cr500'||b.id=='kx85'||b.id=='rm85')?'#ffffff':'#101113',1024,128,60)});own.push(m)}
-  else if(n=='garde'&&REAL[b.id]=='rm125'){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
+  else if(n=='selle_c'&&['cr125','crf450','cr85','cr500','kx450f','rmz450','kx85','rm85'].includes(FAM[b.id]||REAL[b.id])){m=mk(d,{color:0xffffff,map:bandeau(b.id=='cr500'?'CR':b.id=='kx450f'||b.id=='kx85'?'Kawasaki':b.id=='rmz450'||b.id=='rm85'?'SUZUKI':'HONDA',A?shade(A):d.col,b.id!='kx450f'&&(b.t4||b.id=='cr500'||b.id=='kx85'||b.id=='rm85')?'#ffffff':'#101113',1024,128,60)});own.push(m)}
+  else if(n=='garde'&&0){m=mk(d,{color:0xffffff,map:bandeau('SUZUKI',d.col,'#101113',1024,256,120)});own.push(m)}
   else m=mk(A&&d.role?{...d,col:d.role=='a2'?shade(A):A}:A&&n=='jante'?{...d,col:c.rim&&c.rim!='#c9ced2'?A:A}:d);
   if(n=='selle'||n=='selle_c'){m.normalMap=CLN;m.normalScale.set(.35,.35)}return M_[ck]=habiller(m,b,z,!z&&(d.role||/^(kit|kit_rr|garde|plaque)$/.test(n)))};
  let pg_=null;const poiG=()=>{if(!pg_){pg_=matFourche(mk({...D_.mats.gomme,col:posteDe(b).gr}),sus.u);own.push({map:{dispose(){}},dispose:()=>pg_.dispose()})}return pg_};
- const sus=monteSusp(REAL[b.id],D_,g,F,rearW,frontW,X0,b.quad?0:an,D_.WB/X0,sy),MF={},matF=n=>{if(MF[n])return MF[n];const m=MF[n]=matFourche(mat(n),sus.u);own.push({map:{dispose(){}},dispose:()=>m.dispose()});return m};
+ const sus=monteSusp(FAM[b.id]||REAL[b.id],D_,g,F,rearW,frontW,X0,b.quad?0:an,D_.WB/X0,sy),MF={},matF=n=>{if(MF[n])return MF[n];const m=MF[n]=matFourche(mat(n),sus.u);own.push({map:{dispose(){}},dispose:()=>m.dispose()});return m};
  if(b.quad)QD=monteQuad(b,D_,g,frontW,X0,R,mat,own);
  for(const p of D_.parts){if(QD&&/^(avant|porte|triang)$/.test(p.g))continue;const fr=p.g=='fourche',fo=fr&&!QD,o=new T.Mesh(fo?poidsFourche(p,X0,D_.RF-R,an):geoOf(p),fo&&p.m!='ecran_tb'?(p.m=='gomme'&&!G_&&posteDe(b).gr?poiG():matF(p.m)):mat(p.m,p.g)),lib=/^(pot|air)[01]$/.test(p.g),pc=p.g=='chassis'||p.g=='bras'||lib||p.g=='ressort';if(lib)o.visible=(ups(b)[p.g[0]=='p'?6:7]>0)==(p.g[3]=='1');o.castShadow=p.m!='bulle';o.userData.pm=p.m;o.userData.pg=p.g;if(pc)o.scale.x=D_.WB/X0;if(pc||fr){o.scale.y=sy;if(fo)o.position.y=dy}if(p.g=='bras'||lib)o.position.set(-sus.P[0],-sus.P[1],0);if(p.g=='ressort')o.position.set(-sus.A[0],-sus.A[1],0);(p.g=='arriere'?rearW:p.g=='avant'?frontW:fr?F:p.g=='bras'||lib?sus.bras:p.g=='ressort'?sus.ax:g).add(o)}
  if(!G_){const Y=new T.Group();Y.scale.y=sy;Y.position.y=dy;F.add(Y);poste(Y,b,own)}
