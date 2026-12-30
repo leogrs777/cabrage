@@ -211,7 +211,7 @@ function buildReal(b){const D_=modelOf(b.id),kx=D_.WB/1.443,pi=paintOf(b),c=colo
  const A=pi?c.a:null,mat=(nm,gr)=>{const z=zoneAt(nm,gr),n=nm,ck=z=='p'||z=='r'?nm+'@'+z:nm,uni=perso(b)?.uni;if(M_[ck])return M_[ck];const d=D_.mats[n],o={};let m;
   if(n=='kit_rr'){m=mk(d,{color:0xffffff,map:kitRoute(b.id,A||d.col,D_.uvb||[.64,1.60,.40,.80])});own.push(m)}
   else if(n=='ecran_tb'){m=mk(d,{color:0xffffff,map:own.tb=dalle(b.id),emissive:0xffffff});m.emissiveMap=m.map;m.emissiveIntensity=b.id=='tracer'||b.id=='surron'||b.id=='smcr'||b.scoot||b.quad||b.id=='xt500'||b.id=='grom'||b.id=='yfz450r'||b.id=='dt50'||b.id=='m103'||b.id=='xadv'?.42:.8;own.push(m)}
-  else if(n=='bulle')m=new T.MeshPhysicalMaterial({color:0xdfe8ef,roughness:.04,metalness:0,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.6});
+  else if(n=='bulle')m=new T.MeshPhysicalMaterial({color:0x5d6870,roughness:.04,metalness:0,transparent:true,opacity:.20,side:T.DoubleSide,depthWrite:false,envMapIntensity:.8});
   else if(n=='phare'){m=mk(d);m.emissive=C('#dcecff');m.emissiveIntensity=1.6;own.pha=m}
   else if(n=='feu_ar'){m=mk(d);m.emissive=C('#ff1414');m.emissiveIntensity=1.1;own.feu=m}
   else if(n=='kit'){m=mk(d,{color:0xffffff,map:uni?tex(64,64,x=>{x.fillStyle=A||d.col;x.fillRect(0,0,64,64)}):REAL[b.id]=='yz125_2026'?kitYZ(A||d.col,b.cc):kitDe(b.id,A||d.col)});own.push(m)}
