@@ -1,6 +1,6 @@
 // Corps du pilote : inertie, bosses, position debout en tout-terrain, taille et carrure ; combinaison de piste et tenue de quad
 const CO={x:0,vx:0,y:0,vy:0,a:0,va:0,h:0,deb:0,v0:0,ac:0,f1:0,f2:0,ln:1,T:1,W:1};
-function corps(dt){dt=clamp(dt,.0001,.05);const c=CO,s=S,jeu=mode=='play',w=save.wear;c.T=[.93,1,1.07][w.tai??1];c.W=[.90,1,1.15][w.car??1];
+function corps(dt){dt=clamp(dt,.0001,.05);const c=CO,s=S,jeu=mode=='play',w=save.wear;if(!Number.isFinite(c.x+c.vx+c.y+c.vy+c.a+c.va+c.ac+c.deb+c.ln+c.f1+c.f2+c.v0)){for(const k of['x','vx','y','vy','a','va','deb','v0','ac','f1','f2'])c[k]=0;c.ln=1}c.T=[.93,1,1.07][w.tai??1];c.W=[.90,1,1.15][w.car??1];
  const ac=clamp((s.v-c.v0)/dt/9.81,-1.3,1.3);c.v0=s.v;c.ac+=((jeu&&dt>.002?ac:0)-c.ac)*min(1,9*dt);
  // hauteur du sol sous la moto : le corps suit avec du retard, les genoux et les bras encaissent
  const y=P.y||0;if(abs(y-c.f1)>1.5||!jeu)c.f1=c.f2=y;c.f1+=(y-c.f1)*min(1,9*dt);c.f2+=((y-c.f1)-c.f2)*min(1,2.5*dt);const ry=clamp(-(y-c.f1-(y-c.f1)*0-c.f2)*1.1-(s.dip||0)*.7,-.085,.075);

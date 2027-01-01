@@ -32,7 +32,7 @@ let tLieu='';function track(on,p,rx,rz,q=0,terre=0,fort=1){if(tLieu!=MAP.id){tLi
 /* ---------- état d'une partie ---------- */
 const In={x:0,y:0,g:0,b:0,c:0},S={},R={};const tk=new Set(),TK=id=>by(TRICKS,id);
 function reset(v=0){S.nz=S.nw=S.nt=S.np=0;$('ko').className='';S.s=20;if(MP().free)depart();setWorld(20);const lane=MAP.lanes.filter(l=>l[1]>0).pop();
- if(MP().free)depart();Object.assign(S,{s:20,lat:lane?lane[0]:0,v,th:0,w:0,thr:0,brk:0,st:0,lean:0,score:0,pot:0,coins:0,mult:1,wt:0,wd:0,d:0,next:3,scr:false,scrT:0,hT:{},combo:0,last:'',dip:0,dipv:0,lv:0,over:0,crash:null,slow:1,warn:0,mt:0,gear:0,rpm:.3,cut:0,kick:0,pt:0,cl:0,bb:0,ck:.5,ph:0,phv:0,yaw:0,sq:0,sqv:0,ax:0,skd:0,bat:1,kw:0,slip:0,burn:0,lim:0,stall:0,kk:0,sly:0,slr:0,piv:0,blq:0,ser:0,tour:0,pw:0,gl:0,glp:0,avt:0,rv:0,pq:0,tri:rapide()?1:0});FUS.ch=FUS.vm=FUS.mu=0;P.co=0;P.ch=undefined;
+ S.air=S.tair=S.vy=S.vgs=S.sl=S.om=S.pre=0;S.gy0=undefined;/* quitter une carte en plein saut ne laisse plus la moto en l'air sur la suivante */if(MP().free)depart();Object.assign(S,{s:20,lat:lane?lane[0]:0,v,th:0,w:0,thr:0,brk:0,st:0,lean:0,score:0,pot:0,coins:0,mult:1,wt:0,wd:0,d:0,next:3,scr:false,scrT:0,hT:{},combo:0,last:'',dip:0,dipv:0,lv:0,over:0,crash:null,slow:1,warn:0,mt:0,gear:0,rpm:.3,cut:0,kick:0,pt:0,cl:0,bb:0,ck:.5,ph:0,phv:0,yaw:0,sq:0,sqv:0,ax:0,skd:0,bat:1,kw:0,slip:0,burn:0,lim:0,stall:0,kk:0,sly:0,slr:0,piv:0,blq:0,ser:0,tour:0,pw:0,gl:0,glp:0,avt:0,rv:0,pq:0,tri:rapide()?1:0});FUS.ch=FUS.vm=FUS.mu=0;P.co=0;P.ch=undefined;
  Object.assign(R,{wheel:0,near:0,wdist:0,tricks:0,score:0,dist:0,wspeed:0,gates:0,scrape:0,thold:0,night:0,rain:0,jump:0,stop:0,drag:0,liv:0,tours:0,salto:0});tk.clear();for(const k in wt)wt[k]=0;
  for(const c of cars){c.on=false;c.o.visible=false}pitch.add(rider);rider.quaternion.identity();pitch.rotation.set(0,0,0);roll.rotation.set(0,0,0);setWorld(S.s);setBike()}
 function spawn(gap){const ls=MAP.lanes;if(!ls.length)return;const free=cars.filter(c=>!c.on&&(MAP.id=='auto'||!c.truck||rnd()<.1));if(!free.length)return;const l=floor(rnd()*ls.length),[lat,dir]=ls[l],s=S.s+gap+(S.v>70?0:0),same=ls.filter(x=>x[1]==dir).length;
@@ -80,8 +80,9 @@ function modeE(){if(!BK().elec||fusMode())return;save.eco=!save.eco;persist();$(
 function shift(d){if(BK().elec||BK().scoot)return;const n=ST.rat.length,g=clamp(S.gear+d,0,n-1);if(g==S.gear||!boiteOk(d))return;S.gear=g;S.cut=d>0?.09:.05;clack()}
 
 /* ---------- physique, pas fixe de 1/120 s ---------- */
+const sain=s=>{for(const k in s)if(typeof s[k]=='number'&&Number.isNaN(s[k]))s[k]=0;s.gear=clamp(s.gear|0,0,(BK().rat||[1]).length-1)||0};
 function step(dt){
- const s=S,bot=mode=='home',tu=TU.on;let g=In.g,b=In.b,ix=In.x,iy=In.y;const BAL=ST.bal;
+ const s=S,bot=mode=='home',tu=TU.on;if(!Number.isFinite(s.v+s.th+s.w+s.rpm+s.lat+s.s+s.yaw+s.ph+s.phv+s.dip+s.dipv+s.thr+s.brk+s.st))sain(s);let g=In.g,b=In.b,ix=In.x,iy=In.y;const BAL=ST.bal;
 
  if(bot&&inStudio()){s.v=0;s.th=0;s.rpm=.16;return}if(bot)s.v=12;
  if(bot||s.bot){const e=s.th+s.w*.42-BAL*.96;g=e<0?clamp(-e*5,0,1):0;b=e>.05?clamp(e*4,0,1):0;ix=clamp((s.botLat??(MAP.lanes.filter(l=>l[1]>0).pop()||[0])[0])-s.lat,-1,1)*(MAP.free?0:.6);iy=.1}
@@ -185,7 +186,7 @@ function draw(dt){tt+=dt;aniPas(dt);figMenu(dt);{const v=mode=='crash'?1:0;NB+=(
   if(snap){cp.copy(want);ct.copy(look);snap=false}
   P.px===undefined?tm2.set(0,0,0):tm2.set(P.ax-P.px,P.y-P.py,P.az-P.pz);if(tm2.length()<(ST.fus?90:20)){cp.add(tm2);ct.add(tm2)}const k=1-Math.exp(-(orb.on?16:6)*dt);cp.lerp(want,k);ct.lerp(look,k);fv=(home&&inStudio()?(tall?46:39):tall?66:54)+(home?0:min(S.v,55)*.42+clamp((S.v-60)/350,0,1)*14)}
  if(fpv){P.ax=P.x;P.az=P.z;P.ch=h}P.px=P.ax;P.py=P.y;P.pz=P.az;cam.position.copy(cp);if(shake&&!calm.matches){cam.position.x+=(rnd()-.5)*shake*.4;cam.position.y+=(rnd()-.5)*shake*.4}
- cam.lookAt(ct);fv+=home?0:save.fov;if(abs(fv-cam.fov)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
+ cam.lookAt(ct);fv+=home?0:save.fov;{/* vue de dehors : premier plan un peu plus loin, trois fois plus de précision sur les façades lointaines */const ne=!fpv&&(mode=='play'||mode=='crash')?.36:.12;if(abs(fv-cam.fov)>.05||cam.near!=ne){cam.fov=fv;cam.near=ne;cam.updateProjectionMatrix()}}
  plan();far.position.set(P.x,0,P.z);plane.position.y=['mer','miami','dunes'].includes(MAP.id)?-2:MAP.id=='mont'?-50:-.6-MAP.hill*1.5;rainStep(dt,mode=='pause'?0:S.v,f);funDraw(mode=='pause'?0:dt);fusDraw();
  studio.position.set(P.x,P.y,P.z);sun.target.position.set(P.x,P.y,P.z).addScaledVector(f,7);sun.position.copy(sun.target.position).addScaledVector(inStudio()?V(-.45,.85,.35).normalize():V(...pal().dp).normalize(),70);if(mode=='revoir')revCam(f,r);else if(mode=='photo')phoCam(f,r);mxPublic(dt);phares();miroirs();reflets();present(clamp((S.v-12)/28,0,1)*(home||cr?0:1));if(CLIP.on)clipImage(dt)}
 

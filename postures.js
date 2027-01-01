@@ -88,7 +88,7 @@ function pose(back,th,t,sr=0,ln=0){const wt=doux(),k=RIG,c=back*.5+.5,sy=k.seat.
   // la main libre prolonge l'avant-bras ; sur le guidon, elle suit la poignée
   _q1.setFromRotationMatrix(mR);if(os>.001){X_.subVectors(goal,e).normalize();if(q<0&&dr>.001){const v=W(-.55,-.35);X_.addScaledVector(be.set(v[0],v[1],0),dr*.75).normalize()}Z_.copy(hZ).addScaledVector(X_,-hZ.dot(X_));if(Z_.lengthSq()<.01)Z_.set(-X_.z,0,X_.x);Z_.normalize();Y_.crossVectors(Z_,X_);_q2.setFromRotationMatrix(_m1.makeBasis(X_,Y_,Z_));_q1.slerp(_q2,os)}
   // la main tourne sans jamais sauter
-  if(dtM>0&&dtM<.12&&(os>.001||qM[n].angleTo(_q1)>.25))_q1.copy(qM[n].slerp(_q1,1-Math.exp(-16*dtM)));else qM[n].copy(_q1);
+  if(qM[n].x==qM[n].x&&dtM>0&&dtM<.12&&(os>.001||qM[n].angleTo(_q1)>.25))_q1.copy(qM[n].slerp(_q1,1-Math.exp(-16*dtM)));else qM[n].copy(_q1);
   vb.set(.078,-.022,-q*.004).applyQuaternion(_q1).add(goal);BONES['main'+n].matrix.makeRotationFromQuaternion(_q1).setPosition(vb);
   if(q<0&&(wt.self>.05||telM)){tw_.makeRotationFromEuler(eu.set(0,-PI/2-.5,-.2-th*.4)).setPosition(vb.x+.04,vb.y+.08,vb.z+.01);telephone(wt.self,tw_)}}
  // doigts : ouverts quand la main est libre
@@ -97,6 +97,7 @@ function pose(back,th,t,sr=0,ln=0){const wt=doux(),k=RIG,c=back*.5+.5,sy=k.seat.
   if(dr>.001)va.applyQuaternion(_q2.set(0,0,0,1).slerp(qB,dr));
   if(q<0&&footD>.01){goal.set(.36,-k.R+.105,-.40).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,footD);fr=lerp(fr,-.12,footD)}
   {const w=q<0?PIL.pG:PIL.pD;if(w>.004){goal.set(.62,-k.R+.24,q*.40).sub(rider.position).multiplyScalar(IH);vb.lerp(goal,w);fr=lerp(fr,.35,w)}}
+  /* plancher de scooter trop loin pour la jambe : le pied recule dessus au lieu de flotter */if(BK().scoot&&!act&&va.distanceTo(vb)>.84){const y=vb.y-va.y,z=vb.z-va.z,r=.8399**2-y*y-z*z;if(r>0&&vb.x>va.x)vb.x=va.x+sqrt(r)}
   const L=va.distanceTo(vb);if(L>.846)vb.sub(va).multiplyScalar(.846/L).add(va);
   const pole=be.clone(),e=ik(va,vb,.43,.42,pole).clone();boneM(BONES['cuisse'+n].matrix,va,e,pol).scale(be.set(1,cw,cw));boneM(BONES['tibia'+n].matrix,e,vb,pol).scale(be.set(1,1+(cw-1)*.6,1+(cw-1)*.6));BONES['pied'+n].matrix.makeRotationFromEuler(eu.set(0,0,fr)).setPosition(vb)}
  for(const n in BONES)BONES[n].matrixWorldNeedsUpdate=true}

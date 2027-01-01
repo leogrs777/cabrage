@@ -21,7 +21,7 @@ class Mesher{
  quad(a,b,c,d,h){this.tri(a,b,c,h);this.tri(a,c,d,h)}
  box(x,y,z,w,h,d,col,tw=1,td=1,top=col,dz=0){
   const a=w/2,b=d/2,e=a*tw,f=b*td,Y=y+h,p=[[x-a,y,z-b],[x+a,y,z-b],[x+a,y,z+b],[x-a,y,z+b],[x-e,Y,z-f+dz],[x+e,Y,z-f+dz],[x+e,Y,z+f+dz],[x-e,Y,z+f+dz]];
-  this.quad(p[1],p[0],p[4],p[5],col);this.quad(p[2],p[1],p[5],p[6],col);this.quad(p[3],p[2],p[6],p[7],col);this.quad(p[0],p[3],p[7],p[4],col);this.quad(p[7],p[6],p[5],p[4],top)}
+  this.quad(p[1],p[0],p[4],p[5],col);this.quad(p[2],p[1],p[5],p[6],col);this.quad(p[3],p[2],p[6],p[7],col);this.quad(p[0],p[3],p[7],p[4],col);this.quad(p[7],p[6],p[5],p[4],top);/* balcons, corniches, tablier de pont : vus d'en dessous, ils ont un dessous */if(y>1.5&&min(w,d)>.2)this.quad(p[0],p[1],p[2],p[3],col)}
  cone(x,y,z,r,h,col,n=7,r2=0){for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,P=(t,R,Y)=>[x+cos(t)*R,Y,z+sin(t)*R];r2?this.quad(P(a,r,y),P(b,r,y),P(b,r2,y+h),P(a,r2,y+h),col):this.tri(P(a,r,y),P(b,r,y),[x,y+h,z],col)}}
  wheel(x,y,z,r,w,col,hub){const N=14;for(let i=0;i<N;i++){const a=i/N*2*PI,b=(i+1)/N*2*PI,P=(X,t,R)=>[X,y+sin(t)*R,z+cos(t)*R];
   this.quad(P(x-w/2,a,r),P(x+w/2,a,r),P(x+w/2,b,r),P(x-w/2,b,r),col);

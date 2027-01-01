@@ -20,7 +20,10 @@ function freinPas(dt,b){const s=S,m=BK(),c=CMD=commandes(m);dirT=max(0,dirT-dt);
 /* debout, on prend le vent ; allongé, moins */
 const vent=()=>1+.42*(wt.stand+wt.fla)+.18*(wt.gen+wt.un+wt.knee)+.25*(wt.duo+wt.chr)-.16*wt.sup-.10*wt.cer;
 /* équilibre : trop lent sans les mains, ou debout sur une selle mouillée */
-function equilibre(dt){const s=S;if(s.air||s.th<.05){s.lenT=0;return}const nm=sansM();
+function equilibre(dt){const s=S;
+ /* roue posée, gaz demandés : il reprend le guidon, sinon les gaz resteraient coupés pour toujours */
+ if(!s.air&&s.th<.05&&In.g>.3&&SM_.some(k=>tk.has(k))){if((s.repT=(s.repT||0)+dt)>(s.v<3?.35:1.2)){for(const k of SM_)tk.delete(k);s.repT=0}}else s.repT=0;
+ if(s.air||s.th<.05){s.lenT=0;return}const nm=sansM();
  if(nm>.5&&s.v<5){s.phv+=sin(tt*5.1)*9*(1-s.v/5)*dt;if(s.v<1.8&&(s.lenT=(s.lenT||0)+dt)>.7){for(const k of SM_)tk.delete(k);dirT=0;dit('Trop lent sans les mains : reprends le guidon');s.lenT=0}}else s.lenT=0;
  const d=max(wt.stand,wt.fla,wt.gre,wt.un*.6);if(d>.5&&(save.rain||LOOSE())){s.phv+=(sin(tt*3.7)+.6*sin(tt*8.3))*2.6*d*dt;s.w+=sin(tt*6.1)*.35*d*dt}}
 /* sélecteur : pied gauche levé, la boîte reste sur son rapport */

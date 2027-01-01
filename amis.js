@@ -56,7 +56,7 @@ function amiTic(dt){concTic(dt);chTic(dt);chDraw();if(!AMI.code){if(AMI.lob&&(AM
   a.px=x;a.pz=z;const d=Math.hypot(x-cam.position.x,z-cam.position.z);a.o.met(x,y,z,h,l,th,B.v*dt);const e=max(1.1,d*.15);a.et.scale.set(e,e/4,1);a.et.position.set(0,2.05+e*.12,0);a.et.visible=d<600}
  if((AMI.tS-=dt)<0){AMI.tS=.5;amiHud()}}
 const classe=()=>[{n:nomP(save.pseudo),w:AMI.w,s:AMI.sc,moi:1},...AMI.L.values()].sort((a,b)=>b.w-a.w||b.s-a.s),sec=v=>v.toFixed(1).replace('.',',')+' s';
-function amiHud(){const e=$('amis'),on=!!AMI.code&&enJeu()&&$('pol').hidden;if(e.hidden==on)e.hidden=!on;if(!on)return;const l=classe(),k=l.findIndex(a=>a.moi),v=l.length>3&&k>2?[0,1,k]:[0,1,2].filter(i=>l[i]);const h=ccOn()?ccHud():chOn()?chListe():v.map(i=>`<div${l[i].moi?' class="moi"':''}><i>${i+1}</i><span>${l[i].n}</span><b>${sec(l[i].w)}</b></div>`).join('');if(h!=AMI.sig)e.innerHTML=AMI.sig=h}
+function amiHud(){const e=$('amis'),on=!!AMI.code&&enJeu();if(e.hidden==on)e.hidden=!on;if(!on)return;const l=classe(),k=l.findIndex(a=>a.moi),v=l.length>3&&k>2?[0,1,k]:[0,1,2].filter(i=>l[i]);const h=ccOn()?ccHud():chOn()?chListe():v.map(i=>`<div${l[i].moi?' class="moi"':''}><i>${i+1}</i><span>${l[i].n}</span><b>${sec(l[i].w)}</b></div>`).join('');if(h!=AMI.sig)e.innerHTML=AMI.sig=h}
 /* les amis sur le plan, ramenés au bord quand ils sont loin */
 function amiPlan(x){for(const a of AMI.L.values()){if(!a.o||!a.o.visible)continue;const dx=a.px-S.X,dz=a.pz-S.Z,d=Math.hypot(dx,dz),k=min(1,150/max(d,1));x.save();x.translate(S.X+dx*k,S.Z+dz*k);x.rotate(S.H);x.fillStyle='#fff';x.beginPath();x.arc(0,0,14,0,7);x.fill();x.fillStyle='#d6249f';x.beginPath();x.arc(0,0,10.5,0,7);x.fill();x.restore()}}
 /* ---------- le salon ---------- */
