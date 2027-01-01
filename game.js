@@ -41,7 +41,9 @@ function spawn(gap){const ls=MAP.lanes;if(!ls.length)return;const free=cars.filt
  const c=pick(free),v=MAP.id=='auto'?(c.truck?11:12.5+rnd()*4):dir>0?9.5+rnd()*4:12+rnd()*3;Object.assign(c,{on:true,l,lat,s,dir,v});c.o.visible=true}
 
 /* ---------- argent, défis ---------- */
-function bank(){const p=S.pot,c=Math.round(p*.25*ST.gain*MAP.gain*(save.rain?1.3:1)*metG()*(TM=='nuit'?1.1:1));S.score+=p;S.coins+=c;save.coins+=c;R.score=S.score;say('+ '+nf(p)+' pts',1.4);if(p>300)chime();persist()}
+/* équilibre de la boutique : les grosses motos divisent leurs coins de wheeling par DIVG (3 = réglage mesuré, en attente de l’accord de Léo ; 1 = gains d’origine) ; petites motos, quads, missions et points inchangés */
+const DIVG=1,freinG=(b=BK())=>b.gain>=3&&!b.quad?DIVG:1;
+function bank(){const p=S.pot,c=Math.round(p*.25*ST.gain/freinG()*MAP.gain*(save.rain?1.3:1)*metG()*(TM=='nuit'?1.1:1));S.score+=p;S.coins+=c;save.coins+=c;R.score=S.score;say('+ '+nf(p)+' pts',1.4);if(p>300)chime();persist()}
 function missions(){if(S.tri)return;for(let j=0;j<save.mis.on.length;j++){const id=save.mis.on[j],m=MISSIONS[id],v=m.sum?save.mis.p[id]||0:R[m.k];if(v<m.n)continue;
   save.coins+=m.r;S.coins+=m.r;save.mis.done.push(id);const nx=MISSIONS.findIndex((_,i)=>!save.mis.done.includes(i)&&!save.mis.on.includes(i));nx<0?save.mis.on.splice(j--,1):save.mis.on[j]=nx;
   toast('Défi réussi : '+m.t,'+ '+nf(m.r)+' pièces');chime([660,880,1320]);persist()}}
